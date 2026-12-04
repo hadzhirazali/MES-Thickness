@@ -1,14 +1,15 @@
 <!DOCTYPE html>
+<!-- Thickness MES V17 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thickness MES V10</title>
+  <title>Thickness MES V17</title>
   <!-- Tesseract.js v5 loaded directly from jsDelivr CDN (works via file://) -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     /* =========================================================
-       PURE INLINE DARK/SLATE INDUSTRIAL THEME (THICKNESS MES V3)
+       PURE INLINE DARK/SLATE INDUSTRIAL THEME (THICKNESS MES V11)
        ========================================================= */
     :root {
       --bg-body: #020617;
@@ -525,6 +526,7 @@
       font-size: 0.88rem;
       border-radius: var(--radius-md);
     }
+
     /* Barcode Generator Section (Tab 2) — Single Vertical Column (#1, #2, #3 Downward) */
     .barcode-list {
       display: grid;
@@ -885,46 +887,6 @@
       gap: 16px;
       font-size: 0.74rem;
       color: var(--text-secondary);
-    }
-
-    /* RPM Per-WS Grid */
-    .rpm-ws-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .rpm-ws-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 7px 9px;
-    }
-
-    .rpm-ws-item label {
-      display: block;
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: #a5b4fc;
-      margin-bottom: 4px;
-      font-family: var(--font-mono);
-    }
-
-    .rpm-ws-item input {
-      width: 100%;
-      background: var(--bg-inset);
-      border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      padding: 5px 7px;
-      color: #fff;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      outline: none;
-    }
-
-    .rpm-ws-item input:focus {
-      border-color: var(--accent-indigo);
     }
 
     .barcode-row.rollover-highlight {
@@ -1763,7 +1725,7 @@
             </svg>
           </div>
           <div>
-            <h1>Thickness MES <span class="version-tag">V10</span></h1>
+            <h1>Thickness MES <span class="version-tag">V17</span></h1>
             <p>Paste Screenshot (<kbd>Ctrl+V</kbd>) &rarr; Auto OCR (All WS) &rarr; Pre-Randomized Key-In + Next 10 Barcodes &amp; SPC Graph</p>
           </div>
         </div>
@@ -1844,10 +1806,10 @@
 
             <div id="preview-wrapper" class="preview-box hidden">
               <div class="preview-img-wrap">
-                <img id="image-preview" alt="Uploaded MES Table Preview" />
+                <img id="image-preview" src="" alt="Uploaded MES Screenshot Preview" />
               </div>
               <div class="preview-meta">
-                <span id="image-meta">Image loaded</span>
+                <span id="image-meta">—</span>
                 <button id="btn-clear-image" type="button" class="text-link-danger">Remove Image</button>
               </div>
             </div>
@@ -2319,7 +2281,7 @@
       <!-- Modal Content -->
       <div class="modal-body">
 
-        <!-- VIEW 1: ALL 15-POINT DATA COMPARISON ACROSS ALL 8 BARCODES -->
+        <!-- VIEW 1: ALL 15-POINT DATA COMPARISON ACROSS ALL BARCODES -->
         <div id="graph-panel-compare">
           <div class="graph-toolbar">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
@@ -2351,7 +2313,7 @@
           <div id="compare-stats-bar" class="graph-stats-bar"></div>
         </div>
 
-        <!-- VIEW 2: CONTINUOUS SPC GRAPH (FIRST BARCODE #1 UNTIL LAST BARCODE #8) -->
+        <!-- VIEW 2: CONTINUOUS SPC GRAPH (FIRST BARCODE #1 UNTIL LAST BARCODE) -->
         <div id="graph-panel-spc" class="hidden">
           <!-- Top MES Controls Strip -->
           <div class="graph-toolbar">
@@ -2411,7 +2373,7 @@
               </div>
 
               <div class="spc-model-inputs">
-                  <div class="spc-mini-field">
+                <div class="spc-mini-field">
                   <label for="spc-meta-line">Line</label>
                   <input id="spc-meta-line" type="text" value="W3|102" style="width: 86px;" />
                 </div>
@@ -2522,7 +2484,7 @@
   </div>
 
   <footer>
-    Thickness MES V10 &bull; Tab 1 (Zoned &plusmn;0.07) &amp; Tab 2 (Table 3: Same-Point &plusmn;0.10 + Table R: Zoned &plusmn;0.07 + Next 10 Barcodes &amp; All-WS SPC)
+    Thickness MES V17 &bull; Tab 1 (Zoned &plusmn;0.07) &amp; Tab 2 (Table 3: Same-Point &plusmn;0.10 + Table R: Zoned &plusmn;0.07 + Next 10 Barcodes &amp; All-WS SPC)
   </footer>
 
   <!-- Hidden Offscreen Canvas for Blue-Row Inversion & 4x Upscale -->
@@ -2530,9 +2492,9 @@
 
   <script>
     // =========================================================
-    // STATE & CONFIGURATION (THICKNESS MES V10)
+    // STATE & CONFIGURATION (THICKNESS MES V17)
     // =========================================================
-    const APP_NAME = 'Thickness MES V10';
+    const APP_NAME = 'Thickness MES V17';
     const MODEL_SPECS_STORAGE_KEY = 'thickness_mes_model_specs_v9';
     const ACTIVE_MODEL_STORAGE_KEY = 'thickness_mes_active_model_v9';
     const DEFAULT_MODEL_SPECS = [
@@ -2542,55 +2504,60 @@
       { model: 'SW509C+', lsl: 9.0, usl: 10.2, airLsl: 120, airUsl: 170 },
       { model: 'SW807C', lsl: 6.7, usl: 7.9, airLsl: 120, airUsl: 190 }
     ];
-    let activeTab = 'tab1'; // 'tab1' | 'tab2'
-    let rowsData = [];
-    let randomizedRowsData = []; // Section 3 pre-randomized 15-point thickness values
-    let randomizedRpmRowsData = []; // Table R pre-randomized 15-point Zoned (±0.07) values (same as Tab 1)
-    let targetBarcodeCount = 10; // Default 10 next barcodes (#1..#10)
-    let all8BarcodesT2T = []; // N slots x [wsCount][15] pre-randomized datasets for Table 3 (±0.10)
-    let all8BarcodesRpm = []; // N slots x [wsCount][15] pre-randomized datasets for Table R (±0.07)
-    let barcodeItems = []; // Array of N barcode strings
-    let selectedBarcodeIndex = 0; // Active streamed barcode index (0..N-1) for Table 3 and R
-
-    // Graph Modal State (20 distinct colors for 10–20 barcodes)
     const BARCODE_PALETTE = [
-      '#22d3ee', '#34d399', '#f59e0b', '#a78bfa', '#fb7185',
-      '#60a5fa', '#facc15', '#f97316', '#2dd4bf', '#e879f9',
-      '#4ade80', '#38bdf8', '#fbbf24', '#c084fc', '#f43f5e',
-      '#818cf8', '#a3e635', '#fb923c', '#67e8f9', '#f472b6'
+      '#22d3ee', '#34d399', '#fbbf24', '#f472b6', '#a78bfa',
+      '#fb923c', '#38bdf8', '#4ade80', '#e879f9', '#f87171',
+      '#2dd4bf', '#facc15', '#818cf8', '#f43f5e', '#a3e635'
     ];
-    let activeGraphMode = 'compare'; // 'compare' | 'spc'
-    let compareSelectedWs = 0; // -1 = All WS Average, 0..N-1 = WS 1..N
-    let compareVisibleBarcodes = Array(10).fill(true);
-    let spcSelectedWs = -1; // -1 = All WS (1..N), 0..N-1 = specific WS
-    let detectedLinePrefix = 'W3';
+
+    let activeTab = 'tab1';
+    let rowsData = [];
+    let randomizedRowsData = [];
+    let randomizedRpmRowsData = [];
+    let targetBarcodeCount = 10;
+    let barcodeItems = [];
+    let selectedBarcodeIndex = 0;
+    let all8BarcodesT2T = [];
+    let all8BarcodesRpm = [];
+    let uploadedImageElement = null;
+    let originalDataUrl = '';
+    let preprocessedDataUrl = '';
+    let lastRawOcrText = '';
+    let isOcrRunning = false;
+    let detectedLinePrefix = 'W1';
+
+    // Graph modal state
+    let activeGraphMode = 'compare';
+    let compareSelectedWs = -1;
+    let compareVisibleBarcodes = Array(20).fill(true);
+    let spcSelectedWs = -1;
+    let savedModelSpecs = [];
     let spcSpecsManuallyEdited = false;
-    let savedModelSpecs = []; // Persistent [{ model, usl, lsl, airLsl, airUsl }]
     let comparePlotMeta = null;
     let spcPlotMeta = null;
 
-    // OCR & Image State
-    let uploadedImageElement = null;
-    let uploadedImageName = '';
-    let originalImageDataUrl = '';
-    let preprocessedDataUrl = '';
-    let isOcrRunning = false;
-    let lastRawOcrText = '';
+    // DOM References
+    const btnTab1 = document.getElementById('btn-tab-1');
+    const btnTab2 = document.getElementById('btn-tab-2');
+    const step1ModePill = document.getElementById('step1-mode-pill');
+    const step2Subtitle = document.getElementById('step2-subtitle');
+    const legendTab1 = document.getElementById('legend-tab1');
+    const legendTab2 = document.getElementById('legend-tab2');
+    const sectionBarcodeTab2 = document.getElementById('section-barcode-tab2');
+    const sectionRpmTab2 = document.getElementById('section-rpm-tab2');
+    const thicknessStepBadge = document.getElementById('thickness-step-badge');
+    const thicknessOutputTitle = document.getElementById('thickness-output-title');
+    const thicknessOutputDesc = document.getElementById('thickness-output-desc');
+    const fieldTolTab1 = document.getElementById('field-tol-tab1');
+    const fieldTolTab2 = document.getElementById('field-tol-tab2');
 
-    // =========================================================
-    // DOM ELEMENT REFERENCES
-    // =========================================================
     const envBanner = document.getElementById('env-banner');
     const headerDot = document.getElementById('header-dot');
     const headerBadgeText = document.getElementById('header-badge-text');
 
-    const btnTab1 = document.getElementById('btn-tab-1');
-    const btnTab2 = document.getElementById('btn-tab-2');
-    const step1ModePill = document.getElementById('step1-mode-pill');
-
-    const btnPasteClipboard = document.getElementById('btn-paste-clipboard');
-    const btnBrowseFile = document.getElementById('btn-browse-file');
     const fileInput = document.getElementById('file-input');
+    const btnBrowseFile = document.getElementById('btn-browse-file');
+    const btnPasteClipboard = document.getElementById('btn-paste-clipboard');
     const dropZone = document.getElementById('drop-zone');
     const dropEmpty = document.getElementById('drop-empty');
     const previewWrapper = document.getElementById('preview-wrapper');
@@ -2598,49 +2565,38 @@
     const imageMeta = document.getElementById('image-meta');
     const btnClearImage = document.getElementById('btn-clear-image');
 
-    const ocrProgressBox = document.getElementById('ocr-progress-box');
-    const ocrStatusText = document.getElementById('ocr-status-text');
-    const ocrPercentText = document.getElementById('ocr-percent-text');
-    const ocrProgressBar = document.getElementById('ocr-progress-bar');
-
     const cfgFixBlue = document.getElementById('cfg-fix-blue');
     const cfgRecoverDecimals = document.getElementById('cfg-recover-decimals');
     const cfgShowPreprocessed = document.getElementById('cfg-show-preprocessed');
     const filterMinInput = document.getElementById('filter-min');
     const filterMaxInput = document.getElementById('filter-max');
     const btnRunOcr = document.getElementById('btn-run-ocr');
+    const preprocessCanvas = document.getElementById('preprocess-canvas');
+
+    const ocrProgressBox = document.getElementById('ocr-progress-box');
+    const ocrStatusText = document.getElementById('ocr-status-text');
+    const ocrPercentText = document.getElementById('ocr-percent-text');
+    const ocrProgressBar = document.getElementById('ocr-progress-bar');
     const rawOcrOutput = document.getElementById('raw-ocr-output');
 
     const wsCountBadge = document.getElementById('ws-count-badge');
-    const step2Subtitle = document.getElementById('step2-subtitle');
+    const tableHead = document.getElementById('table-head');
+    const dataTableBody = document.getElementById('data-table-body');
+    const validationBanner = document.getElementById('validation-banner');
     const btnAddRow = document.getElementById('btn-add-row');
     const btnPadT15 = document.getElementById('btn-pad-t15');
     const btnClearRows = document.getElementById('btn-clear-rows');
-    const validationBanner = document.getElementById('validation-banner');
-    const tableHead = document.getElementById('table-head');
-    const dataTableBody = document.getElementById('data-table-body');
-    const legendTab1 = document.getElementById('legend-tab1');
-    const legendTab2 = document.getElementById('legend-tab2');
 
-    const sectionBarcodeTab2 = document.getElementById('section-barcode-tab2');
     const barcodeSectionHeading = document.getElementById('barcode-section-heading');
     const barcodeCountBadge = document.getElementById('barcode-count-badge');
-    const btnCopyAllBarcodes = document.getElementById('btn-copy-all-barcodes');
-    const btnRegenBarcodes = document.getElementById('btn-regen-barcodes');
     const cfgBaseBarcode = document.getElementById('cfg-base-barcode');
     const cfgBarcodeCount = document.getElementById('cfg-barcode-count');
     const cfgNewDate = document.getElementById('cfg-new-date');
     const cfgResetSlot = document.getElementById('cfg-reset-slot');
     const btnApplyMidnightReset = document.getElementById('btn-apply-midnight-reset');
+    const btnRegenBarcodes = document.getElementById('btn-regen-barcodes');
+    const btnCopyAllBarcodes = document.getElementById('btn-copy-all-barcodes');
     const barcodeListContainer = document.getElementById('barcode-list-container');
-
-    const thicknessStepBadge = document.getElementById('thickness-step-badge');
-    const thicknessOutputTitle = document.getElementById('thickness-output-title');
-    const thicknessOutputDesc = document.getElementById('thickness-output-desc');
-    const btnRerandomizeThickness = document.getElementById('btn-rerandomize-thickness');
-    const btnCopyThicknessCode = document.getElementById('btn-copy-thickness-code');
-    const btnDownloadThicknessPy = document.getElementById('btn-download-thickness-py');
-    const btnDownloadThicknessLabel = document.getElementById('btn-download-thickness-label');
 
     const streamBarThickness = document.getElementById('stream-bar-thickness');
     const streamBcSlot3 = document.getElementById('stream-bc-slot-3');
@@ -2648,25 +2604,8 @@
     const btnCopyStreamBc3 = document.getElementById('btn-copy-stream-bc-3');
     const cfgBcKeymode3 = document.getElementById('cfg-bc-keymode-3');
     const streamWsChips3 = document.getElementById('stream-ws-chips-3');
-
-    const cfgPassword = document.getElementById('cfg-password');
-    const fieldTolTab1 = document.getElementById('field-tol-tab1');
-    const cfgToleranceTab1 = document.getElementById('cfg-tolerance-tab1');
-    const fieldTolTab2 = document.getElementById('field-tol-tab2');
-    const cfgToleranceTab2 = document.getElementById('cfg-tolerance-tab2');
-    const cfgPause = document.getElementById('cfg-pause');
-    const cfgAutoAdmin = document.getElementById('cfg-auto-admin');
     const thicknessFilenameLabel = document.getElementById('thickness-filename-label');
-    const codeStats = document.getElementById('code-stats');
-    const pythonPreview = document.getElementById('python-preview');
-    const btnWebGenerate = document.getElementById('btn-web-generate');
-    const webGeneratedGrid = document.getElementById('web-generated-grid');
-
-    const sectionRpmTab2 = document.getElementById('section-rpm-tab2');
-    const btnRerandomizeRpm = document.getElementById('btn-rerandomize-rpm');
-    const btnCopyRpmCode = document.getElementById('btn-copy-rpm-code');
-    const btnDownloadRpmPy = document.getElementById('btn-download-rpm-py');
-    const btnDownloadRpmLabel = document.getElementById('btn-download-rpm-label');
+    const btnDownloadThicknessLabel = document.getElementById('btn-download-thickness-label');
 
     const streamBarRpm = document.getElementById('stream-bar-rpm');
     const streamBcSlotR = document.getElementById('stream-bc-slot-r');
@@ -2674,133 +2613,37 @@
     const btnCopyStreamBcR = document.getElementById('btn-copy-stream-bc-r');
     const cfgBcKeymodeR = document.getElementById('cfg-bc-keymode-r');
     const streamWsChipsR = document.getElementById('stream-ws-chips-r');
+    const rpmFilenameLabel = document.getElementById('rpm-filename-label');
+    const btnDownloadRpmLabel = document.getElementById('btn-download-rpm-label');
+
+    const cfgPassword = document.getElementById('cfg-password');
+    const cfgToleranceTab1 = document.getElementById('cfg-tolerance-tab1');
+    const cfgToleranceTab2 = document.getElementById('cfg-tolerance-tab2');
+    const cfgPause = document.getElementById('cfg-pause');
+    const cfgAutoAdmin = document.getElementById('cfg-auto-admin');
+    const pythonPreview = document.getElementById('python-preview');
+    const codeStats = document.getElementById('code-stats');
+    const btnRerandomizeThickness = document.getElementById('btn-rerandomize-thickness');
+    const btnCopyThicknessCode = document.getElementById('btn-copy-thickness-code');
+    const btnDownloadThicknessPy = document.getElementById('btn-download-thickness-py');
+    const btnWebGenerate = document.getElementById('btn-web-generate');
+    const webGeneratedGrid = document.getElementById('web-generated-grid');
 
     const cfgRpmPassword = document.getElementById('cfg-rpm-password');
     const cfgRpmZonedTol = document.getElementById('cfg-rpm-zoned-tol');
     const cfgRpmPause = document.getElementById('cfg-rpm-pause');
     const cfgRpmAutoAdmin = document.getElementById('cfg-rpm-auto-admin');
-    const rpmFilenameLabel = document.getElementById('rpm-filename-label');
-    const rpmCodeStats = document.getElementById('rpm-code-stats');
     const rpmPythonPreview = document.getElementById('rpm-python-preview');
+    const rpmCodeStats = document.getElementById('rpm-code-stats');
+    const btnRerandomizeRpm = document.getElementById('btn-rerandomize-rpm');
+    const btnCopyRpmCode = document.getElementById('btn-copy-rpm-code');
+    const btnDownloadRpmPy = document.getElementById('btn-download-rpm-py');
     const btnRpmWebGenerate = document.getElementById('btn-rpm-web-generate');
     const rpmWebGeneratedGrid = document.getElementById('rpm-web-generated-grid');
 
-    const preprocessCanvas = document.getElementById('preprocess-canvas');
-
     // =========================================================
-    // 1. TOP TAB SWITCHING & TABLE HEADER RENDERING
+    // 1. TOAST, CLIPBOARD & ENVIRONMENT CHECK
     // =========================================================
-    function switchTab(tabId) {
-      activeTab = tabId;
-      const isTab2 = tabId === 'tab2';
-
-      btnTab1.classList.toggle('active', !isTab2);
-      btnTab1.setAttribute('aria-selected', String(!isTab2));
-
-      btnTab2.classList.toggle('active', isTab2);
-      btnTab2.classList.toggle('tab2-active', isTab2);
-      btnTab2.setAttribute('aria-selected', String(isTab2));
-
-      step1ModePill.textContent = isTab2 ? `Tab 2: T2T + Key RPM + ${targetBarcodeCount} Barcodes` : 'Tab 1: Zoned Mode';
-      step1ModePill.classList.toggle('mode-badge-emerald', isTab2);
-
-      step2Subtitle.textContent = isTab2
-        ? 'Tab 2 Reference Table: Feeds Table 3 (Same-Point ±0.10) AND Table R (Key RPM Zoned ±0.07 same as Tab 1).'
-        : 'Tab 1 Zoned Mode: Picks from OS (T2–T4), MID (T7–T9), and DS (T12–T14) reference pools.';
-
-      legendTab1.classList.toggle('hidden', isTab2);
-      legendTab2.classList.toggle('hidden', !isTab2);
-
-      sectionBarcodeTab2.classList.toggle('hidden', !isTab2);
-      sectionRpmTab2.classList.toggle('hidden', !isTab2);
-
-      fieldTolTab1.classList.toggle('hidden', isTab2);
-      fieldTolTab2.classList.toggle('hidden', !isTab2);
-
-      thicknessStepBadge.classList.toggle('emerald', isTab2);
-      thicknessOutputTitle.textContent = isTab2
-        ? 'Thickness-to-Thickness Key-In Output (Tab 2: Same Point ±0.10)'
-        : 'Thickness Auto Key-In Output (Tab 1: Zoned ±0.07)';
-      thicknessOutputDesc.textContent = isTab2
-        ? 'Pre-randomized point-by-point values (WS 1 P1 → Last WS P15 ±0.10) locked into Python for direct key-in.'
-        : 'Pre-randomized zoned values (OS / MID / DS ±0.07) locked into Python for direct key-in.';
-
-      renderTableHead();
-
-      if (rowsData.length > 0) {
-        ensureAll8BarcodePoolsSynced();
-        if (isTab2 && all8BarcodesT2T[selectedBarcodeIndex]) {
-          randomizedRowsData = all8BarcodesT2T[selectedBarcodeIndex].map((r) => r.slice());
-          renderRandomizedPreviewCards();
-        } else {
-          randomizeThicknessData();
-        }
-        if (all8BarcodesRpm[selectedBarcodeIndex]) {
-          randomizedRpmRowsData = all8BarcodesRpm[selectedBarcodeIndex].map((r) => r.slice());
-          renderRpmRandomizedPreviewCards();
-        } else {
-          randomizeRpmData();
-        }
-      }
-
-      updateStreamedBarcodeUI();
-      updateThicknessPythonCode();
-      updateRpmPythonCode();
-    }
-
-    btnTab1.addEventListener('click', () => switchTab('tab1'));
-    btnTab2.addEventListener('click', () => switchTab('tab2'));
-
-    function renderTableHead() {
-      let colsHtml = '<th class="col-ws">WS</th>';
-      for (let i = 1; i <= 15; i++) {
-        if (activeTab === 'tab2') {
-          colsHtml += `<th class="zone-t2t">T${i}</th>`;
-        } else {
-          if (i >= 2 && i <= 4) {
-            colsHtml += `<th class="zone-os">T${i}*</th>`;
-          } else if (i >= 7 && i <= 9) {
-            colsHtml += `<th class="zone-mid">T${i}*</th>`;
-          } else if (i >= 12 && i <= 14) {
-            colsHtml += `<th class="zone-ds">T${i}*</th>`;
-          } else {
-            colsHtml += `<th>T${i}</th>`;
-          }
-        }
-      }
-      colsHtml += '<th>Status</th><th>Delete</th>';
-      tableHead.innerHTML = `<tr>${colsHtml}</tr>`;
-    }
-
-    // =========================================================
-    // 2. ONLINE CDN READINESS & TOASTS
-    // =========================================================
-    function checkOnlineEnvironment() {
-      const hasTesseract = typeof window.Tesseract !== 'undefined';
-      envBanner.classList.remove('hidden', 'ready', 'error');
-
-      if (!hasTesseract) {
-        envBanner.classList.add('error');
-        headerDot.classList.add('error');
-        headerBadgeText.textContent = 'CDN Unavailable';
-        envBanner.innerHTML = `
-          <div>
-            <strong>Tesseract.js v5 CDN Could Not Load:</strong>
-            An active internet connection is required to load <code>tesseract.min.js</code>. Please check your connection and refresh.
-          </div>
-        `;
-      } else {
-        envBanner.classList.add('ready');
-        headerDot.classList.remove('error');
-        headerBadgeText.textContent = 'Thickness MES V10 Ready';
-        envBanner.innerHTML = `
-          <div>
-            <strong>Thickness MES V10 Ready:</strong> Full 6-WS (All WS) Blue &amp; Grey Row OCR + Top-to-Bottom Next 10 Barcodes + Multi-WS SPC Graph.
-          </div>
-        `;
-      }
-    }
-
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
@@ -2808,21 +2651,31 @@
       toast.textContent = message;
       container.appendChild(toast);
 
-      requestAnimationFrame(() => toast.classList.add('show'));
+      requestAnimationFrame(() => {
+        toast.classList.add('show');
+      });
 
       setTimeout(() => {
         toast.classList.remove('show');
-        setTimeout(() => toast.remove(), 260);
-      }, 3600);
+        setTimeout(() => {
+          if (toast.parentNode === container) {
+            container.removeChild(toast);
+          }
+        }, 260);
+      }, 3200);
     }
 
     function copyTextFallback(text) {
       const textarea = document.createElement('textarea');
       textarea.value = text;
+      textarea.setAttribute('readonly', '');
       textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
       document.body.appendChild(textarea);
       textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+
       let ok = false;
       try {
         ok = document.execCommand('copy');
@@ -2833,49 +2686,179 @@
       return ok;
     }
 
+    function checkOnlineEnvironment() {
+      envBanner.classList.remove('hidden', 'ready', 'error');
+      if (typeof window.Tesseract === 'undefined') {
+        envBanner.classList.add('error');
+        headerDot.classList.add('error');
+        headerBadgeText.textContent = 'OCR Script Blocked / Offline';
+        envBanner.innerHTML = `
+          <div>
+            <strong>Tesseract.js CDN Unavailable:</strong> Check your internet connection or allow <code>cdn.jsdelivr.net</code> in your browser so OCR can run.
+          </div>
+        `;
+      } else {
+        envBanner.classList.add('ready');
+        headerDot.classList.remove('error');
+        headerBadgeText.textContent = 'Thickness MES V17 Ready';
+        envBanner.innerHTML = `
+          <div>
+            <strong>Thickness MES V17 Ready:</strong> Dual-Pass Anti-Bloat ClearType OCR (All 15 Pts) + <kbd>Ctrl+V</kbd> Paste + Next 10 Barcodes + Multi-WS SPC Graph.
+          </div>
+        `;
+      }
+    }
+
     // =========================================================
-    // 3. IMAGE UPLOAD, DRAG-AND-DROP & CTRL+V PASTE HANDLERS
+    // 2. TOP TAB SWITCHER (TAB 1 VS TAB 2)
+    // =========================================================
+    function renderTableHead() {
+      const isTab2 = activeTab === 'tab2';
+      let colsHtml = '';
+      for (let i = 1; i <= 15; i++) {
+        let zoneClass = '';
+        let star = '';
+        if (isTab2) {
+          zoneClass = 'zone-t2t';
+          star = '*';
+        } else {
+          if (i >= 2 && i <= 4) { zoneClass = 'zone-os'; star = '*'; }
+          else if (i >= 7 && i <= 9) { zoneClass = 'zone-mid'; star = '*'; }
+          else if (i >= 12 && i <= 14) { zoneClass = 'zone-ds'; star = '*'; }
+        }
+        colsHtml += `<th class="${zoneClass}">T${i}${star}</th>`;
+      }
+      tableHead.innerHTML = `
+        <tr>
+          <th class="col-ws">WS</th>
+          ${colsHtml}
+          <th>STATUS</th>
+          <th>DELETE</th>
+        </tr>
+      `;
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      const isTab2 = tabName === 'tab2';
+
+      btnTab1.classList.toggle('active', !isTab2);
+      btnTab1.setAttribute('aria-selected', String(!isTab2));
+      btnTab2.classList.toggle('active', isTab2);
+      btnTab2.classList.toggle('tab2-active', isTab2);
+      btnTab2.setAttribute('aria-selected', String(isTab2));
+
+      sectionBarcodeTab2.classList.toggle('hidden', !isTab2);
+      sectionRpmTab2.classList.toggle('hidden', !isTab2);
+
+      legendTab1.classList.toggle('hidden', isTab2);
+      legendTab2.classList.toggle('hidden', !isTab2);
+
+      fieldTolTab1.classList.toggle('hidden', isTab2);
+      fieldTolTab2.classList.toggle('hidden', !isTab2);
+
+      if (isTab2) {
+        step1ModePill.textContent = `Tab 2: T2T + Key RPM + ${targetBarcodeCount} Barcodes`;
+        step1ModePill.classList.add('mode-badge-emerald');
+        step2Subtitle.textContent = 'Tab 2 Reference Table: Feeds Table 3 (Same-Point ±0.10) AND Table R (Key RPM Zoned ±0.07 same as Tab 1).';
+        thicknessStepBadge.textContent = '3';
+        thicknessOutputTitle.textContent = 'Thickness-to-Thickness Key-In Output (Tab 2: Same Point ±0.10)';
+        thicknessOutputDesc.textContent = 'Pre-randomized point-by-point values (WS 1 P1 → Last WS P15 ±0.10) locked into Python for direct key-in.';
+        if (rowsData.length > 0) {
+          ensureAll8BarcodePoolsSynced();
+          const slot = Math.max(0, Math.min(targetBarcodeCount - 1, selectedBarcodeIndex));
+          if (all8BarcodesT2T[slot]) {
+            randomizedRowsData = all8BarcodesT2T[slot].map((r) => r.slice());
+            renderRandomizedPreviewCards();
+          } else {
+            randomizeThicknessData();
+          }
+          if (all8BarcodesRpm[slot]) {
+            randomizedRpmRowsData = all8BarcodesRpm[slot].map((r) => r.slice());
+            renderRpmRandomizedPreviewCards();
+          } else {
+            randomizeRpmData();
+          }
+        }
+      } else {
+        step1ModePill.textContent = 'Tab 1: Zoned Mode';
+        step1ModePill.classList.remove('mode-badge-emerald');
+        step2Subtitle.textContent = 'Tab 1 Zoned Mode: Picks from OS (T2–T4), MID (T7–T9), and DS (T12–T14) reference pools.';
+        thicknessStepBadge.textContent = '3';
+        thicknessOutputTitle.textContent = 'Thickness Auto Key-In Output (Tab 1: Zoned ±0.07)';
+        thicknessOutputDesc.textContent = 'Pre-randomized zoned values (OS / MID / DS ±0.07) locked into Python for direct key-in.';
+        if (rowsData.length > 0) {
+          randomizeThicknessData();
+        }
+      }
+
+      renderTableHead();
+      updateStreamedBarcodeUI();
+      updateThicknessPythonCode();
+      updateRpmPythonCode();
+    }
+
+    btnTab1.addEventListener('click', () => switchTab('tab1'));
+    btnTab2.addEventListener('click', () => switchTab('tab2'));
+
+    // =========================================================
+    // 3. IMAGE UPLOAD, DRAG & DROP, AND CTRL+V PASTE
     // =========================================================
     function handleImageFile(file) {
-      if (!file || !file.type.startsWith('image/')) {
-        showToast('Please paste or select a valid image file (PNG, JPG, WebP, BMP).', 'warning');
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Please select or paste a valid image file (PNG, JPG, WEBP, BMP).', 'warning');
         return;
       }
 
-      uploadedImageName = file.name || 'clipboard_screenshot.png';
       const reader = new FileReader();
       reader.onload = (ev) => {
         const dataUrl = ev.target.result;
-        originalImageDataUrl = dataUrl;
-        preprocessedDataUrl = '';
-
         const img = new Image();
         img.onload = () => {
           uploadedImageElement = img;
-          imagePreview.src = dataUrl;
-          imageMeta.textContent = `${uploadedImageName} (${img.naturalWidth} × ${img.naturalHeight} px)`;
+          originalDataUrl = dataUrl;
+          preprocessedDataUrl = '';
+          imagePreview.src = cfgShowPreprocessed.checked && preprocessedDataUrl ? preprocessedDataUrl : originalDataUrl;
+          imageMeta.textContent = `${file.name || 'pasted-screenshot.png'} (${img.naturalWidth} × ${img.naturalHeight} px)`;
           dropEmpty.classList.add('hidden');
           previewWrapper.classList.remove('hidden');
           btnRunOcr.disabled = false;
           runOCR();
+        };
+        img.onerror = () => {
+          showToast('Could not load image data.', 'error');
         };
         img.src = dataUrl;
       };
       reader.readAsDataURL(file);
     }
 
-    btnBrowseFile.addEventListener('click', () => fileInput.click());
+    btnBrowseFile.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInput.value = '';
+      fileInput.click();
+    });
 
     fileInput.addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) {
         handleImageFile(e.target.files[0]);
       }
-      fileInput.value = '';
     });
 
-    dropZone.addEventListener('click', (e) => {
-      if (e.target.closest('#btn-clear-image')) return;
-      fileInput.click();
+    dropZone.addEventListener('click', () => {
+      if (!uploadedImageElement) {
+        fileInput.value = '';
+        fileInput.click();
+      }
+    });
+
+    dropZone.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && !uploadedImageElement) {
+        e.preventDefault();
+        fileInput.value = '';
+        fileInput.click();
+      }
     });
 
     dropZone.addEventListener('dragover', (e) => {
@@ -2898,64 +2881,15 @@
     btnClearImage.addEventListener('click', (e) => {
       e.stopPropagation();
       uploadedImageElement = null;
-      originalImageDataUrl = '';
+      originalDataUrl = '';
       preprocessedDataUrl = '';
-      imagePreview.removeAttribute('src');
+      lastRawOcrText = '';
+      imagePreview.src = '';
       previewWrapper.classList.add('hidden');
       dropEmpty.classList.remove('hidden');
       ocrProgressBox.classList.add('hidden');
+      rawOcrOutput.textContent = 'No OCR output yet. Paste or upload a screenshot to inspect the raw recognized text.';
       btnRunOcr.disabled = true;
-    });
-
-    // Global Ctrl+V Clipboard Screenshot Paste Listener
-    window.addEventListener('paste', (e) => {
-      const cd = e.clipboardData || window.clipboardData;
-      if (!cd) return;
-
-      if (cd.items) {
-        for (let i = 0; i < cd.items.length; i++) {
-          const item = cd.items[i];
-          if (item.type && item.type.startsWith('image/')) {
-            e.preventDefault();
-            const blob = item.getAsFile();
-            if (blob) handleImageFile(blob);
-            return;
-          }
-        }
-      }
-
-      if (cd.files && cd.files.length > 0) {
-        for (let i = 0; i < cd.files.length; i++) {
-          if (cd.files[i].type && cd.files[i].type.startsWith('image/')) {
-            e.preventDefault();
-            handleImageFile(cd.files[i]);
-            return;
-          }
-        }
-      }
-    }, true);
-
-    btnPasteClipboard.addEventListener('click', async () => {
-      if (navigator.clipboard && navigator.clipboard.read) {
-        try {
-          const items = await navigator.clipboard.read();
-          for (const item of items) {
-            const imgType = item.types.find((t) => t.startsWith('image/'));
-            if (imgType) {
-              const blob = await item.getType(imgType);
-              handleImageFile(new File([blob], 'pasted_screenshot.png', { type: imgType }));
-              return;
-            }
-          }
-          showToast('No screenshot found on clipboard. Take a screenshot (Win+Shift+S) and press Ctrl+V.', 'warning');
-        } catch (err) {
-          dropZone.focus();
-          showToast('Press Ctrl+V on your keyboard now to paste your screenshot!', 'info');
-        }
-      } else {
-        dropZone.focus();
-        showToast('Press Ctrl+V on your keyboard now to paste your screenshot!', 'info');
-      }
     });
 
     cfgShowPreprocessed.addEventListener('change', () => {
@@ -2964,535 +2898,615 @@
         if (!preprocessedDataUrl) {
           preprocessImageForOCR(uploadedImageElement, cfgFixBlue.checked);
         }
-        imagePreview.src = preprocessedDataUrl || originalImageDataUrl;
-      } else {
-        imagePreview.src = originalImageDataUrl;
+        if (preprocessedDataUrl) imagePreview.src = preprocessedDataUrl;
+      } else if (originalDataUrl) {
+        imagePreview.src = originalDataUrl;
       }
     });
 
-    [filterMinInput, filterMaxInput, cfgRecoverDecimals].forEach((el) => {
-      el.addEventListener('change', () => {
-        if (lastRawOcrText) parseOcrText(lastRawOcrText);
-      });
+    function extractImageFromClipboardData(clipboardData) {
+      if (!clipboardData) return null;
+
+      if (clipboardData.items && clipboardData.items.length > 0) {
+        for (let i = 0; i < clipboardData.items.length; i++) {
+          const item = clipboardData.items[i];
+          if (item.type && item.type.startsWith('image/')) {
+            const blob = item.getAsFile();
+            if (blob) return blob;
+          }
+        }
+      }
+
+      if (clipboardData.files && clipboardData.files.length > 0) {
+        for (let i = 0; i < clipboardData.files.length; i++) {
+          const f = clipboardData.files[i];
+          if (f.type && f.type.startsWith('image/')) {
+            return f;
+          }
+        }
+      }
+
+      return null;
+    }
+
+    // Global Ctrl+V Paste Handler (works on Windows/Mac even when another control has focus, unless typing text in an input)
+    window.addEventListener('paste', (e) => {
+      const target = e.target;
+      const isTextField =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+
+      const imgFile = extractImageFromClipboardData(e.clipboardData);
+      if (imgFile) {
+        if (!isTextField || target.type === 'checkbox' || target.type === 'button') {
+          e.preventDefault();
+        }
+        showToast('Screenshot pasted via Ctrl+V! Running OCR...', 'info');
+        handleImageFile(imgFile);
+      }
+    });
+
+    btnPasteClipboard.addEventListener('click', async () => {
+      if (navigator.clipboard && typeof navigator.clipboard.read === 'function') {
+        try {
+          const items = await navigator.clipboard.read();
+          for (const clipboardItem of items) {
+            for (const mimeType of clipboardItem.types) {
+              if (mimeType.startsWith('image/')) {
+                const blob = await clipboardItem.getType(mimeType);
+                showToast('Screenshot read from clipboard! Running OCR...', 'info');
+                handleImageFile(blob);
+                return;
+              }
+            }
+          }
+          showToast('No image found in clipboard. Copy a screenshot first, then press Ctrl+V.', 'warning');
+          return;
+        } catch (err) {
+          // Fall back to guiding user to press Ctrl+V directly
+        }
+      }
+      dropZone.focus();
+      showToast('Press Ctrl+V (or Cmd+V) now to paste your screenshot directly!', 'info');
     });
 
     // =========================================================
-    // 4. IMAGE PREPROCESSING & TESSERACT OCR (V10 ALL-WS ENGINE)
+    // 4. PREPROCESSING (BLUE-ROW + FAINT-GREY OCR) & TESSERACT
     // =========================================================
-    function preprocessImageForOCR(imgEl, fixBlueRows) {
-      const natW = imgEl.naturalWidth;
-      const natH = imgEl.naturalHeight;
+    function pickPercentile(hist, totalCount, percentile, fallbackVal) {
+      if (totalCount <= 0) return fallbackVal;
+      const target = Math.max(1, Math.min(totalCount, Math.floor(totalCount * percentile)));
+      let acc = 0;
+      for (let v = 0; v < 256; v++) {
+        acc += hist[v];
+        if (acc >= target) return v;
+      }
+      return fallbackVal;
+    }
 
-      const srcCanvas = document.createElement('canvas');
-      srcCanvas.width = natW;
-      srcCanvas.height = natH;
-      const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
-      srcCtx.drawImage(imgEl, 0, 0, natW, natH);
+    function applyUnsharpMaskGray(canvas, amount = 0.55) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const src = new Uint8Array(w * h);
+      for (let i = 0; i < src.length; i++) {
+        src[i] = d[i * 4];
+      }
 
-      const imgData = srcCtx.getImageData(0, 0, natW, natH);
-      const data = imgData.data;
+      for (let y = 1; y < h - 1; y++) {
+        const rowOff = y * w;
+        for (let x = 1; x < w - 1; x++) {
+          const idx = rowOff + x;
+          const center = src[idx];
+          const blur = (
+            src[idx - w - 1] + src[idx - w] * 2 + src[idx - w + 1] +
+            src[idx - 1] * 2 + center * 4 + src[idx + 1] * 2 +
+            src[idx + w - 1] + src[idx + w] * 2 + src[idx + w + 1]
+          ) >> 4;
+          const val = Math.max(0, Math.min(255, Math.round(center + (center - blur) * amount)));
+          const o = idx * 4;
+          d[o] = val;
+          d[o + 1] = val;
+          d[o + 2] = val;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
 
-      const isBlueRow = new Uint8Array(natH);
-      const blueBands = [];
+    function preprocessImageForOCR(imgEl, fixBlueEnabled, options = {}) {
+      const compressColumns = options.compressColumns !== false;
+      const sharpenAmount = typeof options.sharpenAmount === 'number' ? options.sharpenAmount : 0.58;
+      const contrastGain = typeof options.contrastGain === 'number' ? options.contrastGain : 1.0;
+      const updatePreview = options.updatePreview !== false;
 
-      if (fixBlueRows) {
-        const blueRowMinPixels = Math.floor(natW * 0.20);
+      const natW = imgEl.naturalWidth || 800;
+      const natH = imgEl.naturalHeight || 200;
+
+      const workCanvas = document.createElement('canvas');
+      workCanvas.width = natW;
+      workCanvas.height = natH;
+      const wCtx = workCanvas.getContext('2d');
+      wCtx.drawImage(imgEl, 0, 0, natW, natH);
+      const srcImg = wCtx.getImageData(0, 0, natW, natH);
+      const sd = srcImg.data;
+
+      // 1. Detect contiguous blue-highlighted selection bands (Row 1 in MES)
+      const blueRowMask = new Uint8Array(natH);
+      if (fixBlueEnabled) {
         for (let y = 0; y < natH; y++) {
           let blueCount = 0;
-          const rowOffset = y * natW * 4;
           for (let x = 0; x < natW; x++) {
-            const idx = rowOffset + x * 4;
-            if ((data[idx + 2] - data[idx]) > 20 && data[idx + 2] > 105) {
+            const idx = (y * natW + x) * 4;
+            const r = sd[idx];
+            const g = sd[idx + 1];
+            const b = sd[idx + 2];
+            if (b > r + 22 && b > g + 8 && b > 95) {
               blueCount++;
             }
           }
-          if (blueCount >= blueRowMinPixels) isBlueRow[y] = 1;
-        }
-
-        let y = 0;
-        while (y < natH) {
-          if (isBlueRow[y] === 1) {
-            const startY = y;
-            while (y < natH && isBlueRow[y] === 1) y++;
-            const endY = y - 1;
-            const bandH = endY - startY + 1;
-            if (bandH >= 8) {
-              blueBands.push({ startY, endY, height: bandH });
-            } else {
-              for (let rY = startY; rY <= endY; rY++) isBlueRow[rY] = 0;
-            }
-          } else {
-            y++;
+          if (blueCount >= natW * 0.18) {
+            blueRowMask[y] = 1;
           }
         }
       }
 
-      // --- A. BLUE SELECTION BANDS (35th-Percentile Background + Clean Vertical Gridline Removal) ---
-      // Handles both dark blue (R~49, G~106, B~197) and light cornflower blue (R~121, G~148, B~226) so WS 1 is never missed!
-      for (const band of blueBands) {
-        const { startY, endY, height } = band;
-        const rHist = new Uint32Array(256);
-        const gHist = new Uint32Array(256);
-        let bluePixelCount = 0;
+      // 2. Measure Green-channel background & ink contrast on non-blue rows
+      // Using Green channel avoids ClearType Red/Blue horizontal subpixel bloat that closes '9', '6', '5' loops
+      const bgHist = new Int32Array(256);
+      const inkHist = new Int32Array(256);
+      let bgCount = 0;
+      let inkCount = 0;
 
-        for (let y = startY; y <= endY; y++) {
-          const rowOffset = y * natW * 4;
-          for (let x = 0; x < natW; x++) {
-            const idx = rowOffset + x * 4;
-            if ((data[idx + 2] - data[idx]) > 20 && data[idx + 2] > 105) {
-              rHist[data[idx]]++;
-              gHist[data[idx + 1]]++;
-              bluePixelCount++;
-            }
-          }
-        }
-
-        const pickPercentile = (hist, total, ratio, fallback) => {
-          if (total === 0) return fallback;
-          const target = Math.max(1, Math.floor(total * ratio));
-          let acc = 0;
-          for (let v = 0; v < 256; v++) {
-            acc += hist[v];
-            if (acc >= target) return v;
-          }
-          return fallback;
-        };
-
-        const bgR = pickPercentile(rHist, bluePixelCount, 0.35, 55);
-        const bgG = pickPercentile(gHist, bluePixelCount, 0.35, 108);
-        const denomG = Math.max(38, 250 - bgG);
-        const denomR = Math.max(38, 250 - bgR);
-
-        const normBuf = new Float32Array(natW * height);
-        const rowHighCounts = new Uint32Array(height);
-        const colHighCounts = new Uint32Array(natW);
-
-        for (let dy = 0; dy < height; dy++) {
-          const y = startY + dy;
-          const rowOffset = y * natW * 4;
-          const bufOffset = dy * natW;
-
-          for (let x = 0; x < natW; x++) {
-            const idx = rowOffset + x * 4;
-            const nG = (data[idx + 1] - bgG) / denomG;
-            const nR = (data[idx] - bgR) / denomR;
-            const norm = 0.72 * nG + 0.28 * nR;
-            normBuf[bufOffset + x] = norm;
-            if (norm > 0.16) {
-              rowHighCounts[dy]++;
-              colHighCounts[x]++;
-            }
-          }
-        }
-
-        // Erase vertical cell borders & selection-box vertical edges (>= 72% of band height; digits only span ~48-56%)
-        const isVerticalGrid = new Uint8Array(natW);
+      for (let y = 0; y < natH; y++) {
+        if (blueRowMask[y]) continue;
         for (let x = 0; x < natW; x++) {
-          if (colHighCounts[x] / height >= 0.72) {
-            isVerticalGrid[x] = 1;
+          const idx = (y * natW + x) * 4;
+          const g = sd[idx + 1];
+          if (g >= 150) {
+            bgHist[g]++;
+            bgCount++;
+          } else {
+            inkHist[g]++;
+            inkCount++;
           }
         }
+      }
 
-        // Erase horizontal focus/dotted lines or full-row borders
-        const isHorizontalBorder = new Uint8Array(height);
-        for (let dy = 0; dy < height; dy++) {
-          if (rowHighCounts[dy] / natW >= 0.62) {
-            isHorizontalBorder[dy] = 1;
+      const globalBgG = pickPercentile(bgHist, bgCount, 0.68, 225);
+      let darkestG = pickPercentile(inkHist, inkCount, 0.18, 55);
+      if (inkCount < Math.max(20, (natW * natH) * 0.002)) {
+        // Faint light-grey screenshot fallback: measure darkest pixels inside bgHist
+        const allHist = new Int32Array(256);
+        let allCnt = 0;
+        for (let y = 0; y < natH; y++) {
+          if (blueRowMask[y]) continue;
+          for (let x = 0; x < natW; x++) {
+            allHist[sd[(y * natW + x) * 4 + 1]]++;
+            allCnt++;
           }
         }
+        darkestG = pickPercentile(allHist, allCnt, 0.02, Math.max(0, globalBgG - 45));
+      }
+      const inkSpan = Math.max(20, globalBgG - darkestG);
 
-        for (let dy = 0; dy < height; dy++) {
-          const y = startY + dy;
-          const rowOffset = y * natW * 4;
-          const bufOffset = dy * natW;
-          const eraseRow = isHorizontalBorder[dy] === 1;
+      const cleanGray = new Uint8Array(natW * natH);
+      cleanGray.fill(255);
+
+      // 3. Process blue selection bands cleanly using Red-channel linear alpha
+      // Preserves anti-aliased white strokes & decimal dots instead of clipping them as blue background
+      let yCursor = 0;
+      while (yCursor < natH) {
+        if (!blueRowMask[yCursor]) {
+          // Non-blue scanline: compute local row background (70th percentile of G)
+          const rowHist = new Int32Array(256);
+          for (let x = 0; x < natW; x++) {
+            rowHist[sd[(yCursor * natW + x) * 4 + 1]]++;
+          }
+          const rowBgG = Math.max(165, pickPercentile(rowHist, natW, 0.70, globalBgG));
+          const localSpan = Math.max(20, rowBgG - darkestG);
+          const floor = localSpan * 0.06;
 
           for (let x = 0; x < natW; x++) {
-            const idx = rowOffset + x * 4;
-            let gray = 255;
-            if (!eraseRow && isVerticalGrid[x] === 0) {
-              const norm = normBuf[bufOffset + x];
-              if (norm >= 0.18) {
-                const t = Math.min(1, (norm - 0.18) / 0.72);
-                gray = Math.round(255 * (1 - Math.pow(t, 1.05)));
+            const idx = (yCursor * natW + x) * 4;
+            const g = sd[idx + 1];
+            const rawInk = Math.max(0, (rowBgG - g) - floor) / (localSpan * 0.90);
+            const scaled = Math.max(0, Math.min(1, rawInk * contrastGain));
+            // Slight >1.0 gamma (1.04) keeps interior counters of 9, 6, 8, 5, 4 crisp and open
+            const crisp = Math.pow(scaled, 1.04);
+            cleanGray[yCursor * natW + x] = Math.max(0, Math.min(255, Math.round(255 - crisp * 255)));
+          }
+          yCursor++;
+        } else {
+          // Contiguous blue selection band [bStart .. bEnd)
+          const bStart = yCursor;
+          while (yCursor < natH && blueRowMask[yCursor]) yCursor++;
+          const bEnd = yCursor;
+          const bandH = bEnd - bStart;
+
+          // Measure blue background Red level (25th percentile of R among blue pixels in band)
+          const blueRedHist = new Int32Array(256);
+          let bluePxCount = 0;
+          const colIsBlueRegion = new Uint8Array(natW);
+
+          for (let x = 0; x < natW; x++) {
+            let colBlue = 0;
+            for (let yy = bStart; yy < bEnd; yy++) {
+              const idx = (yy * natW + x) * 4;
+              const r = sd[idx];
+              const g = sd[idx + 1];
+              const b = sd[idx + 2];
+              if (b > r + 20 && b > g + 6 && b > 90) {
+                colBlue++;
+                blueRedHist[r]++;
+                bluePxCount++;
               }
             }
-            data[idx] = gray;
-            data[idx + 1] = gray;
-            data[idx + 2] = gray;
-            data[idx + 3] = 255;
-          }
-        }
-      }
-
-      // --- B. NON-BLUE GREY / WHITE ROWS (Pure Green-Channel ClearType Recovery) ---
-      const rowBgG = new Float32Array(natH);
-      for (let y = 0; y < natH; y++) {
-        if (isBlueRow[y] === 1) continue;
-        const hist = new Uint32Array(256);
-        const rowOffset = y * natW * 4;
-        for (let x = 0; x < natW; x++) {
-          hist[data[rowOffset + x * 4 + 1]]++;
-        }
-        const target = Math.floor(natW * 0.75);
-        let acc = 0;
-        let bg = 224;
-        for (let v = 0; v < 256; v++) {
-          acc += hist[v];
-          if (acc >= target) {
-            bg = v;
-            break;
-          }
-        }
-        rowBgG[y] = Math.max(180, bg);
-      }
-
-      const nonBlueHorizBorder = new Uint8Array(natH);
-      for (let y = 0; y < natH; y++) {
-        if (isBlueRow[y] === 1) continue;
-        const bg = rowBgG[y];
-        const rowOffset = y * natW * 4;
-        let rowDarkCount = 0;
-        for (let x = 0; x < natW; x++) {
-          if ((bg - data[rowOffset + x * 4 + 1]) > 16) rowDarkCount++;
-        }
-        if (rowDarkCount / natW >= 0.65) {
-          nonBlueHorizBorder[y] = 1;
-        }
-      }
-
-      for (let y = 0; y < natH; y++) {
-        if (isBlueRow[y] === 1) continue;
-        const bg = rowBgG[y];
-        const denom = Math.max(40, bg - 42);
-        const eraseRow = nonBlueHorizBorder[y] === 1;
-        const rowOffset = y * natW * 4;
-
-        for (let x = 0; x < natW; x++) {
-          const idx = rowOffset + x * 4;
-          let out = 255;
-          if (!eraseRow) {
-            const g = data[idx + 1];
-            const diff = bg - g;
-            if (diff > 16) {
-              const t = Math.min(1, (diff - 16) / denom);
-              out = Math.round(255 * (1 - Math.pow(t, 0.92)));
+            if (colBlue >= Math.max(1, bandH * 0.20)) {
+              colIsBlueRegion[x] = 1;
             }
           }
-          data[idx] = out;
-          data[idx + 1] = out;
-          data[idx + 2] = out;
-          data[idx + 3] = 255;
+
+          // Dilate colIsBlueRegion by 4px horizontally so wide white glyph strokes inside blue cells are covered
+          const colBlueExpanded = new Uint8Array(natW);
+          for (let x = 0; x < natW; x++) {
+            for (let dx = -4; dx <= 4; dx++) {
+              const nx = x + dx;
+              if (nx >= 0 && nx < natW && colIsBlueRegion[nx]) {
+                colBlueExpanded[x] = 1;
+                break;
+              }
+            }
+          }
+
+          const bgBlueR = pickPercentile(blueRedHist, bluePxCount, 0.28, 80);
+          const whiteSpanR = Math.max(30, 248 - bgBlueR);
+
+          for (let yy = bStart; yy < bEnd; yy++) {
+            // Skip top/bottom 1px dotted selection focus frame if band is tall enough
+            const isTopOrBottomEdge = bandH >= 12 && (yy === bStart || yy === bEnd - 1);
+            for (let x = 0; x < natW; x++) {
+              const idx = (yy * natW + x) * 4;
+              const r = sd[idx];
+              const g = sd[idx + 1];
+              const b = sd[idx + 2];
+
+              if (!colBlueExpanded[x]) {
+                // Non-blue cell on same row (e.g. far-left grey row selector button)
+                const rawInk = Math.max(0, (globalBgG - g) - inkSpan * 0.08) / (inkSpan * 0.90);
+                const clamped = Math.max(0, Math.min(1, rawInk));
+                cleanGray[yy * natW + x] = Math.round(255 - clamped * 255);
+              } else {
+                // Ignore dark borders inside blue cells
+                if (r < 95 && g < 95 && b < 95) {
+                  cleanGray[yy * natW + x] = 255;
+                  continue;
+                }
+                if (isTopOrBottomEdge) {
+                  cleanGray[yy * natW + x] = 255;
+                  continue;
+                }
+                // Linear white-ink alpha from Red channel: preserves 30-70% anti-aliased strokes & dots!
+                const alpha = Math.max(0, Math.min(1, ((r - bgBlueR - 8) / whiteSpanR) * contrastGain));
+                cleanGray[yy * natW + x] = Math.max(0, Math.min(255, Math.round(255 - alpha * 255)));
+              }
+            }
+          }
+
+          // Erase isolated 1-2px vertical cell borders inside blue band ONLY when surrounded by empty padding
+          if (bandH >= 8) {
+            for (let x = 2; x < natW - 2; x++) {
+              let darkInCol = 0;
+              let leftPadSum = 0;
+              let rightPadSum = 0;
+              for (let yy = bStart + 1; yy < bEnd - 1; yy++) {
+                if (cleanGray[yy * natW + x] < 200) darkInCol++;
+                leftPadSum += cleanGray[yy * natW + (x - 2)];
+                rightPadSum += cleanGray[yy * natW + (x + 2)];
+              }
+              const innerH = Math.max(1, bandH - 2);
+              const leftAvg = leftPadSum / innerH;
+              const rightAvg = rightPadSum / innerH;
+              if (darkInCol / innerH >= 0.78 && leftAvg >= 232 && rightAvg >= 232) {
+                for (let yy = bStart; yy < bEnd; yy++) {
+                  cleanGray[yy * natW + x] = 255;
+                  if (cleanGray[yy * natW + (x - 1)] > 170) cleanGray[yy * natW + (x - 1)] = 255;
+                  if (cleanGray[yy * natW + (x + 1)] > 170) cleanGray[yy * natW + (x + 1)] = 255;
+                }
+              }
+            }
+          }
         }
       }
 
-      // --- C. UNIFORM COLUMN-ALIGNED WHITESPACE COMPRESSION ---
-      // Compresses empty inter-column gaps identically across ALL rows so Row 1 and Rows 2..N stay 100% aligned!
-      const dataCheckStartY = blueBands.length > 0 ? blueBands[0].startY : Math.min(natH - 1, Math.floor(natH * 0.16));
-      const keptX = [];
-      let emptyRun = 0;
-      const maxEmptyRun = 14;
+      // 4. Erase continuous full-width horizontal table borders & isolated full-height vertical gridlines
+      for (let y = 0; y < natH; y++) {
+        let darkRowPx = 0;
+        for (let x = 0; x < natW; x++) {
+          if (cleanGray[y * natW + x] < 195) darkRowPx++;
+        }
+        if (darkRowPx >= natW * 0.62) {
+          for (let x = 0; x < natW; x++) {
+            cleanGray[y * natW + x] = 255;
+          }
+        }
+      }
 
       for (let x = 0; x < natW; x++) {
-        let darkPixelsInCol = 0;
-        for (let y = dataCheckStartY; y < natH; y++) {
-          if (data[(y * natW + x) * 4] < 244) {
-            darkPixelsInCol++;
-            if (darkPixelsInCol >= 2) break;
-          }
+        let darkColPx = 0;
+        for (let y = 0; y < natH; y++) {
+          if (cleanGray[y * natW + x] < 195) darkColPx++;
         }
-        if (darkPixelsInCol === 0) {
-          emptyRun++;
-          if (emptyRun <= maxEmptyRun) keptX.push(x);
-        } else {
-          emptyRun = 0;
-          keptX.push(x);
-        }
-      }
-
-      const compactW = Math.max(64, keptX.length + 16);
-      const compactH = natH + 12;
-      const compactCanvas = document.createElement('canvas');
-      compactCanvas.width = compactW;
-      compactCanvas.height = compactH;
-      const compactCtx = compactCanvas.getContext('2d');
-      const compactImg = compactCtx.createImageData(compactW, compactH);
-      const cData = compactImg.data;
-      cData.fill(255);
-
-      for (let y = 0; y < natH; y++) {
-        const srcRowOffset = y * natW * 4;
-        const dstRowOffset = (y + 6) * compactW * 4;
-        for (let cx = 0; cx < keptX.length; cx++) {
-          const gVal = data[srcRowOffset + keptX[cx] * 4];
-          const dIdx = dstRowOffset + (cx + 8) * 4;
-          cData[dIdx] = gVal;
-          cData[dIdx + 1] = gVal;
-          cData[dIdx + 2] = gVal;
-          cData[dIdx + 3] = 255;
-        }
-      }
-      compactCtx.putImageData(compactImg, 0, 0);
-
-      // --- D. 4X HIGH-QUALITY UPSCALE + UNSHARP MASK SHARPENING ---
-      const scale = 4;
-      const margin = 32;
-      const finalW = compactW * scale + margin * 2;
-      const finalH = compactH * scale + margin * 2;
-
-      preprocessCanvas.width = finalW;
-      preprocessCanvas.height = finalH;
-      const finalCtx = preprocessCanvas.getContext('2d', { willReadFrequently: true });
-      finalCtx.fillStyle = '#ffffff';
-      finalCtx.fillRect(0, 0, finalW, finalH);
-      finalCtx.imageSmoothingEnabled = true;
-      finalCtx.imageSmoothingQuality = 'high';
-      finalCtx.drawImage(compactCanvas, margin, margin, compactW * scale, compactH * scale);
-
-      const upImg = finalCtx.getImageData(0, 0, finalW, finalH);
-      const uData = upImg.data;
-      const grayCopy = new Uint8Array(finalW * finalH);
-      for (let i = 0, p = 0; i < grayCopy.length; i++, p += 4) {
-        grayCopy[i] = uData[p];
-      }
-
-      const amount = 0.38;
-      for (let y = 1; y < finalH - 1; y++) {
-        const rowOff = y * finalW;
-        for (let x = 1; x < finalW - 1; x++) {
-          const idx = rowOff + x;
-          const c = grayCopy[idx];
-          const lap = 4 * c - grayCopy[idx - 1] - grayCopy[idx + 1] - grayCopy[idx - finalW] - grayCopy[idx + finalW];
-          if (lap !== 0) {
-            const sharp = Math.max(0, Math.min(255, Math.round(c + amount * lap)));
-            const p = idx * 4;
-            uData[p] = sharp;
-            uData[p + 1] = sharp;
-            uData[p + 2] = sharp;
-          }
-        }
-      }
-      finalCtx.putImageData(upImg, 0, 0);
-
-      preprocessedDataUrl = preprocessCanvas.toDataURL('image/png');
-      if (cfgShowPreprocessed.checked) imagePreview.src = preprocessedDataUrl;
-      return preprocessCanvas;
-    }
-
-    async function runOCR() {
-      if (!uploadedImageElement || isOcrRunning) return;
-      if (typeof window.Tesseract === 'undefined') {
-        showToast('Tesseract.js CDN not loaded. Check your internet connection.', 'error');
-        return;
-      }
-
-      isOcrRunning = true;
-      btnRunOcr.disabled = true;
-      ocrProgressBox.classList.remove('hidden');
-      ocrStatusText.textContent = 'Preprocessing (Green-channel anti-bloat + gap compression + 4x sharpen)...';
-      ocrPercentText.textContent = '8%';
-      ocrProgressBar.style.width = '8%';
-
-      try {
-        const processedCanvas = preprocessImageForOCR(uploadedImageElement, cfgFixBlue.checked);
-        const worker = await Tesseract.createWorker('eng', 1, {
-          logger: (m) => {
-            if (m.status) {
-              const pct = typeof m.progress === 'number' ? Math.round(m.progress * 100) : 0;
-              ocrStatusText.textContent = `OCR: ${m.status}...`;
-              ocrPercentText.textContent = `${pct}%`;
-              ocrProgressBar.style.width = `${pct}%`;
+        if (darkColPx >= natH * 0.80) {
+          const leftClear = x < 2 || cleanGray[Math.floor(natH / 2) * natW + (x - 2)] >= 230;
+          const rightClear = x >= natW - 2 || cleanGray[Math.floor(natH / 2) * natW + (x + 2)] >= 230;
+          if (leftClear && rightClear) {
+            for (let y = 0; y < natH; y++) {
+              cleanGray[y * natW + x] = 255;
             }
           }
-        });
-
-        await worker.setParameters({ tessedit_pageseg_mode: '6' });
-        const { data: { text } } = await worker.recognize(processedCanvas);
-        await worker.terminate();
-
-        lastRawOcrText = text;
-        rawOcrOutput.textContent = text.trim() || '(No text recognized)';
-        parseOcrText(text);
-        ocrStatusText.textContent = 'OCR Complete!';
-        ocrPercentText.textContent = '100%';
-        ocrProgressBar.style.width = '100%';
-      } catch (err) {
-        console.error('Online OCR Error:', err);
-        ocrStatusText.textContent = 'OCR failed. Check your connection and try again.';
-        showToast('Online OCR failed. Please verify your internet connection.', 'error');
-      } finally {
-        isOcrRunning = false;
-        btnRunOcr.disabled = !uploadedImageElement;
+        }
       }
+
+      // 5. Optional Horizontal Whitespace Gap Compression (keeps wide Thickness 15 column close to T14)
+      let xMap = [];
+      if (compressColumns) {
+        const colHasInk = new Uint8Array(natW);
+        for (let x = 0; x < natW; x++) {
+          for (let y = 0; y < natH; y++) {
+            if (cleanGray[y * natW + x] < 228) {
+              colHasInk[x] = 1;
+              break;
+            }
+          }
+        }
+        let emptyRun = 0;
+        const maxGap = 16;
+        for (let x = 0; x < natW; x++) {
+          if (colHasInk[x]) {
+            emptyRun = 0;
+            xMap.push(x);
+          } else {
+            emptyRun++;
+            if (emptyRun <= maxGap) {
+              xMap.push(x);
+            }
+          }
+        }
+        // Anti-collapse safety guard
+        if (xMap.length < natW * 0.42) {
+          xMap = [];
+          for (let x = 0; x < natW; x++) xMap.push(x);
+        }
+      } else {
+        for (let x = 0; x < natW; x++) xMap.push(x);
+      }
+
+      const compW = xMap.length;
+      const smallCanvas = document.createElement('canvas');
+      smallCanvas.width = compW;
+      smallCanvas.height = natH;
+      const sCtx = smallCanvas.getContext('2d');
+      const sImg = sCtx.createImageData(compW, natH);
+      for (let y = 0; y < natH; y++) {
+        for (let cx = 0; cx < compW; cx++) {
+          const srcX = xMap[cx];
+          const v = cleanGray[y * natW + srcX];
+          const o = (y * compW + cx) * 4;
+          sImg.data[o] = v;
+          sImg.data[o + 1] = v;
+          sImg.data[o + 2] = v;
+          sImg.data[o + 3] = 255;
+        }
+      }
+      sCtx.putImageData(sImg, 0, 0);
+
+      // 6. 4x Upscale with 36px Pure-White Margin Border + 4x Unsharp Mask
+      const scale = 4;
+      const pad = 36;
+      const outW = compW * scale + pad * 2;
+      const outH = natH * scale + pad * 2;
+
+      const targetCanvas = updatePreview ? preprocessCanvas : document.createElement('canvas');
+      targetCanvas.width = outW;
+      targetCanvas.height = outH;
+      const pCtx = targetCanvas.getContext('2d');
+      pCtx.fillStyle = '#ffffff';
+      pCtx.fillRect(0, 0, outW, outH);
+      pCtx.imageSmoothingEnabled = true;
+      pCtx.imageSmoothingQuality = 'high';
+      pCtx.drawImage(smallCanvas, pad, pad, compW * scale, natH * scale);
+
+      if (sharpenAmount > 0) {
+        applyUnsharpMaskGray(targetCanvas, sharpenAmount);
+      }
+
+      if (updatePreview) {
+        preprocessedDataUrl = targetCanvas.toDataURL('image/png');
+        if (cfgShowPreprocessed.checked) {
+          imagePreview.src = preprocessedDataUrl;
+        }
+      }
+      return targetCanvas;
     }
 
-    btnRunOcr.addEventListener('click', runOCR);
+    function parseLineToRowItems(cleanedLine, safeMin, safeMax, recoverDecimals) {
+      const rawTokens = cleanedLine.split(/[\s\t]+/).filter(Boolean);
+      const items = [];
 
-    function parseOcrText(rawText) {
-      const minVal = parseFloat(filterMinInput.value);
-      const maxVal = parseFloat(filterMaxInput.value);
-      const useMin = !isNaN(minVal) ? minVal : 5.0;
-      const useMax = !isNaN(maxVal) ? maxVal : 20.0;
-      const recoverDecimals = cfgRecoverDecimals.checked;
+      for (const rawTok of rawTokens) {
+        let tok = rawTok.trim();
+        if (!tok) continue;
 
-      const lines = rawText.split(/\r?\n/);
+        // Skip single-letter grade/status columns such as "A"
+        if (/^[A-Za-z]$/.test(tok)) continue;
+
+        // Skip long 7+ digit timestamps or 4+ decimal standard deviations (e.g. 0.08835802)
+        const rawDigits = tok.replace(/[^0-9]/g, '');
+        if ((rawDigits.length >= 7 && !tok.includes('.')) || /^\d*\.\d{4,}$/.test(tok)) {
+          continue;
+        }
+
+        // Normalize OCR lookalikes carefully: O/o/Q/D -> '0' (zero!), g/q -> '9'
+        tok = tok
+          .replace(/,/g, '.')
+          .replace(/[OoQD]/g, '0')
+          .replace(/[gq]/g, '9')
+          .replace(/[Il|\\/!]/g, '1')
+          .replace(/[Ss]/g, '5')
+          .replace(/[Zz]/g, '2');
+
+        // Re-check standard deviation after character normalization
+        if (/^\d*\.\d{4,}$/.test(tok)) continue;
+
+        // Split glued two-value tokens such as "9.839.91"
+        const multiMatches = tok.match(/\d{1,2}\.\d{2}/g);
+        if (multiMatches && multiMatches.length >= 2) {
+          for (const mm of multiMatches) {
+            const v = parseFloat(mm);
+            if (!isNaN(v) && v >= safeMin && v <= safeMax) {
+              items.push({ type: 'val', val: v, str: v.toFixed(2) });
+            }
+          }
+          continue;
+        }
+
+        // Check leading-dot or 0.xx misread where '9' loop closed into '0' (e.g. ".85" or "0.85" for "9.85")
+        const fracOnlyMatch = tok.match(/^[^\d]*0?\.(\d{2})[^\d]*$/);
+        if (fracOnlyMatch) {
+          const fracVal = parseFloat(`0.${fracOnlyMatch[1]}`);
+          if (!isNaN(fracVal)) {
+            if (fracVal >= safeMin && fracVal <= safeMax) {
+              items.push({ type: 'val', val: fracVal, str: fracVal.toFixed(2) });
+            } else {
+              items.push({ type: 'tentative', frac: fracVal });
+            }
+            continue;
+          }
+        }
+
+        // Standard decimal match e.g. "9.85" or "10.04"
+        const decMatch = tok.match(/(\d{1,2})\.(\d{1,2})/);
+        if (decMatch) {
+          const num = parseFloat(`${decMatch[1]}.${decMatch[2]}`);
+          if (!isNaN(num) && num >= safeMin && num <= safeMax) {
+            items.push({ type: 'val', val: num, str: num.toFixed(2) });
+            continue;
+          }
+        }
+
+        if (!recoverDecimals) continue;
+
+        const digitsOnly = tok.replace(/[^0-9]/g, '');
+        if (digitsOnly.length === 3) {
+          const candidate = parseFloat(`${digitsOnly[0]}.${digitsOnly.slice(1)}`);
+          if (!isNaN(candidate) && candidate >= safeMin && candidate <= safeValMax(safeMax)) {
+            items.push({ type: 'val', val: candidate, str: candidate.toFixed(2) });
+          } else if (digitsOnly[0] === '0') {
+            items.push({ type: 'tentative', frac: parseFloat(`0.${digitsOnly.slice(1)}`) });
+          }
+        } else if (digitsOnly.length === 4) {
+          const twoDigitInt = parseFloat(`${digitsOnly.slice(0, 2)}.${digitsOnly.slice(2)}`);
+          const oneDigitInt = parseFloat(`${digitsOnly[0]}.${digitsOnly.slice(1, 3)}`);
+          if (!isNaN(twoDigitInt) && twoDigitInt >= safeMin && twoDigitInt <= safeMax) {
+            items.push({ type: 'val', val: twoDigitInt, str: twoDigitInt.toFixed(2) });
+          } else if (!isNaN(oneDigitInt) && oneDigitInt >= safeMin && oneDigitInt <= safeMax) {
+            items.push({ type: 'val', val: oneDigitInt, str: oneDigitInt.toFixed(2) });
+          }
+        } else if (digitsOnly.length === 6) {
+          const a = parseFloat(`${digitsOnly[0]}.${digitsOnly.slice(1, 3)}`);
+          const b = parseFloat(`${digitsOnly[3]}.${digitsOnly.slice(4, 6)}`);
+          if (!isNaN(a) && a >= safeMin && a <= safeMax && !isNaN(b) && b >= safeMin && b <= safeMax) {
+            items.push({ type: 'val', val: a, str: a.toFixed(2) });
+            items.push({ type: 'val', val: b, str: b.toFixed(2) });
+          }
+        }
+      }
+
+      // Resolve tentative 0.xx / .xx items in-place if row is incomplete (< 15 valid values)
+      const validNums = items.filter((it) => it.type === 'val').map((it) => it.val);
+      if (validNums.length >= 4 && validNums.length < 15) {
+        const sorted = validNums.slice().sort((a, b) => a - b);
+        const median = sorted[Math.floor(sorted.length / 2)];
+        let currentValidCount = validNums.length;
+
+        for (let i = 0; i < items.length && i < 15; i++) {
+          if (currentValidCount >= 15) break;
+          if (items[i].type === 'tentative') {
+            const lead = Math.round(median - items[i].frac);
+            const candidate = lead + items[i].frac;
+            if (lead >= 1 && candidate >= safeMin && candidate <= safeMax && Math.abs(candidate - median) <= 0.48) {
+              items[i] = { type: 'val', val: candidate, str: candidate.toFixed(2) };
+              currentValidCount++;
+            }
+          }
+        }
+      }
+
+      return items
+        .filter((it) => it.type === 'val')
+        .map((it) => it.str)
+        .slice(0, 15);
+    }
+
+    function safeValMax(v) {
+      return v;
+    }
+
+    function parseOcrTextBatch(rawText, safeMin, safeMax, recoverDec) {
+      const detectedBarcodes = [];
+      const bcRegex = /\bWDW[A-Z0-9]{6,22}\b/gi;
+      let bcMatch;
+      while ((bcMatch = bcRegex.exec(rawText)) !== null) {
+        let upperBc = bcMatch[0].toUpperCase();
+        // Fix common O->0 / I->1 digit lookalikes in trailing sequence numbers of WDW barcodes
+        upperBc = upperBc.replace(/^([A-Z]{3})([A-Z0-9]{6,8})([A-Z]{1,3})([A-Z0-9]{4})$/, (_, p1, dPart, mid, seqPart) => {
+          const cleanDate = dPart.replace(/O/g, '0').replace(/[IL]/g, '1');
+          const cleanSeq = seqPart.replace(/O/g, '0').replace(/[IL]/g, '1');
+          return `${p1}${cleanDate}${mid}${cleanSeq}`;
+        });
+        if (!detectedBarcodes.includes(upperBc)) {
+          detectedBarcodes.push(upperBc);
+        }
+      }
+
+      const lines = rawText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
       const extractedRows = [];
       const rowWsDigits = [];
-      const detectedBarcodes = [];
 
       for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed) continue;
-
-        // Detect MES label / barcode token if present in screenshot (e.g. WDW3261127AC1008)
-        const bcMatch = trimmed.match(/\b([A-Z]{2,5}\d{5,9}[A-Z]{0,4}\d{3,5})\b/);
-        let lineWsDigit = null;
-        if (bcMatch) {
-          detectedBarcodes.push(bcMatch[1]);
-          const wsDigMatch = bcMatch[1].match(/^[A-Z]+\d{5,8}[A-Z]+(\d)\d{3}$/);
-          if (wsDigMatch) {
-            lineWsDigit = parseInt(wsDigMatch[1], 10);
-          }
+        if (/thickness\s*\d|large\s*cut\s*labels|inspection\s*item/i.test(line)) {
+          continue;
         }
 
-        const rawTokens = trimmed.split(/\s+/);
-        const candidates = []; // Preserves column order: { kind: 'valid' | 'sub1', num: number }
-
-        for (const rawToken of rawTokens) {
-          // Ignore 4+ decimal standard deviation columns (e.g. 0.08835802)
-          if (/\.\d{4,}/.test(rawToken)) continue;
-
-          let cleaned = rawToken.replace(/^[|,;:\[\]()°*'"~`\-]+|[|,;:\[\]()°*'"~`\-]+$/g, '');
-          if (!cleaned) continue;
-
-          if (/^[\dOoIlSBgqZzQq]{0,2}[.,][\dOoIlSBgqZzQq]{1,2}$/.test(cleaned)) {
-            cleaned = cleaned
-              .replace(/[gq]/g, '9')
-              .replace(/[OoQ]/g, '0')
-              .replace(/[Il]/g, '1')
-              .replace(/[Zz]/g, '2')
-              .replace(/S/g, '5')
-              .replace(/B/g, '8');
-          }
-
-          if (/[a-zA-Z]/.test(cleaned)) continue;
-          cleaned = cleaned.replace(/(\d),(\d)/g, '$1.$2').replace(/^,(\d{2})$/, '.$1');
-
-          // Bare decimal token like ".83" when leading '9' was dropped
-          const bareDecMatch = cleaned.match(/^\.(\d{2})$/);
-          if (bareDecMatch) {
-            candidates.push({ kind: 'sub1', num: parseFloat('0.' + bareDecMatch[1]) });
-            continue;
-          }
-
-          // Standard decimal token (including "0.85" when leading '9' misread as '0')
-          const decMatch = cleaned.match(/^\d{1,2}\.\d{1,2}$/);
-          if (decMatch) {
-            const num = parseFloat(cleaned);
-            if (num >= useMin && num <= useMax) {
-              candidates.push({ kind: 'valid', num });
-            } else if (num > 0 && num < 1.0 && /^\d\.\d{2}$/.test(cleaned)) {
-              candidates.push({ kind: 'sub1', num });
-            }
-            continue;
-          }
-
-          // Recover missing decimal point (e.g. "998" -> 9.98)
-          if (recoverDecimals && /^\d{3,4}$/.test(cleaned)) {
-            const recovered = parseInt(cleaned, 10) / 100;
-            if (recovered >= useMin && recovered <= useMax) {
-              candidates.push({ kind: 'valid', num: recovered });
-            }
-            continue;
-          }
-
-          // Embedded decimal fallback
-          const embeddedDecimals = cleaned.match(/\d{1,2}\.\d{1,2}/g);
-          if (embeddedDecimals) {
-            for (const sub of embeddedDecimals) {
-              const num = parseFloat(sub);
-              if (num >= useMin && num <= useMax) {
-                candidates.push({ kind: 'valid', num });
-              } else if (num > 0 && num < 1.0 && /^\d\.\d{2}$/.test(sub)) {
-                candidates.push({ kind: 'sub1', num });
-              }
-            }
-          }
+        let wsDigit = null;
+        const wsBcMatch = line.match(/WDW[0-9OI]{5,8}[A-Z]+(\d)[0-9OI]{3}/i);
+        if (wsBcMatch) {
+          const d = parseInt(wsBcMatch[1], 10);
+          if (d >= 1 && d <= 12) wsDigit = d;
         }
 
-        const directValid = candidates.filter((c) => c.kind === 'valid').map((c) => c.num);
-        if (directValid.length < 4) continue;
+        const cleanedLine = line.replace(/\bWDW[A-Z0-9]+\b/gi, ' ');
+        const rowNums = parseLineToRowItems(cleanedLine, safeMin, safeMax, recoverDec);
 
-        // Context-aware in-place rescue for '9.8x' misread as '0.8x' or '.8x' when row has < 15 points
-        if (directValid.length < 15) {
-          const sorted = directValid.slice().sort((a, b) => a - b);
-          const median = sorted[Math.floor(sorted.length / 2)];
-          const firstValidPos = candidates.findIndex((c) => c.kind === 'valid');
-          let currentValidCount = directValid.length;
-
-          // Pass 1: Rescue sub-1.0 tokens inside T2..T15 columns (after T1, so Thickness Ext is never touched)
-          for (let i = firstValidPos + 1; i < candidates.length && currentValidCount < 15; i++) {
-            if (candidates[i].kind !== 'sub1') continue;
-            const frac = candidates[i].num;
-            const leadDigit = Math.round(median - frac);
-            if (leadDigit >= 5 && leadDigit <= 19) {
-              const rescued = leadDigit + frac;
-              if (rescued >= useMin && rescued <= useMax && Math.abs(rescued - median) <= 0.45) {
-                candidates[i] = { kind: 'valid', num: rescued };
-                currentValidCount++;
-              }
-            }
-          }
-
-          // Pass 2: Rescue T1 itself if needed (requires >= 0.65 fractional part & tight median match)
-          if (currentValidCount < 15 && firstValidPos > 0) {
-            const prev = candidates[firstValidPos - 1];
-            if (prev.kind === 'sub1' && prev.num >= 0.65) {
-              const leadDigit = Math.round(median - prev.num);
-              const rescued = leadDigit + prev.num;
-              if (leadDigit >= 6 && rescued >= useMin && rescued <= useMax && Math.abs(rescued - median) <= 0.35) {
-                candidates[firstValidPos - 1] = { kind: 'valid', num: rescued };
-                currentValidCount++;
-              }
-            }
-          }
-        }
-
-        const validNums = candidates
-          .filter((c) => c.kind === 'valid')
-          .map((c) => c.num.toFixed(2));
-
-        if (validNums.length >= 4) {
-          extractedRows.push(validNums.slice(0, 15));
-          rowWsDigits.push(lineWsDigit);
+        if (rowNums.length >= 4) {
+          extractedRows.push(rowNums);
+          rowWsDigits.push(wsDigit);
         }
       }
 
-      // Normalize detected reference barcode to WS 1 (e.g. if AB2021 was read first, normalize to AB1021)
-      let detectedBarcode =
-        detectedBarcodes.find((b) => /1\d{3}$/.test(b)) ||
-        detectedBarcodes[0] ||
-        '';
-
-      if (detectedBarcode) {
-        const normMatch = detectedBarcode.match(/^([A-Z]+\d{5,8}[A-Z]+)(\d)(\d{3})$/);
-        if (normMatch) {
-          detectedBarcode = `${normMatch[1]}1${normMatch[3]}`;
-        }
-        const lineMatch = detectedBarcode.match(/^WDW(\d)/i);
-        if (lineMatch) {
-          detectedLinePrefix = `W${lineMatch[1]}`;
-          spcMetaLine.value = `${detectedLinePrefix}|102`;
-        }
-        cfgBaseBarcode.value = detectedBarcode;
-        generateNext8BarcodesFromBase();
-      }
-
-      // Safeguard: If row barcodes show WS 2..6 (max WS = 6) and WS 1 was cropped/missed, keep all 6 WS slots intact
       const validDigits = rowWsDigits.filter((d) => d !== null && d >= 1 && d <= 12);
       if (validDigits.length >= 3) {
         const maxWs = Math.max(...validDigits);
-        if (maxWs > extractedRows.length && maxWs <= 12) {
+        if (maxWs >= extractedRows.length && maxWs <= 12) {
           const aligned = Array.from({ length: maxWs }, () => null);
           extractedRows.forEach((r, idx) => {
             const d = rowWsDigits[idx];
@@ -3500,7 +3514,6 @@
               aligned[d - 1] = r;
             }
           });
-          // Fill remaining unassigned extracted rows into open slots
           extractedRows.forEach((r, idx) => {
             if (rowWsDigits[idx] === null) {
               const openIdx = aligned.findIndex((s) => s === null);
@@ -3508,29 +3521,177 @@
             }
           });
           for (let w = 0; w < maxWs; w++) {
-            if (!aligned[w]) aligned[w] = Array(15).fill('');
+            if (!aligned[w]) aligned[w] = [];
           }
           extractedRows.length = 0;
           aligned.forEach((r) => extractedRows.push(r));
         }
       }
 
-      if (extractedRows.length === 0) {
-        showToast('No thickness rows matched Min–Max filter. Inspect Raw OCR Output or adjust Min–Max.', 'warning');
-      } else {
-        rowsData = extractedRows;
-        spcSelectedWs = -1; // Default to showing ALL WS in SPC Graph
-        spcSpecsManuallyEdited = false;
-        renderTable();
-        regenerateAll8BarcodeDatasets();
-        autoSyncSpcSpecsFromRef();
-        updateStreamedBarcodeUI();
-        updateThicknessPythonCode();
-        updateRpmPythonCode();
-        const bcNote = detectedBarcode ? ` + Barcode ${detectedBarcode}` : '';
-        showToast(`Detected ${extractedRows.length} WS (${extractedRows.length} Workstations)${bcNote}!`, 'success');
+      return { extractedRows, detectedBarcodes };
+    }
+
+    async function runOCR() {
+      if (!uploadedImageElement || isOcrRunning) return;
+      if (typeof window.Tesseract === 'undefined') {
+        showToast('Tesseract.js is not loaded. Check internet connection.', 'error');
+        return;
+      }
+
+      isOcrRunning = true;
+      btnRunOcr.disabled = true;
+      ocrProgressBox.classList.remove('hidden');
+      ocrStatusText.textContent = 'Preprocessing screenshot (4x Anti-Bloat ClearType + Blue Row)...';
+      ocrPercentText.textContent = '5%';
+      ocrProgressBar.style.width = '5%';
+
+      try {
+        const minVal = parseFloat(filterMinInput.value);
+        const maxVal = parseFloat(filterMaxInput.value);
+        const safeMin = !isNaN(minVal) ? minVal : 5.0;
+        const safeMax = !isNaN(maxVal) ? maxVal : 20.0;
+        const recoverDec = cfgRecoverDecimals.checked;
+
+        const processedCanvas = preprocessImageForOCR(uploadedImageElement, cfgFixBlue.checked, {
+          compressColumns: true,
+          sharpenAmount: 0.58,
+          contrastGain: 1.0,
+          updatePreview: true
+        });
+
+        const worker = await window.Tesseract.createWorker('eng', 1, {
+          logger: (m) => {
+            if (m && typeof m.progress === 'number') {
+              const pct = Math.min(92, Math.max(10, Math.round(m.progress * 90)));
+              ocrPercentText.textContent = `${pct}%`;
+              ocrProgressBar.style.width = `${pct}%`;
+              if (m.status) {
+                ocrStatusText.textContent = `OCR: ${m.status}...`;
+              }
+            }
+          }
+        });
+
+        // Use SINGLE_BLOCK ('6') so wide columns (like Thickness 15) are never split out of row order
+        await worker.setParameters({
+          tessedit_pageseg_mode: '6',
+          preserve_interword_spaces: '1'
+        });
+
+        const result1 = await worker.recognize(processedCanvas);
+        let rawText = (result1 && result1.data && result1.data.text) ? result1.data.text : '';
+        let parsed1 = parseOcrTextBatch(rawText, safeMin, safeMax, recoverDec);
+
+        let extractedRows = parsed1.extractedRows;
+        let detectedBarcodes = parsed1.detectedBarcodes;
+
+        const anyIncomplete = extractedRows.length === 0 || extractedRows.some((r) => r.length < 15);
+        if (anyIncomplete) {
+          ocrStatusText.textContent = 'Refining incomplete cells (Pass 2 High-Detail Scan)...';
+          ocrPercentText.textContent = '95%';
+          ocrProgressBar.style.width = '95%';
+
+          const fallbackCanvas = preprocessImageForOCR(uploadedImageElement, cfgFixBlue.checked, {
+            compressColumns: false,
+            sharpenAmount: 0.82,
+            contrastGain: 1.16,
+            updatePreview: false
+          });
+
+          const result2 = await worker.recognize(fallbackCanvas);
+          const rawText2 = (result2 && result2.data && result2.data.text) ? result2.data.text : '';
+          const parsed2 = parseOcrTextBatch(rawText2, safeMin, safeMax, recoverDec);
+
+          parsed2.detectedBarcodes.forEach((bc) => {
+            if (!detectedBarcodes.includes(bc)) detectedBarcodes.push(bc);
+          });
+
+          if (parsed2.extractedRows.length > extractedRows.length) {
+            const merged = parsed2.extractedRows.map((r2, idx) => {
+              const r1 = extractedRows[idx];
+              return (r1 && r1.length >= r2.length) ? r1 : r2;
+            });
+            extractedRows = merged;
+            rawText = `${rawText.trim()}\n\n--- [Pass 2 Refinement] ---\n${rawText2.trim()}`;
+          } else if (parsed2.extractedRows.length === extractedRows.length) {
+            let improved = false;
+            extractedRows = extractedRows.map((r1, idx) => {
+              const r2 = parsed2.extractedRows[idx];
+              if (r2 && r2.length > r1.length) {
+                improved = true;
+                return r2;
+              }
+              return r1;
+            });
+            if (improved) {
+              rawText = `${rawText.trim()}\n\n--- [Pass 2 Refinement] ---\n${rawText2.trim()}`;
+            }
+          }
+        }
+
+        await worker.terminate();
+
+        lastRawOcrText = rawText;
+        rawOcrOutput.textContent = rawText.trim() || '(Empty OCR text returned)';
+
+        let detectedBarcode =
+          detectedBarcodes.find((b) => /1\d{3}$/.test(b)) ||
+          detectedBarcodes[0] ||
+          '';
+
+        if (detectedBarcode) {
+          const normMatch = detectedBarcode.match(/^([A-Z]+\d{5,8}[A-Z]+)(\d)(\d{3})$/);
+          if (normMatch) {
+            detectedBarcode = `${normMatch[1]}1${normMatch[3]}`;
+          }
+          const lineMatch = detectedBarcode.match(/^WDW(\d)/i);
+          if (lineMatch) {
+            detectedLinePrefix = `W${lineMatch[1]}`;
+            spcMetaLine.value = `${detectedLinePrefix}|102`;
+          }
+          cfgBaseBarcode.value = detectedBarcode;
+          generateNext8BarcodesFromBase();
+        }
+
+        // Pad any short row arrays to length 15 with '' for clean table rendering
+        extractedRows = extractedRows.map((r) => {
+          const copy = r.slice(0, 15);
+          while (copy.length < 15) copy.push('');
+          return copy;
+        });
+
+        if (extractedRows.length === 0) {
+          showToast('No thickness rows matched Min–Max filter. Inspect Raw OCR Output or adjust Min–Max.', 'warning');
+        } else {
+          rowsData = extractedRows;
+          spcSelectedWs = -1;
+          spcSpecsManuallyEdited = false;
+          renderTable();
+          regenerateAll8BarcodeDatasets();
+          autoSyncSpcSpecsFromRef();
+          updateStreamedBarcodeUI();
+          updateThicknessPythonCode();
+          updateRpmPythonCode();
+          const bcNote = detectedBarcode ? ` + Barcode ${detectedBarcode}` : '';
+          showToast(`Detected ${extractedRows.length} WS (${extractedRows.length} Workstations)${bcNote}!`, 'success');
+        }
+
+        ocrStatusText.textContent = 'OCR Complete!';
+        ocrPercentText.textContent = '100%';
+        ocrProgressBar.style.width = '100%';
+      } catch (err) {
+        console.error('OCR Error:', err);
+        ocrStatusText.textContent = 'OCR failed — check Raw OCR Output or try again.';
+        showToast(`OCR error: ${err.message || err}`, 'error');
+      } finally {
+        isOcrRunning = false;
+        btnRunOcr.disabled = !uploadedImageElement;
       }
     }
+
+    btnRunOcr.addEventListener('click', () => {
+      if (uploadedImageElement) runOCR();
+    });
 
     // =========================================================
     // 5. EDITABLE REFERENCE THICKNESS TABLE
@@ -3719,7 +3880,7 @@
     });
 
     // =========================================================
-    // 6. NEXT 8 BARCODE GENERATOR, STREAMING & 12:00 AM RESET
+    // 6. NEXT BARCODE GENERATOR, STREAMING & 12:00 AM RESET
     // =========================================================
     function getTomorrowYYMMDD() {
       const now = new Date();
@@ -3730,16 +3891,10 @@
       return `${yy}${mm}${dd}`;
     }
 
-    /**
-     * Increments the trailing sequence digits of a barcode by `offset`.
-     * Commonly MES barcodes end with a 3-digit sequence (e.g. WDW1261125AB1019 -> prefix WDW1261125AB1, seq 019).
-     * If trailing digits have > 3 digits (like AB1019), we increment the last 3 sequence digits (`019`) so WS digit `1` stays intact!
-     */
     function incrementBarcodeSequence(barcodeStr, stepOffset) {
       const str = (barcodeStr || '').trim();
       if (!str) return '';
 
-      // Prefer last 3 digits when preceded by alphanumeric prefix (standard 001..999 roll counter)
       const match3 = str.match(/^(.*?)(\d{3})$/);
       if (match3) {
         const prefix = match3[1];
@@ -3747,7 +3902,6 @@
         return prefix + String(Math.max(0, seqNum)).padStart(3, '0');
       }
 
-      // Fallback: any trailing digits
       const matchAny = str.match(/^(.*?)(\d+)$/);
       if (matchAny) {
         const prefix = matchAny[1];
@@ -3759,15 +3913,11 @@
       return `${str}${String(stepOffset).padStart(3, '0')}`;
     }
 
-    /**
-     * Replaces a 6-digit YYMMDD date inside a barcode if found, and resets trailing 3-digit sequence to `seqNum`.
-     */
     function buildMidnightResetBarcode(templateBarcode, newDateYYMMDD, seqNum) {
       let updated = (templateBarcode || '').trim();
       const cleanDate = (newDateYYMMDD || '').trim();
 
       if (cleanDate) {
-        // Match first 6-digit date pattern like 261125 (20xx YYMMDD) inside barcode
         const dateRegex = /(2\d[01]\d[0-3]\d)/;
         if (dateRegex.test(updated)) {
           updated = updated.replace(dateRegex, cleanDate);
@@ -3853,10 +4003,6 @@
       showToast(`Cascaded barcodes #${startIdx + 2} to #${targetBarcodeCount} downward from #${startIdx + 1}!`, 'success');
     }
 
-    /**
-     * Derives per-workstation barcodes (WS 1 .. WS N) from a selected barcode.
-     * Example: WDW3261125AB1022 -> WDW3261125AB1022 (WS1), WDW3261125AB2022 (WS2) ... WDW3261125AB6022 (WS6)
-     */
     function deriveWsBarcodes(selectedBc, wsCount) {
       const clean = (selectedBc || '').trim();
       const count = Math.max(1, wsCount);
@@ -3899,7 +4045,6 @@
     function streamBarcodeToOutputs(idx) {
       selectedBarcodeIndex = idx;
       renderBarcodeList();
-      // Sync or generate 8-barcode pools and load selected slot's dataset into Table 3 & Table R
       ensureAll8BarcodePoolsSynced();
       if (all8BarcodesT2T[idx]) {
         randomizedRowsData = all8BarcodesT2T[idx].map((r) => r.slice());
@@ -3924,7 +4069,6 @@
       const isTab2 = activeTab === 'tab2';
       const activeBc = getActiveStreamedBarcode();
 
-      // Update filenames on buttons & topbars
       const thickFile = getThicknessFilename();
       const rpmFile = getRpmFilename();
       thicknessFilenameLabel.textContent = thickFile;
@@ -4017,7 +4161,6 @@
           }
         });
 
-        // Stream button right next to barcode input (streams selected barcode into Table 3 & R + randomizes thickness)
         const btnStream = document.createElement('button');
         btnStream.type = 'button';
         btnStream.className = `btn btn-stream btn-mini${isSelected ? ' active' : ''}`;
@@ -4025,7 +4168,6 @@
         btnStream.textContent = isSelected ? 'Streamed ✓' : '→ 3 & R';
         btnStream.addEventListener('click', () => streamBarcodeToOutputs(idx));
 
-        // Cascade button
         const btnCascade = document.createElement('button');
         btnCascade.type = 'button';
         btnCascade.className = 'btn btn-secondary btn-mini';
@@ -4133,7 +4275,7 @@ def close_cmd_window():
     }
 
     // =========================================================
-    // 8. PRE-RANDOMIZED THICKNESS ENGINE & 8-BARCODE POOLS
+    // 8. PRE-RANDOMIZED THICKNESS ENGINE & BARCODE POOLS
     // =========================================================
     function buildSingleT2TDataset(tol) {
       const jitter = (base) => (base + (Math.random() * 2 * tol - tol)).toFixed(2);
@@ -4785,9 +4927,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
     const btnSpcAutospec = document.getElementById('btn-spc-autospec');
     const spcCpkValue = document.getElementById('spc-cpk-value');
 
-    // =========================================================
-    // SAVED MODEL SPECS STORAGE (MODEL + USL + LSL)
-    // =========================================================
     function formatSpecNum(n) {
       const num = Number(n);
       if (isNaN(num)) return '—';
@@ -4812,7 +4951,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
             savedModelSpecs = parsed.filter((m) => m && typeof m.model === 'string' && !isNaN(parseFloat(m.usl)) && !isNaN(parseFloat(m.lsl)));
           }
         } else {
-          // Migrate any custom models from V8 while ensuring all 5 default MES models exist
           const prevRaw = localStorage.getItem('thickness_mes_model_specs_v8');
           savedModelSpecs = DEFAULT_MODEL_SPECS.map((d) => ({ ...d }));
           if (prevRaw) {
@@ -4863,7 +5001,7 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         localStorage.setItem(MODEL_SPECS_STORAGE_KEY, JSON.stringify(savedModelSpecs));
         localStorage.setItem(ACTIVE_MODEL_STORAGE_KEY, spcMetaModel.value.trim());
       } catch (e) {
-        // Ignore storage quota / private mode restrictions
+        // Ignore storage restrictions
       }
     }
 
@@ -4933,7 +5071,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         });
       }
 
-      // Render Full Model Specifications Table inside Drawer
       if (modelSpecsTbody) {
         modelSpecsTbody.innerHTML = '';
         savedModelSpecs.forEach((item, idx) => {
@@ -5098,7 +5235,7 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       const wsCount = rowsData.length;
       if (compareSelectedWs >= wsCount) compareSelectedWs = 0;
       if (spcSelectedWs >= wsCount) spcSelectedWs = -1;
-      // Graph 1 WS Pills (All WS Avg + Every WS 1 .. WS N)
+
       compareWsPills.innerHTML = '';
       const addCompareWsBtn = (idx, label) => {
         const b = document.createElement('button');
@@ -5117,7 +5254,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         addCompareWsBtn(w, `WS ${w + 1}`);
       }
 
-      // Graph 1 Barcode Toggle Chips (#1 .. #targetBarcodeCount)
       compareBcChips.innerHTML = '';
       for (let i = 0; i < targetBarcodeCount; i++) {
         const color = BARCODE_PALETTE[i % BARCODE_PALETTE.length];
@@ -5135,14 +5271,12 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         compareBcChips.appendChild(chip);
       }
 
-      // Update Continuous Mode option text to reflect exact WS count & barcode count
       if (spcGranularity && spcGranularity.options.length >= 3) {
         spcGranularity.options[0].textContent = `All ${wsCount} WS Continuous (#1 WS1..${wsCount} → #${targetBarcodeCount} WS1..${wsCount})`;
         spcGranularity.options[1].textContent = `All 15 Points Continuous (#1..#${targetBarcodeCount} × ${wsCount} WS × 15 Pts)`;
         spcGranularity.options[2].textContent = `Mother Barcode Averages (${targetBarcodeCount} Barcodes)`;
       }
 
-      // Graph 2 SPC Workstation Filter Pills (Shows All 6 WS / All N WS + WS 1 .. WS N)
       spcWsPills.innerHTML = '';
       const addSpcWsBtn = (idx, label) => {
         const b = document.createElement('button');
@@ -5208,9 +5342,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       }
     }
 
-    // ---------------------------------------------------------
-    // FIXED-SIZE CANVAS HELPER (PREVENTS INFINITE HOVER ZOOM)
-    // ---------------------------------------------------------
     function syncCanvasSize(canvas, cssW, cssH) {
       const dpr = window.devicePixelRatio || 1;
       const targetW = Math.round(cssW * dpr);
@@ -5226,9 +5357,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       return ctx;
     }
 
-    // ---------------------------------------------------------
-    // GRAPH 1: ALL 15 DATA POINTS COMPARISON ACROSS 8 BARCODES
-    // ---------------------------------------------------------
     function get15SeriesForMatrix(mat, wsIdx) {
       if (!mat || mat.length === 0) return Array(15).fill(0);
       if (wsIdx >= 0 && wsIdx < mat.length) {
@@ -5237,7 +5365,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
           return !isNaN(n) ? n : 0;
         });
       }
-      // Average across all WS for each point T1..T15
       const avg = [];
       for (let p = 0; p < 15; p++) {
         let sum = 0, cnt = 0;
@@ -5267,7 +5394,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
 
       const bcSeriesList = datasets.map((mat) => get15SeriesForMatrix(mat, compareSelectedWs));
 
-      // Compute Y bounds
       const allNums = [];
       if (chkCompareRef.checked) {
         refSeries.forEach((v) => {
@@ -5299,7 +5425,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       const xForPt = (pIdx) => padL + (pIdx / 14) * plotW;
       const yForVal = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * plotH;
 
-      // Gridlines & Y labels
       const yTicks = 6;
       ctx.font = '11px ui-monospace, SFMono-Regular, Consolas, monospace';
       ctx.textAlign = 'right';
@@ -5319,7 +5444,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         ctx.fillText(val.toFixed(2), padL - 8, y);
       }
 
-      // X gridlines & T1..T15 labels
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       for (let p = 0; p < 15; p++) {
@@ -5336,7 +5460,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         ctx.fillText(`T${p + 1}`, x, padT + plotH + 10);
       }
 
-      // Optional Reference ±Tolerance Envelope
       if (chkCompareBand.checked && refSeries.some((v) => v > 0)) {
         ctx.fillStyle = 'rgba(16, 185, 129, 0.10)';
         ctx.beginPath();
@@ -5366,7 +5489,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         ctx.setLineDash([]);
       }
 
-      // Barcode #1..#N Lines
       bcSeriesList.forEach((series, bIdx) => {
         if (compareVisibleBarcodes[bIdx] === false) return;
         const color = BARCODE_PALETTE[bIdx % BARCODE_PALETTE.length];
@@ -5380,7 +5502,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         }
         ctx.stroke();
 
-        // Point dots
         for (let p = 0; p < 15; p++) {
           const x = xForPt(p);
           const y = yForVal(series[p]);
@@ -5391,7 +5512,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         }
       });
 
-      // Reference Curve (Bold White/Amber Dashed on top)
       if (chkCompareRef.checked) {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2.4;
@@ -5418,10 +5538,8 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         }
       }
 
-      // Save plot metadata for mouse hover
       comparePlotMeta = { cssW, cssH, padL, padR, padT, padB, plotW, plotH, refSeries, bcSeriesList, tol };
 
-      // Render Summary Stats Bar
       const visibleVals = [];
       let maxAbsDiff = 0;
       bcSeriesList.forEach((s, idx) => {
@@ -5495,12 +5613,9 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       drawCompare15Graph(-1);
     });
 
-    // ---------------------------------------------------------
-    // GRAPH 2: CONTINUOUS MES SPC CONTROL CHART (#1 -> #8)
-    // ---------------------------------------------------------
     function buildSpcContinuousSeries() {
       const datasets = getActive8Datasets();
-      const granularity = spcGranularity.value; // 'ws_avg' | 'all_15' | 'mother_avg'
+      const granularity = spcGranularity.value;
       const includeRef = chkSpcPrependRef.checked;
       const wsCount = rowsData.length;
       const points = [];
@@ -5561,7 +5676,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
             }
           }
         } else {
-          // Default 'ws_avg': Continuous WS Barcode Averages (#1 WS1..N -> #8 WS1..N) — matches MES SPC chart!
           const wsStart = spcSelectedWs >= 0 ? spcSelectedWs : 0;
           const wsEnd = spcSelectedWs >= 0 ? spcSelectedWs : mat.length - 1;
           let firstInBarcode = true;
@@ -5647,7 +5761,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       const cpk = Math.min((usl - mean) / (3 * sigma), (mean - lsl) / (3 * sigma));
       spcCpkValue.textContent = cpk.toFixed(3);
 
-      // Update Right-Side Legend (Exact MES SPC Legend Order)
       spcLegendContainer.innerHTML = `
         <div class="spc-legend-item"><span class="spc-line-swatch" style="background:#f59e0b;"></span><span>上限: ${usl.toFixed(4)}</span></div>
         <div class="spc-legend-item"><span class="spc-line-swatch" style="background:#ef4444;"></span><span>+3&sigma;: ${p3s.toFixed(4)}</span></div>
@@ -5661,7 +5774,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         <div class="spc-legend-item"><span class="spc-line-swatch" style="background:#f59e0b;"></span><span>下限: ${lsl.toFixed(4)}</span></div>
       `;
 
-      // Compute Y axis bounds encompassing USL, LSL, ±3σ, and data points
       const boundCandidates = [...vals, usl, lsl, p3s, m3s];
       let yMin = Math.min(...boundCandidates);
       let yMax = Math.max(...boundCandidates);
@@ -5676,7 +5788,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       const xForIdx = (i) => points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
       const yForVal = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * plotH;
 
-      // Axes Spine Lines
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -5685,7 +5796,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       ctx.lineTo(padL + plotW, padT + plotH);
       ctx.stroke();
 
-      // Y-Axis Ticks
       const ySteps = 5;
       ctx.font = '11px system-ui, -apple-system, sans-serif';
       ctx.fillStyle = '#334155';
@@ -5697,7 +5807,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         ctx.fillText(v.toFixed(2), padL - 6, y);
       }
 
-      // Draw Horizontal SPC Control Lines
       const drawHorizLine = (val, color, width = 1.2) => {
         const y = yForVal(val);
         ctx.strokeStyle = color;
@@ -5718,7 +5827,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       drawHorizLine(m1s, '#cbd5e1', 0.9);
       drawHorizLine(mean, '#1d4ed8', 1.8);
 
-      // Subtle vertical Mother-Barcode group dividers so all 6 WS inside each barcode are clearly visible
       points.forEach((pt, idx) => {
         if (pt.showTick && idx > 0) {
           const x = xForIdx(idx);
@@ -5734,7 +5842,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         }
       });
 
-      // Continuous Data Curve (Smooth / Crisp Blue Line)
       ctx.strokeStyle = '#3b82f6';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -5746,7 +5853,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       });
       ctx.stroke();
 
-      // Data Point Markers (Highlight out-of-control points in red if outside ±3σ or USL/LSL)
       points.forEach((pt, idx) => {
         const x = xForIdx(idx);
         const y = yForVal(pt.val);
@@ -5758,12 +5864,10 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         ctx.fill();
       });
 
-      // Bottom X-Axis Ticks & Angled Barcode Labels
       ctx.font = 'bold 10px system-ui, -apple-system, sans-serif';
       ctx.fillStyle = '#0f172a';
       points.forEach((pt, idx) => {
         const x = xForIdx(idx);
-        // Minor tick for each point (if <= 60 points)
         if (points.length <= 60 || pt.showTick) {
           ctx.strokeStyle = '#64748b';
           ctx.lineWidth = 1;
@@ -5775,7 +5879,7 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         if (pt.showTick) {
           ctx.save();
           ctx.translate(x + 2, padT + plotH + 10);
-          ctx.rotate(-Math.PI / 5.2); // -35 deg angled label matching screenshot
+          ctx.rotate(-Math.PI / 5.2);
           ctx.textAlign = 'right';
           ctx.textBaseline = 'top';
           ctx.fillStyle = pt.isRefBlock ? '#0f766e' : '#0f172a';
@@ -5784,7 +5888,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         }
       });
 
-      // Hover Crosshair & Axis Callout Badges (Matches MES Screenshot)
       if (hoverIdx >= 0 && hoverIdx < points.length) {
         const hx = xForIdx(hoverIdx);
         const hy = hoverMouseY !== null ? Math.max(padT, Math.min(padT + plotH, hoverMouseY)) : yForVal(points[hoverIdx].val);
@@ -5801,7 +5904,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         ctx.stroke();
         ctx.restore();
 
-        // Left Y-axis grey callout badge
         const cursorVal = yMin + (1 - (hy - padT) / plotH) * (yMax - yMin);
         ctx.fillStyle = '#64748b';
         ctx.fillRect(2, hy - 10, padL - 4, 20);
@@ -5811,7 +5913,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         ctx.textBaseline = 'middle';
         ctx.fillText(cursorVal.toFixed(3), (padL - 2) / 2, hy);
 
-        // Bottom X-axis grey barcode callout badge
         const bcBadgeText = points[hoverIdx].motherBarcode;
         const bw = Math.max(96, ctx.measureText(bcBadgeText).width + 14);
         const bx = Math.max(padL, Math.min(padL + plotW - bw, hx - bw / 2));
@@ -5954,7 +6055,6 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       showToast('Restored all 5 default MES models (SW509J, SW509K, SW810K, SW509C+, SW807C)!', 'success');
     });
 
-    // Keep top Model Bar USL/LSL and right-sidebar USL/LSL synced
     spcBarUsl.addEventListener('input', () => {
       spcInputUsl.value = spcBarUsl.value;
       spcSpecsManuallyEdited = true;
@@ -6004,3 +6104,4 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
   </script>
 </body>
 </html>
+<!-- End Thickness MES V17 -->

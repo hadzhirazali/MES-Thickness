@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<!-- Thickness MES V17 -->
+<!-- Thickness MES V21 -->
+<!-- Auto 1-Decimal / 2-Decimal Precision Matching + Permanent Password -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thickness MES V17</title>
+  <title>Thickness MES V21</title>
   <!-- Tesseract.js v5 loaded directly from jsDelivr CDN (works via file://) -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -172,29 +173,32 @@
       background: var(--accent-rose);
     }
 
-    /* Top Tab Selector Bar */
+    /* Compact Top Tab Selector Bar (Supports Many Tabs) */
     .top-tabs-wrap {
-      padding: 6px 0 14px;
+      padding: 4px 0 12px;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
     }
 
     .tab-select-btn {
-      flex: 1 1 300px;
-      display: flex;
+      flex: 0 0 auto;
+      min-width: 96px;
+      display: inline-flex;
+      flex-direction: column;
       align-items: center;
-      gap: 12px;
-      padding: 11px 16px;
-      border-radius: var(--radius-md);
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 16px;
+      border-radius: var(--radius-sm);
       background: var(--bg-inset);
       border: 1px solid var(--border-strong);
       color: var(--text-secondary);
       cursor: pointer;
-      text-align: left;
+      text-align: center;
       font-family: var(--font-sans);
-      transition: all 0.16s ease;
+      transition: all 0.15s ease;
     }
 
     .tab-select-btn:hover {
@@ -204,27 +208,34 @@
     }
 
     .tab-select-btn.active {
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(15, 23, 42, 0.95));
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(15, 23, 42, 0.95));
       border-color: var(--accent-cyan);
       color: #ffffff;
-      box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.3), 0 6px 18px rgba(6, 182, 212, 0.12);
+      box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.3), 0 4px 12px rgba(6, 182, 212, 0.14);
     }
 
     .tab-select-btn.active.tab2-active {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(15, 23, 42, 0.95));
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(15, 23, 42, 0.95));
       border-color: var(--accent-emerald);
-      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.3), 0 6px 18px rgba(16, 185, 129, 0.12);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.3), 0 4px 12px rgba(16, 185, 129, 0.14);
+    }
+
+    .tab-select-btn.active.tab3-active {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.22), rgba(15, 23, 42, 0.95));
+      border-color: var(--accent-violet);
+      box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.32), 0 4px 12px rgba(167, 139, 250, 0.14);
     }
 
     .tab-pill-num {
-      padding: 4px 9px;
-      border-radius: 6px;
-      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 0.65rem;
       font-weight: 800;
       font-family: var(--font-mono);
       background: var(--bg-input);
       color: var(--text-secondary);
-      flex-shrink: 0;
+      line-height: 1.3;
+      letter-spacing: 0.03em;
     }
 
     .tab-select-btn.active .tab-pill-num {
@@ -237,18 +248,17 @@
       color: #020617;
     }
 
+    .tab-select-btn.active.tab3-active .tab-pill-num {
+      background: var(--accent-violet);
+      color: #020617;
+    }
+
     .tab-btn-title {
-      font-size: 0.88rem;
+      font-size: 0.8rem;
       font-weight: 700;
       display: block;
       color: inherit;
-    }
-
-    .tab-btn-sub {
-      font-size: 0.73rem;
-      color: var(--text-secondary);
-      display: block;
-      margin-top: 1px;
+      line-height: 1.25;
     }
 
     /* Mode Indicator Pill */
@@ -272,6 +282,12 @@
       background: rgba(16, 185, 129, 0.14);
       border-color: rgba(16, 185, 129, 0.45);
       color: #6ee7b7;
+    }
+
+    .mode-badge-violet {
+      background: rgba(167, 139, 250, 0.16);
+      border-color: rgba(167, 139, 250, 0.48);
+      color: #ddd6fe;
     }
 
     /* Status Banner */
@@ -808,6 +824,7 @@
     th.zone-mid { color: #818cf8; }
     th.zone-ds { color: #34d399; }
     th.zone-t2t { color: #6ee7b7; }
+    th.zone-fai { color: #c4b5fd; }
 
     tbody tr {
       border-bottom: 1px solid rgba(30, 41, 59, 0.7);
@@ -1714,7 +1731,7 @@
   <!-- Toast Container -->
   <div id="toast-container"></div>
 
-  <!-- Header + Top Tab Select Buttons -->
+  <!-- Header + Compact Top Tab Select Buttons -->
   <header class="app-header">
     <div class="container">
       <div class="header-inner">
@@ -1725,8 +1742,8 @@
             </svg>
           </div>
           <div>
-            <h1>Thickness MES <span class="version-tag">V17</span></h1>
-            <p>Paste Screenshot (<kbd>Ctrl+V</kbd>) &rarr; Auto OCR (All WS) &rarr; Pre-Randomized Key-In + Next 10 Barcodes &amp; SPC Graph</p>
+            <h1>Thickness MES <span class="version-tag">V21</span></h1>
+            <p>Paste Screenshot (<kbd>Ctrl+V</kbd>) &rarr; Auto-Processes All Tabs (RPM &bull; Thickness &bull; FAI 50-Pt)</p>
           </div>
         </div>
         <div id="header-badge" class="badge-pill">
@@ -1735,22 +1752,21 @@
         </div>
       </div>
 
-      <!-- TOP PAGE TAB SELECTOR BUTTONS -->
+      <!-- COMPACT TOP PAGE TAB SELECTOR BUTTONS (Tab # on Top, Tab Name Below) -->
       <div class="top-tabs-wrap" role="tablist" aria-label="MES Mode Tabs">
-        <button id="btn-tab-1" type="button" class="tab-select-btn active" role="tab" aria-selected="true">
-          <span class="tab-pill-num">TAB 1</span>
-          <span>
-            <span class="tab-btn-title">Zoned Thickness / Key RPM (&plusmn;0.07)</span>
-            <span class="tab-btn-sub">OS (T2–T4) / MID (T7–T9) / DS (T12–T14) Zoned 15-Point Pre-Randomized Auto Key-In</span>
-          </span>
+        <button id="btn-tab-1" type="button" class="tab-select-btn active" role="tab" aria-selected="true" title="Tab 1: RPM (Zoned ±0.07)">
+          <span class="tab-pill-num">Tab 1</span>
+          <span class="tab-btn-title">RPM</span>
         </button>
 
-        <button id="btn-tab-2" type="button" class="tab-select-btn" role="tab" aria-selected="false">
-          <span class="tab-pill-num">TAB 2</span>
-          <span>
-            <span class="tab-btn-title">Thickness to Thickness (&plusmn;0.10) + Key RPM (Same as Tab 1) + Next 10 Barcodes</span>
-            <span class="tab-btn-sub">Table 3: Same-Point (&plusmn;0.10) &bull; Table R: Zoned (&plusmn;0.07 Same as Tab 1) &bull; Streamable 10 Barcodes</span>
-          </span>
+        <button id="btn-tab-2" type="button" class="tab-select-btn" role="tab" aria-selected="false" title="Tab 2: Thickness (±0.10 + RPM + Next 10 Barcodes)">
+          <span class="tab-pill-num">Tab 2</span>
+          <span class="tab-btn-title">Thickness</span>
+        </button>
+
+        <button id="btn-tab-3" type="button" class="tab-select-btn" role="tab" aria-selected="false" title="Tab 3: FAI (15-Pt Reference Expanded Linearly to 50 Points/WS)">
+          <span class="tab-pill-num">Tab 3</span>
+          <span class="tab-btn-title">FAI</span>
         </button>
       </div>
     </div>
@@ -1761,7 +1777,7 @@
     <!-- Online Environment Status Banner -->
     <div id="env-banner" class="status-banner hidden"></div>
 
-    <!-- STEP 1: PASTE OR UPLOAD REFERENCE SCREENSHOT (SHARED ACROSS TAB 1 & TAB 2) -->
+    <!-- STEP 1: PASTE OR UPLOAD REFERENCE SCREENSHOT (SHARED ACROSS TAB 1, TAB 2 & TAB 3) -->
     <section class="card">
       <div class="card-header">
         <div class="step-title">
@@ -1769,9 +1785,9 @@
           <div>
             <h2>
               Paste or Upload Reference MES Screenshot
-              <span id="step1-mode-pill" class="ws-count-badge">Tab 1: Zoned Mode</span>
+              <span id="step1-mode-pill" class="ws-count-badge">Tab 1: RPM</span>
             </h2>
-            <p>Press <kbd>Ctrl+V</kbd> anywhere to paste reference thickness screenshot &amp; auto-run OCR (also detects barcode if visible)</p>
+            <p>Uploading or pasting (<kbd>Ctrl+V</kbd>) in any tab automatically processes data for <strong>Tab 1 (RPM)</strong>, <strong>Tab 2 (Thickness)</strong>, and <strong>Tab 3 (FAI 50-Pt)</strong></p>
           </div>
         </div>
         <div class="btn-group">
@@ -1928,6 +1944,10 @@
       <div id="legend-tab2" class="legend hidden">
         <span><strong style="color: #6ee7b7;">Thickness-to-Thickness (Same Point &plusmn;0.10):</strong> WS 1 Point 1 = Ref[WS1][T1] &plusmn; 0.10, WS 1 Point 2 = Ref[WS1][T2] &plusmn; 0.10 &hellip; continuing sequentially up to Last WS Point 15!</span>
       </div>
+
+      <div id="legend-tab3" class="legend hidden">
+        <span><strong style="color: #c4b5fd;">FAI 15 &rarr; 50 Point Linear Expansion:</strong> Linearly interpolates T1–T15 across 50 points (P1–P50) per WS with smooth micro-jitter so the 50-point linear graph closely matches your 15-point reference profile.</span>
+      </div>
     </section>
 
     <!-- TAB 2 EXCLUSIVE SECTION: NEXT 10 BARCODE GENERATOR & 12:00 AM RESET -->
@@ -1940,7 +1960,7 @@
               <span id="barcode-section-heading">Next 10 Barcode Generator &amp; 12:00 AM Date Reset</span>
               <span id="barcode-count-badge" class="ws-count-badge mode-badge-emerald">Editable 10 Barcodes</span>
             </h2>
-            <p>Generates the next sequential barcodes top-to-bottom (#1, #2, #3 downward). Edit any box directly or trigger 12:00 AM new date + <code>001</code> reset.</p>
+            <p>Generates sequential barcodes stacked downward (#1 &rarr; #10). Click <strong>&rarr; 3 &amp; R</strong> to stream into Table 3 &amp; R.</p>
           </div>
         </div>
         <div class="btn-group">
@@ -1956,84 +1976,88 @@
       </div>
 
       <div class="grid-12 reverse-ratio">
-        <!-- Left: Base Barcode & 12:00 AM Rollover Controls -->
+        <!-- Left: Base Reference Barcode & 12:00 AM Helper -->
         <div class="inset-panel">
           <div>
             <h3 class="panel-label">Reference Barcode &amp; 12:00 AM Helper</h3>
 
             <div class="grid-2">
-              <div class="field" style="grid-column: span 2;">
+              <div class="field">
                 <label for="cfg-base-barcode">Current / Last Reference Barcode</label>
-                <input id="cfg-base-barcode" type="text" value="WDW3261125AB1021" placeholder="e.g. WDW3261125AB1021" />
+                <input id="cfg-base-barcode" type="text" value="WDW3261125AB1021" />
+              </div>
+              <div class="field">
+                <label for="cfg-barcode-count">Next Barcode Count</label>
+                <select id="cfg-barcode-count">
+                  <option value="8">Next 8 Barcodes</option>
+                  <option value="10" selected>Next 10 Barcodes</option>
+                  <option value="12">Next 12 Barcodes</option>
+                  <option value="15">Next 15 Barcodes</option>
+                  <option value="19">Next 19 Barcodes</option>
+                  <option value="20">Next 20 Barcodes</option>
+                </select>
+              </div>
+            </div>
+            <p class="helper-text" style="margin-bottom: 12px;">
+              Auto-increments trailing sequence digits downward (#1, #2, #3...). Auto-filled if a barcode is visible in your screenshot.
+            </p>
+
+            <h3 class="panel-label" style="color: #fcd34d; margin-top: 8px;">12:00 AM Midnight New Date &amp; Reset to 001</h3>
+            <div class="grid-2">
+              <div class="field">
+                <label for="cfg-new-date">New Date Code (YYMMDD)</label>
+                <input id="cfg-new-date" type="text" placeholder="261126" />
+              </div>
+              <div class="field">
+                <label for="cfg-reset-slot">Reset Starting At</label>
+                <select id="cfg-reset-slot"></select>
               </div>
             </div>
 
-            <div class="field">
-              <label for="cfg-barcode-count">Next Barcodes to Generate</label>
-              <select id="cfg-barcode-count">
-                <option value="8">Next 8 Barcodes (#1..#8)</option>
-                <option value="10" selected>Next 10 Barcodes (#1..#10)</option>
-                <option value="12">Next 12 Barcodes (#1..#12)</option>
-                <option value="15">Next 15 Barcodes (#1..#15)</option>
-                <option value="19">Next 19 Barcodes (#1..#19)</option>
-                <option value="20">Next 20 Barcodes (#1..#20)</option>
-              </select>
-              <p class="helper-text">
-                Auto-increments trailing sequence digits top-to-bottom (#1, #2, #3...). If a barcode is visible in your screenshot, OCR fills this automatically.
-              </p>
-            </div>
-
-            <div style="border-top: 1px solid var(--border-subtle); margin: 12px 0; padding-top: 12px;">
-              <h3 class="panel-label" style="color: #fcd34d;">12:00 AM Midnight New Date &amp; Reset to 001</h3>
-              <div class="grid-2">
-                <div class="field">
-                  <label for="cfg-new-date">New Date Code (YYMMDD)</label>
-                  <input id="cfg-new-date" type="text" value="" placeholder="e.g. 261126" />
-                </div>
-                <div class="field">
-                  <label for="cfg-reset-slot">Reset Starting At</label>
-                  <select id="cfg-reset-slot"></select>
-                </div>
-              </div>
-              <button id="btn-apply-midnight-reset" type="button" class="btn btn-outline-amber btn-full">
-                Apply 12:00 AM Date Change &amp; Reset to 001
-              </button>
-              <p class="helper-text" style="margin-top: 6px;">
-                Tip: You can also edit any barcode box on the right and click <strong>Cascade &darr;</strong> to continue numbering downward from your edited barcode!
-              </p>
-            </div>
+            <button id="btn-apply-midnight-reset" type="button" class="btn btn-outline-amber btn-full">
+              Apply 12:00 AM Date Change &amp; Reset to 001
+            </button>
+            <p class="helper-text" style="margin-top: 8px;">
+              Tip: Edit any barcode on the right and click <strong>Cascade &darr;</strong> to renumber the rows below it.
+            </p>
           </div>
         </div>
 
-        <!-- Right: Editable Barcode Inputs (Stacked Vertically #1, #2, #3...) -->
+        <!-- Right: Single Vertical Column (#1, #2, #3 Downward) -->
         <div>
           <div id="barcode-list-container" class="barcode-list"></div>
         </div>
       </div>
     </section>
 
-    <!-- STEP 3: THICKNESS AUTO KEY-IN OUTPUT -->
+    <!-- STEP 3: THICKNESS / RPM / FAI AUTO KEY-IN OUTPUT -->
     <section class="card">
       <div class="card-header">
         <div class="step-title">
           <span id="thickness-step-badge" class="step-num">3</span>
           <div>
-            <h2 id="thickness-output-title">Thickness Auto Key-In Output (Tab 1: Zoned &plusmn;0.07)</h2>
+            <h2 id="thickness-output-title">RPM Auto Key-In Output (Tab 1: Zoned &plusmn;0.07)</h2>
             <p id="thickness-output-desc">Pre-randomized zoned values (OS / MID / DS &plusmn;0.07) locked into Python for direct key-in.</p>
           </div>
         </div>
         <div class="btn-group">
+          <button id="btn-open-section3-graph" type="button" class="btn btn-primary">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 3 3 5-6" />
+            </svg>
+            Graph
+          </button>
           <button id="btn-rerandomize-thickness" type="button" class="btn btn-outline-cyan">
-            Re-Randomize Thickness
+            Re-Randomize Values
           </button>
           <button id="btn-copy-thickness-code" type="button" class="btn btn-secondary">
-            Copy Thickness Python
+            Copy Python
           </button>
           <button id="btn-download-thickness-py" type="button" class="btn btn-success">
             <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
-            <span id="btn-download-thickness-label">Download mes_thickness_zoned.py</span>
+            <span id="btn-download-thickness-label">Download mes_rpm_tab1.py</span>
           </button>
         </div>
       </div>
@@ -2063,11 +2087,6 @@
           <div>
             <h3 class="panel-label">Thickness Script Settings</h3>
 
-            <div class="field">
-              <label for="cfg-password">Execution Password (Shared)</label>
-              <input id="cfg-password" type="text" value="112233" />
-            </div>
-
             <!-- Tab 1 Tolerance -->
             <div id="field-tol-tab1" class="field">
               <label for="cfg-tolerance-tab1">Tab 1 Zoned Tolerance (&plusmn;)</label>
@@ -2080,6 +2099,13 @@
               <label for="cfg-tolerance-tab2">Tab 2 Same-Point Tolerance (&plusmn;)</label>
               <input id="cfg-tolerance-tab2" type="number" step="0.01" min="0" value="0.10" />
               <p class="helper-text">WS 1 Point 1 = Ref[WS1][P1] &plusmn; 0.10 &hellip; continuing point-by-point to Last WS Point 15.</p>
+            </div>
+
+            <!-- Tab 3 FAI 50-Point Linear Tolerance -->
+            <div id="field-tol-tab3" class="field hidden">
+              <label for="cfg-tolerance-tab3">Tab 3 FAI 50-Pt Linear Jitter (&plusmn;)</label>
+              <input id="cfg-tolerance-tab3" type="number" step="0.01" min="0" value="0.04" />
+              <p class="helper-text">Expands 15 ref points &rarr; 50 anti-repeat linear points/WS (&plusmn;0.04) with zero consecutive duplicates.</p>
             </div>
 
             <div class="field">
@@ -2117,10 +2143,19 @@
             </p>
           </div>
           <button id="btn-web-generate" type="button" class="btn btn-outline-cyan">
-            Re-Randomize Thickness Values
+            Re-Randomize Values
           </button>
         </div>
         <div id="web-generated-grid" class="quick-copy-grid hidden"></div>
+
+        <!-- Tab 3 Collapsible 50-Point FAI Table Inspector -->
+        <details id="fai-50pt-details" class="raw-ocr-details hidden" style="margin-top: 12px;">
+          <summary>
+            <span>Inspect Generated 50-Point FAI Data Table (P1 – P50 per WS)</span>
+            <span style="font-size: 0.72rem; color: var(--text-muted);">Click to expand / collapse</span>
+          </summary>
+          <div id="fai-50pt-table-wrap" style="overflow-x: auto; padding: 10px; background: #020617; border-top: 1px solid var(--border-subtle);"></div>
+        </details>
       </div>
     </section>
 
@@ -2177,11 +2212,6 @@
         <div class="inset-panel">
           <div>
             <h3 class="panel-label">Key RPM Script Settings (Same as Tab 1)</h3>
-
-            <div class="field">
-              <label for="cfg-rpm-password">Execution Password (Shared)</label>
-              <input id="cfg-rpm-password" type="text" value="112233" />
-            </div>
 
             <div class="field">
               <label for="cfg-rpm-zoned-tol">RPM Zoned Tolerance (&plusmn;)</label>
@@ -2272,8 +2302,10 @@
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
           <label for="graph-source-select" style="font-size: 0.76rem; color: var(--text-secondary); font-weight: 600;">Data Stream:</label>
           <select id="graph-source-select" style="background: var(--bg-card); border: 1px solid var(--border-strong); color: #fff; border-radius: 6px; padding: 6px 10px; font-size: 0.78rem; font-family: var(--font-mono);">
-            <option value="t2t" selected>Table 3: Thickness-to-Thickness (&plusmn;0.10)</option>
-            <option value="rpm">Table R: Key RPM Zoned (&plusmn;0.07)</option>
+            <option value="rpm_tab1">Tab 1: RPM Zoned (&plusmn;0.07, 15 Pts)</option>
+            <option value="t2t" selected>Tab 2 (Table 3): Thickness-to-Thickness (&plusmn;0.10)</option>
+            <option value="rpm">Tab 2 (Table R): Key RPM Zoned (&plusmn;0.07)</option>
+            <option value="fai50">Tab 3: FAI 50-Point Linear vs 15-Pt Reference</option>
           </select>
         </div>
       </div>
@@ -2484,7 +2516,7 @@
   </div>
 
   <footer>
-    Thickness MES V17 &bull; Tab 1 (Zoned &plusmn;0.07) &amp; Tab 2 (Table 3: Same-Point &plusmn;0.10 + Table R: Zoned &plusmn;0.07 + Next 10 Barcodes &amp; All-WS SPC)
+    Thickness MES V21 &bull; Tab 1: RPM (&plusmn;0.07) &bull; Tab 2: Thickness (&plusmn;0.10 + Next 10 Barcodes) &bull; Tab 3: FAI (15-Pt &rarr; 50-Pt Anti-Repeat Linear)
   </footer>
 
   <!-- Hidden Offscreen Canvas for Blue-Row Inversion & 4x Upscale -->
@@ -2492,9 +2524,11 @@
 
   <script>
     // =========================================================
-    // STATE & CONFIGURATION (THICKNESS MES V17)
+    // STATE & CONFIGURATION (THICKNESS MES V21)
     // =========================================================
-    const APP_NAME = 'Thickness MES V17';
+    const APP_NAME = 'Thickness MES V21';
+    // Permanent Python execution password (change here in HTML if ever needed)
+    const PERMANENT_PASSWORD = '112233';
     const MODEL_SPECS_STORAGE_KEY = 'thickness_mes_model_specs_v9';
     const ACTIVE_MODEL_STORAGE_KEY = 'thickness_mes_active_model_v9';
     const DEFAULT_MODEL_SPECS = [
@@ -2512,6 +2546,8 @@
 
     let activeTab = 'tab1';
     let rowsData = [];
+    let tab1RpmRowsData = [];
+    let fai50RowsData = [];
     let randomizedRowsData = [];
     let randomizedRpmRowsData = [];
     let targetBarcodeCount = 10;
@@ -2539,10 +2575,12 @@
     // DOM References
     const btnTab1 = document.getElementById('btn-tab-1');
     const btnTab2 = document.getElementById('btn-tab-2');
+    const btnTab3 = document.getElementById('btn-tab-3');
     const step1ModePill = document.getElementById('step1-mode-pill');
     const step2Subtitle = document.getElementById('step2-subtitle');
     const legendTab1 = document.getElementById('legend-tab1');
     const legendTab2 = document.getElementById('legend-tab2');
+    const legendTab3 = document.getElementById('legend-tab3');
     const sectionBarcodeTab2 = document.getElementById('section-barcode-tab2');
     const sectionRpmTab2 = document.getElementById('section-rpm-tab2');
     const thicknessStepBadge = document.getElementById('thickness-step-badge');
@@ -2550,6 +2588,10 @@
     const thicknessOutputDesc = document.getElementById('thickness-output-desc');
     const fieldTolTab1 = document.getElementById('field-tol-tab1');
     const fieldTolTab2 = document.getElementById('field-tol-tab2');
+    const fieldTolTab3 = document.getElementById('field-tol-tab3');
+    const btnOpenSection3Graph = document.getElementById('btn-open-section3-graph');
+    const fai50ptDetails = document.getElementById('fai-50pt-details');
+    const fai50ptTableWrap = document.getElementById('fai-50pt-table-wrap');
 
     const envBanner = document.getElementById('env-banner');
     const headerDot = document.getElementById('header-dot');
@@ -2616,9 +2658,9 @@
     const rpmFilenameLabel = document.getElementById('rpm-filename-label');
     const btnDownloadRpmLabel = document.getElementById('btn-download-rpm-label');
 
-    const cfgPassword = document.getElementById('cfg-password');
     const cfgToleranceTab1 = document.getElementById('cfg-tolerance-tab1');
     const cfgToleranceTab2 = document.getElementById('cfg-tolerance-tab2');
+    const cfgToleranceTab3 = document.getElementById('cfg-tolerance-tab3');
     const cfgPause = document.getElementById('cfg-pause');
     const cfgAutoAdmin = document.getElementById('cfg-auto-admin');
     const pythonPreview = document.getElementById('python-preview');
@@ -2629,7 +2671,6 @@
     const btnWebGenerate = document.getElementById('btn-web-generate');
     const webGeneratedGrid = document.getElementById('web-generated-grid');
 
-    const cfgRpmPassword = document.getElementById('cfg-rpm-password');
     const cfgRpmZonedTol = document.getElementById('cfg-rpm-zoned-tol');
     const cfgRpmPause = document.getElementById('cfg-rpm-pause');
     const cfgRpmAutoAdmin = document.getElementById('cfg-rpm-auto-admin');
@@ -2700,26 +2741,51 @@
       } else {
         envBanner.classList.add('ready');
         headerDot.classList.remove('error');
-        headerBadgeText.textContent = 'Thickness MES V17 Ready';
+        headerBadgeText.textContent = 'Thickness MES V21 Ready';
         envBanner.innerHTML = `
           <div>
-            <strong>Thickness MES V17 Ready:</strong> Dual-Pass Anti-Bloat ClearType OCR (All 15 Pts) + <kbd>Ctrl+V</kbd> Paste + Next 10 Barcodes + Multi-WS SPC Graph.
+            <strong>Thickness MES V21 Ready:</strong> Auto 1-Decimal / 2-Decimal Precision Matching across <strong>Tab 1 (RPM)</strong>, <strong>Tab 2 (Thickness)</strong>, and <strong>Tab 3 (FAI 50-Pt)</strong>.
           </div>
         `;
       }
     }
 
+    // Detects whether Reference Data uses 1 decimal place (e.g. 8.3) or 2 decimal places (e.g. 9.81)
+    function getReferenceDecimalPlaces() {
+      let count1 = 0;
+      let count2 = 0;
+      for (const row of rowsData) {
+        if (!Array.isArray(row)) continue;
+        for (let i = 0; i < 15; i++) {
+          const raw = String(row[i] !== undefined ? row[i] : '').trim();
+          if (!raw || isNaN(parseFloat(raw))) continue;
+          const dotIdx = raw.indexOf('.');
+          if (dotIdx !== -1) {
+            const decLen = raw.slice(dotIdx + 1).replace(/[^0-9]/g, '').length;
+            if (decLen === 1) count1++;
+            else if (decLen >= 2) count2++;
+          }
+        }
+      }
+      if (count1 > 0 && count1 > count2) return 1;
+      return 2;
+    }
+
     // =========================================================
-    // 2. TOP TAB SWITCHER (TAB 1 VS TAB 2)
+    // 2. TOP TAB SWITCHER (TAB 1: RPM, TAB 2: THICKNESS, TAB 3: FAI)
     // =========================================================
     function renderTableHead() {
       const isTab2 = activeTab === 'tab2';
+      const isTab3 = activeTab === 'tab3';
       let colsHtml = '';
       for (let i = 1; i <= 15; i++) {
         let zoneClass = '';
         let star = '';
         if (isTab2) {
           zoneClass = 'zone-t2t';
+          star = '*';
+        } else if (isTab3) {
+          zoneClass = 'zone-fai';
           star = '*';
         } else {
           if (i >= 2 && i <= 4) { zoneClass = 'zone-os'; star = '*'; }
@@ -2738,60 +2804,82 @@
       `;
     }
 
+    function syncActiveTabDataView() {
+      if (rowsData.length === 0) {
+        randomizedRowsData = [];
+        renderRandomizedPreviewCards();
+        renderFai50PreviewTable();
+        return;
+      }
+      processAllTabsIfNeeded();
+      if (activeTab === 'tab2') {
+        const slot = Math.max(0, Math.min(targetBarcodeCount - 1, selectedBarcodeIndex));
+        randomizedRowsData = all8BarcodesT2T[slot] ? all8BarcodesT2T[slot].map((r) => r.slice()) : [];
+        randomizedRpmRowsData = all8BarcodesRpm[slot] ? all8BarcodesRpm[slot].map((r) => r.slice()) : [];
+        renderRpmRandomizedPreviewCards();
+      } else if (activeTab === 'tab3') {
+        randomizedRowsData = fai50RowsData.map((r) => r.slice());
+      } else {
+        randomizedRowsData = tab1RpmRowsData.map((r) => r.slice());
+      }
+      renderRandomizedPreviewCards();
+      renderFai50PreviewTable();
+    }
+
     function switchTab(tabName) {
       activeTab = tabName;
+      const isTab1 = tabName === 'tab1';
       const isTab2 = tabName === 'tab2';
+      const isTab3 = tabName === 'tab3';
 
-      btnTab1.classList.toggle('active', !isTab2);
-      btnTab1.setAttribute('aria-selected', String(!isTab2));
+      btnTab1.classList.toggle('active', isTab1);
+      btnTab1.setAttribute('aria-selected', String(isTab1));
+
       btnTab2.classList.toggle('active', isTab2);
       btnTab2.classList.toggle('tab2-active', isTab2);
       btnTab2.setAttribute('aria-selected', String(isTab2));
 
+      btnTab3.classList.toggle('active', isTab3);
+      btnTab3.classList.toggle('tab3-active', isTab3);
+      btnTab3.setAttribute('aria-selected', String(isTab3));
+
       sectionBarcodeTab2.classList.toggle('hidden', !isTab2);
       sectionRpmTab2.classList.toggle('hidden', !isTab2);
 
-      legendTab1.classList.toggle('hidden', isTab2);
+      legendTab1.classList.toggle('hidden', !isTab1);
       legendTab2.classList.toggle('hidden', !isTab2);
+      legendTab3.classList.toggle('hidden', !isTab3);
 
-      fieldTolTab1.classList.toggle('hidden', isTab2);
+      fieldTolTab1.classList.toggle('hidden', !isTab1);
       fieldTolTab2.classList.toggle('hidden', !isTab2);
+      fieldTolTab3.classList.toggle('hidden', !isTab3);
+      fai50ptDetails.classList.toggle('hidden', !isTab3 || rowsData.length === 0);
+
+      step1ModePill.classList.remove('mode-badge-emerald', 'mode-badge-violet');
 
       if (isTab2) {
-        step1ModePill.textContent = `Tab 2: T2T + Key RPM + ${targetBarcodeCount} Barcodes`;
+        step1ModePill.textContent = `Tab 2: Thickness (${targetBarcodeCount} BC)`;
         step1ModePill.classList.add('mode-badge-emerald');
-        step2Subtitle.textContent = 'Tab 2 Reference Table: Feeds Table 3 (Same-Point ±0.10) AND Table R (Key RPM Zoned ±0.07 same as Tab 1).';
+        step2Subtitle.textContent = 'Shared 15-Point Reference Table: Feeds Tab 1 (RPM), Tab 2 (Thickness ±0.10 + Key RPM), and Tab 3 (FAI 50-Pt).';
         thicknessStepBadge.textContent = '3';
         thicknessOutputTitle.textContent = 'Thickness-to-Thickness Key-In Output (Tab 2: Same Point ±0.10)';
         thicknessOutputDesc.textContent = 'Pre-randomized point-by-point values (WS 1 P1 → Last WS P15 ±0.10) locked into Python for direct key-in.';
-        if (rowsData.length > 0) {
-          ensureAll8BarcodePoolsSynced();
-          const slot = Math.max(0, Math.min(targetBarcodeCount - 1, selectedBarcodeIndex));
-          if (all8BarcodesT2T[slot]) {
-            randomizedRowsData = all8BarcodesT2T[slot].map((r) => r.slice());
-            renderRandomizedPreviewCards();
-          } else {
-            randomizeThicknessData();
-          }
-          if (all8BarcodesRpm[slot]) {
-            randomizedRpmRowsData = all8BarcodesRpm[slot].map((r) => r.slice());
-            renderRpmRandomizedPreviewCards();
-          } else {
-            randomizeRpmData();
-          }
-        }
-      } else {
-        step1ModePill.textContent = 'Tab 1: Zoned Mode';
-        step1ModePill.classList.remove('mode-badge-emerald');
-        step2Subtitle.textContent = 'Tab 1 Zoned Mode: Picks from OS (T2–T4), MID (T7–T9), and DS (T12–T14) reference pools.';
+      } else if (isTab3) {
+        step1ModePill.textContent = 'Tab 3: FAI (15 → 50 Pts)';
+        step1ModePill.classList.add('mode-badge-violet');
+        step2Subtitle.textContent = 'Shared 15-Point Reference Table: Linearly interpolated into 50 FAI points (P1–P50) per WS keeping the same profile.';
         thicknessStepBadge.textContent = '3';
-        thicknessOutputTitle.textContent = 'Thickness Auto Key-In Output (Tab 1: Zoned ±0.07)';
+        thicknessOutputTitle.textContent = 'FAI 50-Point Auto Key-In Output (Tab 3: 15-Pt → 50-Pt Linear)';
+        thicknessOutputDesc.textContent = 'Keys WS 1 Point 1 ↓ Point 50, returns ↑ to Point 1 & moves → Right to next WS until Last WS Point 50.';
+      } else {
+        step1ModePill.textContent = 'Tab 1: RPM (Zoned ±0.07)';
+        step2Subtitle.textContent = 'Shared 15-Point Reference Table: Picks from OS (T2–T4), MID (T7–T9), and DS (T12–T14) pools (±0.07).';
+        thicknessStepBadge.textContent = '3';
+        thicknessOutputTitle.textContent = 'RPM Auto Key-In Output (Tab 1: Zoned ±0.07)';
         thicknessOutputDesc.textContent = 'Pre-randomized zoned values (OS / MID / DS ±0.07) locked into Python for direct key-in.';
-        if (rowsData.length > 0) {
-          randomizeThicknessData();
-        }
       }
 
+      syncActiveTabDataView();
       renderTableHead();
       updateStreamedBarcodeUI();
       updateThicknessPythonCode();
@@ -2800,6 +2888,7 @@
 
     btnTab1.addEventListener('click', () => switchTab('tab1'));
     btnTab2.addEventListener('click', () => switchTab('tab2'));
+    btnTab3.addEventListener('click', () => switchTab('tab3'));
 
     // =========================================================
     // 3. IMAGE UPLOAD, DRAG & DROP, AND CTRL+V PASTE
@@ -3351,17 +3440,14 @@
           continue;
         }
 
-        // Normalize OCR lookalikes carefully: O/o/Q/D -> '0' (zero!), g/q -> '9'
+        // Normalize common OCR symbol/character lookalikes inside numeric cells
         tok = tok
           .replace(/,/g, '.')
+          .replace(/[|!lI]/g, '1')
           .replace(/[OoQD]/g, '0')
           .replace(/[gq]/g, '9')
-          .replace(/[Il|\\/!]/g, '1')
           .replace(/[Ss]/g, '5')
           .replace(/[Zz]/g, '2');
-
-        // Re-check standard deviation after character normalization
-        if (/^\d*\.\d{4,}$/.test(tok)) continue;
 
         // Split glued two-value tokens such as "9.839.91"
         const multiMatches = tok.match(/\d{1,2}\.\d{2}/g);
@@ -3369,32 +3455,34 @@
           for (const mm of multiMatches) {
             const v = parseFloat(mm);
             if (!isNaN(v) && v >= safeMin && v <= safeMax) {
-              items.push({ type: 'val', val: v, str: v.toFixed(2) });
+              items.push({ type: 'val', val: v, str: v.toFixed(2), dec: 2 });
             }
           }
           continue;
         }
 
         // Check leading-dot or 0.xx misread where '9' loop closed into '0' (e.g. ".85" or "0.85" for "9.85")
-        const fracOnlyMatch = tok.match(/^[^\d]*0?\.(\d{2})[^\d]*$/);
+        const fracOnlyMatch = tok.match(/^[^\d]*0?\.(\d{1,2})[^\d]*$/);
         if (fracOnlyMatch) {
+          const dLen = fracOnlyMatch[1].length;
           const fracVal = parseFloat(`0.${fracOnlyMatch[1]}`);
           if (!isNaN(fracVal)) {
             if (fracVal >= safeMin && fracVal <= safeMax) {
-              items.push({ type: 'val', val: fracVal, str: fracVal.toFixed(2) });
+              items.push({ type: 'val', val: fracVal, str: fracVal.toFixed(dLen), dec: dLen });
             } else {
-              items.push({ type: 'tentative', frac: fracVal });
+              items.push({ type: 'tentative', frac: fracVal, dec: dLen });
             }
             continue;
           }
         }
 
-        // Standard decimal match e.g. "9.85" or "10.04"
+        // Standard decimal match e.g. "8.3" (1 dec) or "9.85" / "10.04" (2 dec)
         const decMatch = tok.match(/(\d{1,2})\.(\d{1,2})/);
         if (decMatch) {
+          const dLen = decMatch[2].length === 1 ? 1 : 2;
           const num = parseFloat(`${decMatch[1]}.${decMatch[2]}`);
           if (!isNaN(num) && num >= safeMin && num <= safeMax) {
-            items.push({ type: 'val', val: num, str: num.toFixed(2) });
+            items.push({ type: 'val', val: num, str: num.toFixed(dLen), dec: dLen });
             continue;
           }
         }
@@ -3402,33 +3490,46 @@
         if (!recoverDecimals) continue;
 
         const digitsOnly = tok.replace(/[^0-9]/g, '');
-        if (digitsOnly.length === 3) {
-          const candidate = parseFloat(`${digitsOnly[0]}.${digitsOnly.slice(1)}`);
-          if (!isNaN(candidate) && candidate >= safeMin && candidate <= safeValMax(safeMax)) {
-            items.push({ type: 'val', val: candidate, str: candidate.toFixed(2) });
+        if (digitsOnly.length === 2) {
+          const candidate1Dec = parseFloat(`${digitsOnly[0]}.${digitsOnly[1]}`);
+          if (!isNaN(candidate1Dec) && candidate1Dec >= safeMin && candidate1Dec <= safeMax) {
+            items.push({ type: 'val', val: candidate1Dec, str: candidate1Dec.toFixed(1), dec: 1 });
+          }
+        } else if (digitsOnly.length === 3) {
+          const twoDigit1Dec = parseFloat(`${digitsOnly.slice(0, 2)}.${digitsOnly[2]}`);
+          const oneDigit2Dec = parseFloat(`${digitsOnly[0]}.${digitsOnly.slice(1)}`);
+          if (!isNaN(oneDigit2Dec) && oneDigit2Dec >= safeMin && oneDigit2Dec <= safeValMax(safeMax)) {
+            items.push({ type: 'val', val: oneDigit2Dec, str: oneDigit2Dec.toFixed(2), dec: 2 });
+          } else if (!isNaN(twoDigit1Dec) && twoDigit1Dec >= safeMin && twoDigit1Dec <= safeMax) {
+            items.push({ type: 'val', val: twoDigit1Dec, str: twoDigit1Dec.toFixed(1), dec: 1 });
           } else if (digitsOnly[0] === '0') {
-            items.push({ type: 'tentative', frac: parseFloat(`0.${digitsOnly.slice(1)}`) });
+            items.push({ type: 'tentative', frac: parseFloat(`0.${digitsOnly.slice(1)}`), dec: 2 });
           }
         } else if (digitsOnly.length === 4) {
           const twoDigitInt = parseFloat(`${digitsOnly.slice(0, 2)}.${digitsOnly.slice(2)}`);
           const oneDigitInt = parseFloat(`${digitsOnly[0]}.${digitsOnly.slice(1, 3)}`);
           if (!isNaN(twoDigitInt) && twoDigitInt >= safeMin && twoDigitInt <= safeMax) {
-            items.push({ type: 'val', val: twoDigitInt, str: twoDigitInt.toFixed(2) });
+            items.push({ type: 'val', val: twoDigitInt, str: twoDigitInt.toFixed(2), dec: 2 });
           } else if (!isNaN(oneDigitInt) && oneDigitInt >= safeMin && oneDigitInt <= safeMax) {
-            items.push({ type: 'val', val: oneDigitInt, str: oneDigitInt.toFixed(2) });
+            items.push({ type: 'val', val: oneDigitInt, str: oneDigitInt.toFixed(2), dec: 2 });
           }
         } else if (digitsOnly.length === 6) {
           const a = parseFloat(`${digitsOnly[0]}.${digitsOnly.slice(1, 3)}`);
           const b = parseFloat(`${digitsOnly[3]}.${digitsOnly.slice(4, 6)}`);
           if (!isNaN(a) && a >= safeMin && a <= safeMax && !isNaN(b) && b >= safeMin && b <= safeMax) {
-            items.push({ type: 'val', val: a, str: a.toFixed(2) });
-            items.push({ type: 'val', val: b, str: b.toFixed(2) });
+            items.push({ type: 'val', val: a, str: a.toFixed(2), dec: 2 });
+            items.push({ type: 'val', val: b, str: b.toFixed(2), dec: 2 });
           }
         }
       }
 
       // Resolve tentative 0.xx / .xx items in-place if row is incomplete (< 15 valid values)
-      const validNums = items.filter((it) => it.type === 'val').map((it) => it.val);
+      const validItems = items.filter((it) => it.type === 'val');
+      const validNums = validItems.map((it) => it.val);
+      const rowDecCount1 = validItems.filter((it) => it.dec === 1).length;
+      const rowDecCount2 = validItems.filter((it) => it.dec === 2).length;
+      const rowTargetDec = (rowDecCount1 > rowDecCount2) ? 1 : 2;
+
       if (validNums.length >= 4 && validNums.length < 15) {
         const sorted = validNums.slice().sort((a, b) => a - b);
         const median = sorted[Math.floor(sorted.length / 2)];
@@ -3440,7 +3541,7 @@
             const lead = Math.round(median - items[i].frac);
             const candidate = lead + items[i].frac;
             if (lead >= 1 && candidate >= safeMin && candidate <= safeMax && Math.abs(candidate - median) <= 0.48) {
-              items[i] = { type: 'val', val: candidate, str: candidate.toFixed(2) };
+              items[i] = { type: 'val', val: candidate, str: candidate.toFixed(rowTargetDec), dec: rowTargetDec };
               currentValidCount++;
             }
           }
@@ -3526,6 +3627,26 @@
           extractedRows.length = 0;
           aligned.forEach((r) => extractedRows.push(r));
         }
+      }
+
+      // Enforce consistent decimal precision (1 decimal vs 2 decimals) across the entire reference table
+      let batchDec1 = 0;
+      let batchDec2 = 0;
+      extractedRows.forEach((r) => {
+        r.forEach((s) => {
+          const m = String(s).match(/\.(\d+)/);
+          if (m) {
+            if (m[1].length === 1) batchDec1++;
+            else if (m[1].length >= 2) batchDec2++;
+          }
+        });
+      });
+      const tableDec = (batchDec1 > 0 && batchDec1 > batchDec2) ? 1 : 2;
+      for (let rIdx = 0; rIdx < extractedRows.length; rIdx++) {
+        extractedRows[rIdx] = extractedRows[rIdx].map((s) => {
+          const num = parseFloat(s);
+          return !isNaN(num) ? num.toFixed(tableDec) : s;
+        });
       }
 
       return { extractedRows, detectedBarcodes };
@@ -3667,13 +3788,13 @@
           spcSelectedWs = -1;
           spcSpecsManuallyEdited = false;
           renderTable();
-          regenerateAll8BarcodeDatasets();
+          processAllThreeTabsData();
           autoSyncSpcSpecsFromRef();
           updateStreamedBarcodeUI();
           updateThicknessPythonCode();
           updateRpmPythonCode();
           const bcNote = detectedBarcode ? ` + Barcode ${detectedBarcode}` : '';
-          showToast(`Detected ${extractedRows.length} WS (${extractedRows.length} Workstations)${bcNote}!`, 'success');
+          showToast(`Processed ${extractedRows.length} WS across Tab 1 (RPM), Tab 2 (Thickness) & Tab 3 (FAI 50-Pt)${bcNote}!`, 'success');
         }
 
         ocrStatusText.textContent = 'OCR Complete!';
@@ -3759,8 +3880,7 @@
             input.classList.toggle('invalid', v === '' || isNaN(parseFloat(v)));
             updateRowStatus(tr, rowIdx);
             updateValidationBanner();
-            randomizeThicknessData();
-            randomizeRpmData();
+            processAllThreeTabsData();
             updateThicknessPythonCode();
             updateRpmPythonCode();
           });
@@ -3789,8 +3909,7 @@
         btnDel.addEventListener('click', () => {
           rowsData.splice(rowIdx, 1);
           renderTable();
-          randomizeThicknessData();
-          randomizeRpmData();
+          processAllThreeTabsData();
           updateStreamedBarcodeUI();
           updateThicknessPythonCode();
           updateRpmPythonCode();
@@ -3821,6 +3940,8 @@
         validationBanner.classList.add('hidden');
         return;
       }
+      const dec = getReferenceDecimalPlaces();
+      const decSample = dec === 1 ? '1 Decimal (e.g. 9.8)' : '2 Decimals (e.g. 9.80)';
       const incomplete = rowsData
         .map((r, i) => ({ idx: i + 1, count: countValidCells(r) }))
         .filter((x) => x.count !== 15);
@@ -3828,19 +3949,18 @@
       validationBanner.classList.remove('hidden', 'ok', 'warn');
       if (incomplete.length === 0) {
         validationBanner.classList.add('ok');
-        validationBanner.textContent = `All ${rowsData.length} workstation row(s) (${rowsData.length} WS) have 15 valid reference thickness points. Ready!`;
+        validationBanner.textContent = `All ${rowsData.length} workstation row(s) (${rowsData.length} WS) valid • Auto Key-In Format: ${decSample}.`;
       } else {
         validationBanner.classList.add('warn');
         const list = incomplete.map((x) => `WS ${x.idx} (${x.count}/15)`).join(', ');
-        validationBanner.textContent = `Incomplete row(s) detected: ${list}. Fill missing values or click "Pad Missing T15 (Copy T14)".`;
+        validationBanner.textContent = `Incomplete row(s): ${list} • Auto Key-In Format: ${decSample}. Fill missing values or click "Pad Missing T15".`;
       }
     }
 
     btnAddRow.addEventListener('click', () => {
       rowsData.push(Array(15).fill(''));
       renderTable();
-      randomizeThicknessData();
-      randomizeRpmData();
+      processAllThreeTabsData();
       updateStreamedBarcodeUI();
       updateThicknessPythonCode();
       updateRpmPythonCode();
@@ -3858,11 +3978,10 @@
       });
       if (paddedCount > 0) {
         renderTable();
-        randomizeThicknessData();
-        randomizeRpmData();
+        processAllThreeTabsData();
         updateThicknessPythonCode();
         updateRpmPythonCode();
-        showToast(`Padded T15 from T14 on ${paddedCount} row(s).`, 'success');
+        showToast(`Padded T15 from T14 on ${paddedCount} row(s) across all tabs.`, 'success');
       } else {
         showToast('No rows needed T15 padding.', 'info');
       }
@@ -3871,8 +3990,7 @@
     btnClearRows.addEventListener('click', () => {
       rowsData = [];
       renderTable();
-      randomizeThicknessData();
-      randomizeRpmData();
+      processAllThreeTabsData();
       updateStreamedBarcodeUI();
       updateThicknessPythonCode();
       updateRpmPythonCode();
@@ -3942,7 +4060,7 @@
       btnCopyAllBarcodes.textContent = `Copy All ${n} Barcodes`;
       btnRegenBarcodes.textContent = `Regenerate +1..+${n}`;
       if (activeTab === 'tab2') {
-        step1ModePill.textContent = `Tab 2: T2T + Key RPM + ${n} Barcodes`;
+        step1ModePill.textContent = `Tab 2: Thickness (${n} BC)`;
       }
 
       const prevSlot = parseInt(cfgResetSlot.value, 10) || 0;
@@ -4031,7 +4149,10 @@
       if (activeTab === 'tab2') {
         return bc ? `mes_thickness_${bc}.py` : 'mes_thickness_t2t.py';
       }
-      return 'mes_thickness_zoned.py';
+      if (activeTab === 'tab3') {
+        return 'mes_fai_50pt.py';
+      }
+      return 'mes_rpm_tab1.py';
     }
 
     function getRpmFilename() {
@@ -4236,49 +4357,11 @@
     });
 
     // =========================================================
-    // 7. SHARED PYTHON ADMIN ELEVATION & CMD AUTO-CLOSE HELPER
-    // =========================================================
-    function buildPythonHeaderAndAdmin(includeAdmin) {
-      const adminImport = includeAdmin
-        ? 'import os\nimport ctypes\nimport subprocess'
-        : 'import os\nimport ctypes';
-
-      const adminBlock = includeAdmin
-        ? `
-# --- AUTO-ADMINISTRATOR CHECK (SAFE QUOTED PATHS) ---
-def is_admin():
-    try:
-        return ctypes.windll.shell32.IsUserAnAdmin()
-    except Exception:
-        return False
-
-if not is_admin():
-    params = subprocess.list2cmdline([os.path.abspath(sys.argv[0])] + sys.argv[1:])
-    ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, params, None, 1)
-    sys.exit(0)
-`
-        : '';
-
-      const closeHelper = `
-# --- AUTO-CLOSE CMD WINDOW ON COMPLETION ---
-def close_cmd_window():
-    try:
-        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
-        if hwnd:
-            ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)
-    except Exception:
-        pass
-    os._exit(0)
-`;
-
-      return { adminImport, adminBlock, closeHelper };
-    }
-
-    // =========================================================
-    // 8. PRE-RANDOMIZED THICKNESS ENGINE & BARCODE POOLS
+    // 8. SHARED MULTI-TAB ENGINE (TAB 1 RPM, TAB 2 T2T, TAB 3 FAI 50-PT)
     // =========================================================
     function buildSingleT2TDataset(tol) {
-      const jitter = (base) => (base + (Math.random() * 2 * tol - tol)).toFixed(2);
+      const dec = getReferenceDecimalPlaces();
+      const jitter = (base) => (base + (Math.random() * 2 * tol - tol)).toFixed(dec);
       return rowsData.map((row) => {
         const generated = [];
         for (let i = 0; i < 15; i++) {
@@ -4290,7 +4373,8 @@ def close_cmd_window():
     }
 
     function buildSingleZonedDataset(tol) {
-      const jitter = (base) => (base + (Math.random() * 2 * tol - tol)).toFixed(2);
+      const dec = getReferenceDecimalPlaces();
+      const jitter = (base) => (base + (Math.random() * 2 * tol - tol)).toFixed(dec);
       const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
       return rowsData.map((row) => {
         const nums = [];
@@ -4309,80 +4393,267 @@ def close_cmd_window():
       });
     }
 
-    function regenerateAll8BarcodeDatasets() {
+    // Linearly interpolates 15 reference points (T1..T15) across 50 FAI points (P1..P50)
+    // with smooth bounded micro-jitter so the 50-point linear graph closely tracks the 15-point curve
+    function getLinearInterpolated50Baseline(row) {
+      const refs = [];
+      for (let i = 0; i < 15; i++) {
+        const parsed = parseFloat(row[i]);
+        refs.push(!isNaN(parsed) ? parsed : 0);
+      }
+      // Fill any isolated missing 0 reference cell from nearest valid neighbor so linear curve doesn't dip to 0
+      for (let i = 0; i < 15; i++) {
+        if (refs[i] <= 0) {
+          let replacement = 0;
+          for (let d = 1; d < 15; d++) {
+            if (i - d >= 0 && refs[i - d] > 0) { replacement = refs[i - d]; break; }
+            if (i + d < 15 && refs[i + d] > 0) { replacement = refs[i + d]; break; }
+          }
+          refs[i] = replacement;
+        }
+      }
+      const base50 = [];
+      for (let k = 0; k < 50; k++) {
+        const pos = (k / 49) * 14;
+        const i0 = Math.floor(pos);
+        const i1 = Math.min(14, i0 + 1);
+        const alpha = pos - i0;
+        base50.push(refs[i0] * (1 - alpha) + refs[i1] * alpha);
+      }
+      return base50;
+    }
+
+    function buildSingleFai50Dataset(tol) {
+      const dec = getReferenceDecimalPlaces();
+      const scale = dec === 1 ? 10 : 100;
+      const minStepTol = dec === 1 ? 0.1 : 0.02;
+      const zeroStr = (0).toFixed(dec);
+
+      const generatedAllWs = [];
+      const parsedTol = (!isNaN(tol) && tol >= 0) ? tol : (dec === 1 ? 0.1 : 0.04);
+
+      for (let wsIdx = 0; wsIdx < rowsData.length; wsIdx++) {
+        const row = rowsData[wsIdx];
+        const base50 = getLinearInterpolated50Baseline(row);
+        const generated = [];
+        let prev1Units = null;
+        let prev2Units = null;
+        let prev3Units = null;
+        let smoothOffset = 0;
+
+        // Independent organic phase per WS so columns do not move in lockstep
+        const phaseA = Math.random() * Math.PI * 2;
+        const phaseB = Math.random() * Math.PI * 2;
+
+        for (let k = 0; k < 50; k++) {
+          if (base50[k] <= 0) {
+            generated.push(zeroStr);
+            prev3Units = prev2Units;
+            prev2Units = prev1Units;
+            prev1Units = 0;
+            continue;
+          }
+
+          if (parsedTol === 0) {
+            const exactUnits = Math.round(base50[k] * scale);
+            generated.push((exactUnits / scale).toFixed(dec));
+            prev3Units = prev2Units;
+            prev2Units = prev1Units;
+            prev1Units = exactUnits;
+            continue;
+          }
+
+          // Guarantee enough discrete step candidates (0.1 for 1-dec, 0.01 for 2-dec) to avoid consecutive repeats
+          const effTol = Math.max(minStepTol, parsedTol);
+          const minUnits = Math.ceil((base50[k] - effTol) * scale - 1e-6);
+          const maxUnits = Math.floor((base50[k] + effTol) * scale + 1e-6);
+
+          const wave = Math.sin(k * 0.45 + phaseA) * (effTol * 0.38) + Math.cos(k * 0.95 + phaseB) * (effTol * 0.22);
+          const randNoise = (Math.random() * 2 - 1) * effTol * 0.85;
+          smoothOffset = Math.max(-effTol, Math.min(effTol, smoothOffset * 0.25 + wave * 0.35 + randNoise * 0.65));
+          const targetUnits = (base50[k] + smoothOffset) * scale;
+
+          const allCandidates = [];
+          for (let c = minUnits; c <= maxUnits; c++) {
+            allCandidates.push(c);
+          }
+          if (allCandidates.length < 3) {
+            const centerC = Math.round(base50[k] * scale);
+            allCandidates.length = 0;
+            allCandidates.push(centerC - 1, centerC, centerC + 1);
+          }
+
+          // 1. Strictly prevent consecutive duplicate values
+          let pool = allCandidates.filter((c) => c !== prev1Units);
+
+          // 2. Prevent A -> B -> A or A -> B -> C -> A tight repeats whenever possible
+          const nonPingPong = pool.filter((c) => c !== prev2Units && c !== prev3Units);
+          if (nonPingPong.length > 0) {
+            pool = nonPingPong;
+          } else {
+            const noPrev2 = pool.filter((c) => c !== prev2Units);
+            if (noPrev2.length > 0) pool = noPrev2;
+          }
+
+          // 3. Pick smooth neighbor step while nudging away from adjacent WS same-row duplicates
+          const prevWsUnits = (wsIdx > 0 && generatedAllWs[wsIdx - 1])
+            ? Math.round(parseFloat(generatedAllWs[wsIdx - 1][k]) * scale)
+            : null;
+
+          let bestUnits = pool[0];
+          let bestScore = Infinity;
+          for (const c of pool) {
+            let score = Math.abs(c - targetUnits) + (Math.random() * 0.85);
+            if (prev1Units !== null) {
+              const step = Math.abs(c - prev1Units);
+              if (step > 3) score += (step - 3) * 0.9;
+            }
+            if (prevWsUnits !== null && c === prevWsUnits) {
+              score += 0.75;
+            }
+            if (score < bestScore) {
+              bestScore = score;
+              bestUnits = c;
+            }
+          }
+
+          generated.push((bestUnits / scale).toFixed(dec));
+          prev3Units = prev2Units;
+          prev2Units = prev1Units;
+          prev1Units = bestUnits;
+        }
+
+        generatedAllWs.push(generated);
+      }
+
+      return generatedAllWs;
+    }
+
+    // Processes data simultaneously for Tab 1 (RPM), Tab 2 (Thickness + Barcodes), and Tab 3 (FAI 50-Pt)
+    function processAllThreeTabsData() {
       if (rowsData.length === 0) {
+        tab1RpmRowsData = [];
+        fai50RowsData = [];
         all8BarcodesT2T = [];
         all8BarcodesRpm = [];
         randomizedRowsData = [];
         randomizedRpmRowsData = [];
+        fai50ptDetails.classList.add('hidden');
         renderRandomizedPreviewCards();
         renderRpmRandomizedPreviewCards();
+        renderFai50PreviewTable();
         return;
       }
 
+      const rawTol1 = parseFloat(cfgToleranceTab1.value);
+      const tolTab1 = !isNaN(rawTol1) ? rawTol1 : 0.07;
+
       const rawTol2 = parseFloat(cfgToleranceTab2.value);
       const tolT2T = !isNaN(rawTol2) ? rawTol2 : 0.10;
+
       const rawTolRpm = parseFloat(cfgRpmZonedTol.value);
-      const tolZoned = !isNaN(rawTolRpm) ? rawTolRpm : 0.07;
+      const tolZonedRpm = !isNaN(rawTolRpm) ? rawTolRpm : 0.07;
+
+      const rawTol3 = parseFloat(cfgToleranceTab3.value);
+      const tolFai = !isNaN(rawTol3) ? rawTol3 : 0.04;
+
+      tab1RpmRowsData = buildSingleZonedDataset(tolTab1);
+      fai50RowsData = buildSingleFai50Dataset(tolFai);
 
       all8BarcodesT2T = [];
       all8BarcodesRpm = [];
       for (let b = 0; b < targetBarcodeCount; b++) {
         all8BarcodesT2T.push(buildSingleT2TDataset(tolT2T));
-        all8BarcodesRpm.push(buildSingleZonedDataset(tolZoned));
+        all8BarcodesRpm.push(buildSingleZonedDataset(tolZonedRpm));
       }
 
       const slot = Math.max(0, Math.min(targetBarcodeCount - 1, selectedBarcodeIndex));
-      if (activeTab === 'tab2') {
-        randomizedRowsData = all8BarcodesT2T[slot].map((r) => r.slice());
-      } else {
-        const rawTol1 = parseFloat(cfgToleranceTab1.value);
-        randomizedRowsData = buildSingleZonedDataset(!isNaN(rawTol1) ? rawTol1 : 0.07);
-      }
       randomizedRpmRowsData = all8BarcodesRpm[slot].map((r) => r.slice());
 
+      if (activeTab === 'tab2') {
+        randomizedRowsData = all8BarcodesT2T[slot].map((r) => r.slice());
+      } else if (activeTab === 'tab3') {
+        randomizedRowsData = fai50RowsData.map((r) => r.slice());
+      } else {
+        randomizedRowsData = tab1RpmRowsData.map((r) => r.slice());
+      }
+
+      fai50ptDetails.classList.toggle('hidden', activeTab !== 'tab3');
       renderRandomizedPreviewCards();
       renderRpmRandomizedPreviewCards();
+      renderFai50PreviewTable();
     }
 
-    function ensureAll8BarcodePoolsSynced() {
-      if (rowsData.length === 0) {
-        all8BarcodesT2T = [];
-        all8BarcodesRpm = [];
-        return;
-      }
+    function processAllTabsIfNeeded() {
+      if (rowsData.length === 0) return;
       if (
+        tab1RpmRowsData.length !== rowsData.length ||
+        fai50RowsData.length !== rowsData.length ||
         all8BarcodesT2T.length !== targetBarcodeCount ||
         !all8BarcodesT2T[0] ||
         all8BarcodesT2T[0].length !== rowsData.length
       ) {
-        regenerateAll8BarcodeDatasets();
+        processAllThreeTabsData();
       }
+    }
+
+    function regenerateAll8BarcodeDatasets() {
+      processAllThreeTabsData();
+    }
+
+    function ensureAll8BarcodePoolsSynced() {
+      processAllTabsIfNeeded();
     }
 
     function randomizeThicknessData() {
       if (rowsData.length === 0) {
-        randomizedRowsData = [];
-        all8BarcodesT2T = [];
-        renderRandomizedPreviewCards();
+        processAllThreeTabsData();
         return;
       }
+      processAllTabsIfNeeded();
 
-      const isTab2 = activeTab === 'tab2';
-      const rawTol = isTab2 ? parseFloat(cfgToleranceTab2.value) : parseFloat(cfgToleranceTab1.value);
-      const tol = !isNaN(rawTol) ? rawTol : (isTab2 ? 0.10 : 0.07);
-
-      if (isTab2) {
-        ensureAll8BarcodePoolsSynced();
+      if (activeTab === 'tab2') {
+        const rawTol = parseFloat(cfgToleranceTab2.value);
+        const tol = !isNaN(rawTol) ? rawTol : 0.10;
         const fresh = buildSingleT2TDataset(tol);
         const slot = Math.max(0, Math.min(targetBarcodeCount - 1, selectedBarcodeIndex));
         all8BarcodesT2T[slot] = fresh.map((r) => r.slice());
         randomizedRowsData = fresh;
+      } else if (activeTab === 'tab3') {
+        const rawTol3 = parseFloat(cfgToleranceTab3.value);
+        const tol3 = !isNaN(rawTol3) ? rawTol3 : 0.04;
+        fai50RowsData = buildSingleFai50Dataset(tol3);
+        randomizedRowsData = fai50RowsData.map((r) => r.slice());
+        renderFai50PreviewTable();
       } else {
-        randomizedRowsData = buildSingleZonedDataset(tol);
+        const rawTol1 = parseFloat(cfgToleranceTab1.value);
+        const tol1 = !isNaN(rawTol1) ? rawTol1 : 0.07;
+        tab1RpmRowsData = buildSingleZonedDataset(tol1);
+        randomizedRowsData = tab1RpmRowsData.map((r) => r.slice());
       }
 
       renderRandomizedPreviewCards();
+    }
+
+    function renderFai50PreviewTable() {
+      if (!fai50ptTableWrap) return;
+      if (fai50RowsData.length === 0) {
+        fai50ptTableWrap.innerHTML = '';
+        fai50ptDetails.classList.add('hidden');
+        return;
+      }
+      fai50ptDetails.classList.toggle('hidden', activeTab !== 'tab3');
+
+      let ths = '<th class="col-ws">WS</th>';
+      for (let k = 1; k <= 50; k++) {
+        ths += `<th style="color:#c4b5fd;">P${k}</th>`;
+      }
+      let trs = '';
+      fai50RowsData.forEach((row, wIdx) => {
+        const tds = row.map((v) => `<td style="padding:4px 6px; font-size:0.73rem;">${v}</td>`).join('');
+        trs += `<tr><td class="col-ws">WS ${wIdx + 1}</td>${tds}</tr>`;
+      });
+      fai50ptTableWrap.innerHTML = `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
     }
 
     function renderRandomizedPreviewCards() {
@@ -4393,8 +4664,19 @@ def close_cmd_window():
       }
 
       const isTab2 = activeTab === 'tab2';
-      const rawTol = isTab2 ? parseFloat(cfgToleranceTab2.value) : parseFloat(cfgToleranceTab1.value);
-      const tol = !isNaN(rawTol) ? rawTol : (isTab2 ? 0.10 : 0.07);
+      const isTab3 = activeTab === 'tab3';
+      let modeTag = '';
+      if (isTab2) {
+        const t = parseFloat(cfgToleranceTab2.value);
+        modeTag = `T2T ±${!isNaN(t) ? t : 0.10}`;
+      } else if (isTab3) {
+        const t = parseFloat(cfgToleranceTab3.value);
+        modeTag = `50 Pts ±${!isNaN(t) ? t : 0.04}`;
+      } else {
+        const t = parseFloat(cfgToleranceTab1.value);
+        modeTag = `RPM ±${!isNaN(t) ? t : 0.07}`;
+      }
+
       const activeBc = getActiveStreamedBarcode();
       const wsBcs = activeBc ? deriveWsBarcodes(activeBc, randomizedRowsData.length) : [];
 
@@ -4402,24 +4684,25 @@ def close_cmd_window():
       webGeneratedGrid.classList.remove('hidden');
 
       randomizedRowsData.forEach((generated, wsIdx) => {
+        const ptCount = generated.length;
         const card = document.createElement('div');
         card.className = 'ws-copy-card';
         const subBc = wsBcs[wsIdx] ? `<div style="font-family: var(--font-mono); font-size: 0.66rem; color: #6ee7b7;">${wsBcs[wsIdx]}</div>` : '';
         card.innerHTML = `
           <div class="ws-copy-card-top">
-            <span>WS ${wsIdx + 1} (${isTab2 ? 'T2T ±' + tol : 'Zoned ±' + tol})</span>
-            <button type="button" class="btn btn-secondary btn-mini">Copy Column</button>
+            <span>WS ${wsIdx + 1} (${modeTag})</span>
+            <button type="button" class="btn btn-secondary btn-mini">Copy ${ptCount} Pts</button>
           </div>
           ${subBc}
-          <div class="ws-copy-preview" title="${generated.join(', ')}">${generated.slice(0, 5).join(', ')}...</div>
+          <div class="ws-copy-preview" title="${generated.join(', ')}">${generated.slice(0, 5).join(', ')} ... (${ptCount} pts)</div>
         `;
 
         const copyBtn = card.querySelector('button');
         copyBtn.addEventListener('click', () => {
           if (copyTextFallback(generated.join('\n'))) {
-            showToast(`Copied WS ${wsIdx + 1} (15 pre-randomized values) to clipboard!`, 'success');
+            showToast(`Copied WS ${wsIdx + 1} (${ptCount} values) to clipboard!`, 'success');
             copyBtn.textContent = 'Copied!';
-            setTimeout(() => { copyBtn.textContent = 'Copy Column'; }, 1400);
+            setTimeout(() => { copyBtn.textContent = `Copy ${ptCount} Pts`; }, 1400);
           }
         });
 
@@ -4427,19 +4710,65 @@ def close_cmd_window():
       });
     }
 
+    function buildPythonHeaderAndAdmin(includeAdmin) {
+      const adminImport = `import ctypes\nimport os\nimport subprocess\n`;
+      const adminBlock = includeAdmin
+        ? `
+# --- AUTO-ADMINISTRATOR ELEVATION (SAFE QUOTED PATHS) ---
+def is_admin():
+    try:
+        return ctypes.windll.shell32.IsUserAnAdmin()
+    except Exception:
+        return False
+
+if not is_admin():
+    print("Requesting Administrator privileges for MES window...")
+    quoted_params = subprocess.list2cmdline([os.path.abspath(sys.argv[0])] + sys.argv[1:])
+    rc = ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, quoted_params, None, 1)
+    if rc <= 32:
+        input("\\nAdministrator elevation was cancelled or blocked. Press Enter to close...")
+    sys.exit(0)
+`
+        : '';
+
+      const closeHelper = `
+# --- AUTO-CLOSE CMD WINDOW ON COMPLETION ---
+def close_cmd_window():
+    try:
+        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+        if hwnd:
+            ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)
+    except Exception:
+        pass
+    os._exit(0)
+`;
+      return { adminImport, adminBlock, closeHelper };
+    }
+
     function generateThicknessPythonScript() {
-      const password = (cfgPassword.value || '112233').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      const password = PERMANENT_PASSWORD.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
       const pauseVal = parseFloat(cfgPause.value);
       const pauseStr = (!isNaN(pauseVal) ? pauseVal : 0.01).toString();
       const includeAdmin = cfgAutoAdmin.checked;
       const isTab2 = activeTab === 'tab2';
+      const isTab3 = activeTab === 'tab3';
+      const dec = getReferenceDecimalPlaces();
+      const zeroStr = (0).toFixed(dec);
 
-      const tolInput = isTab2 ? parseFloat(cfgToleranceTab2.value) : parseFloat(cfgToleranceTab1.value);
-      const defaultTol = isTab2 ? 0.10 : 0.07;
+      let tolInput = parseFloat(cfgToleranceTab1.value);
+      let defaultTol = 0.07;
+      if (isTab2) {
+        tolInput = parseFloat(cfgToleranceTab2.value);
+        defaultTol = 0.10;
+      } else if (isTab3) {
+        tolInput = parseFloat(cfgToleranceTab3.value);
+        defaultTol = 0.04;
+      }
       const tolStr = (!isNaN(tolInput) ? tolInput : defaultTol).toString();
 
-      if (rowsData.length > 0 && randomizedRowsData.length !== rowsData.length) {
-        randomizeThicknessData();
+      const expectedLen = isTab3 ? 50 : 15;
+      if (rowsData.length > 0 && (randomizedRowsData.length !== rowsData.length || (randomizedRowsData[0] && randomizedRowsData[0].length !== expectedLen))) {
+        syncActiveTabDataView();
       }
 
       const activeBc = getActiveStreamedBarcode();
@@ -4452,24 +4781,32 @@ def close_cmd_window():
         barcodeHeaderBlock = `SELECTED_BARCODE = "${activeBc}" # Slot #${selectedBarcodeIndex + 1}\nWS_BARCODES = [\n${wsBcLines}\n]\n\n`;
       }
 
-      let dataBlock = 'thickness_data = []';
+      // Store exact decimal-formatted strings (1 decimal or 2 decimals matching reference data)
+      let dataBlock = `DECIMAL_PLACES = ${dec}\nthickness_data = []`;
       if (randomizedRowsData.length > 0) {
         const formattedRows = randomizedRowsData.map((row, idx) => {
           const vals = row.map((v) => {
             const num = parseFloat(v);
-            return !isNaN(num) ? num.toFixed(2) : '0.00';
+            return `"${!isNaN(num) ? num.toFixed(dec) : zeroStr}"`;
           });
           const comma = idx < randomizedRowsData.length - 1 ? ',' : '';
           const bcComment = wsBcs[idx] ? ` (${wsBcs[idx]})` : '';
-          return `    [${vals.join(', ')}]${comma} # WS ${idx + 1}${bcComment}`;
+          return `    [${vals.join(', ')}]${comma} # WS ${idx + 1} (${vals.length} pts, ${dec}-dec)${bcComment}`;
         });
-        dataBlock = `thickness_data = [\n${formattedRows.join('\n')}\n]`;
+        dataBlock = `DECIMAL_PLACES = ${dec}\nthickness_data = [\n${formattedRows.join('\n')}\n]`;
       }
 
       const { adminImport, adminBlock, closeHelper } = buildPythonHeaderAndAdmin(includeAdmin);
-      const modeLabel = isTab2 ? `Tab 2 Same-Point (±${tolStr})` : `Tab 1 Zoned (±${tolStr})`;
+      const modeLabel = isTab2
+        ? `Tab 2 Thickness Same-Point (±${tolStr}, ${dec}-Dec)`
+        : isTab3
+          ? `Tab 3 FAI Linear Expansion (15→50 Pts/WS ±${tolStr}, ${dec}-Dec)`
+          : `Tab 1 RPM Zoned (±${tolStr}, ${dec}-Dec)`;
+      const pointCountLabel = isTab3 ? '50 FAI points' : '15 points';
 
-      let startPromptMsg = 'You have 5 seconds to click WS 1 Point 1 input cell in MES...';
+      let startPromptMsg = isTab3
+        ? 'You have 5 seconds to click WS 1 Point 1 cell in your FAI table...'
+        : `You have 5 seconds to click WS 1 Point 1 input cell in MES (${pointCountLabel} per WS)...`;
       let preLoopBcCode = '';
       let perWsBcCode = '';
 
@@ -4485,6 +4822,40 @@ def close_cmd_window():
         ? `        print(f"Active Streamed Barcode: {SELECTED_BARCODE}")\n`
         : '';
 
+      const keyInLoopBody = isTab3
+        ? `    for ws_index, station_data in enumerate(all_data):
+        print(f"Typing FAI Workstation {ws_index + 1} (Point 1 -> Point {len(station_data)}, {DECIMAL_PLACES}-decimal)...")
+        for i, value in enumerate(station_data):
+            formatted_val = f"{float(value):.{DECIMAL_PLACES}f}"
+            pyautogui.write(formatted_val)
+            is_last_point = (i == len(station_data) - 1)
+            if not is_last_point:
+                # Move down to next point in the same WS column (Point 1 -> Point 50)
+                pyautogui.press('down')
+            else:
+                # Reached Point 50: return back up 49 rows to Point 1 and step right to next WS
+                if ws_index < len(all_data) - 1:
+                    for _ in range(len(station_data) - 1):
+                        pyautogui.press('up')
+                    pyautogui.press('right')
+                    time.sleep(0.08)
+                else:
+                    # Final WS Point 50: commit last cell
+                    pyautogui.press('enter')
+                    time.sleep(0.1)`
+        : `${preLoopBcCode}    for ws_index, station_data in enumerate(all_data):
+        print(f"Typing Workstation {ws_index + 1} ({len(station_data)} points, {DECIMAL_PLACES}-decimal)...")
+${perWsBcCode}        for i, value in enumerate(station_data):
+            formatted_val = f"{float(value):.{DECIMAL_PLACES}f}"
+            pyautogui.write(formatted_val)
+            is_last_point = (i == len(station_data) - 1)
+            if not is_last_point:
+                pyautogui.press('down')
+            else:
+                pyautogui.press('down')
+                pyautogui.press('enter')
+                time.sleep(0.1)`;
+
       return `# Generated by ${APP_NAME} — ${modeLabel} (Pre-Randomized Direct Key-In)
 import time
 import sys
@@ -4498,12 +4869,12 @@ except ImportError:
     sys.exit(1)
 ${adminBlock}
 # ==========================================
-# --- 1. AUTOMATIC PRE-SET & RANDOMIZED THICKNESS DATA (${randomizedRowsData.length} WS) ---
+# --- 1. AUTOMATIC PRE-SET & RANDOMIZED DATA (${randomizedRowsData.length} WS × ${expectedLen} PTS, ${dec}-DECIMAL) ---
 ${barcodeHeaderBlock}${dataBlock}
 
 # --- 2. HIGH-SPEED DIRECT KEY-IN ROUTINE ---
 def run_mes_entry_all(all_data):
-    """Directly keys in pre-randomized 15 thickness points from WS 1 Point 1 to Last WS Point 15."""
+    """Directly keys in pre-randomized ${pointCountLabel} (${dec} decimal place(s)) across all ${randomizedRowsData.length} WS."""
     print("\\n${startPromptMsg}")
     for i in range(5, 0, -1):
         print(f"{i}...")
@@ -4512,19 +4883,9 @@ def run_mes_entry_all(all_data):
     print("Typing started! (Move mouse to any screen corner for Emergency Stop)")
     pyautogui.PAUSE = ${pauseStr}
 
-${preLoopBcCode}    for ws_index, station_data in enumerate(all_data):
-        print(f"Typing Thickness for Workstation {ws_index + 1}...")
-${perWsBcCode}        for i, value in enumerate(station_data):
-            pyautogui.write(f"{value:.2f}")
-            is_last_point = (i == len(station_data) - 1)
-            if not is_last_point:
-                pyautogui.press('down')
-            else:
-                pyautogui.press('down')
-                pyautogui.press('enter')
-                time.sleep(0.1)
+${keyInLoopBody}
 
-    print("All Workstations Thickness complete!")
+    print("All Workstations complete!")
 ${closeHelper}
 if __name__ == "__main__":
     try:
@@ -4535,7 +4896,7 @@ if __name__ == "__main__":
 
 ${cmdBannerPrint}        password_attempt = input("Enter the password to run the script: ")
         if password_attempt == "${password}":
-            print("Access granted.\\nStarting direct thickness key-in...")
+            print("Access granted.\\nStarting direct key-in...")
             run_mes_entry_all(thickness_data)
             time.sleep(0.2)
             close_cmd_window()
@@ -4550,7 +4911,13 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
     function updateThicknessPythonCode() {
       const code = generateThicknessPythonScript();
       pythonPreview.textContent = code;
-      const modeShort = activeTab === 'tab2' ? 'Pre-Set ±' + (cfgToleranceTab2.value || '0.10') : 'Pre-Set ±' + (cfgToleranceTab1.value || '0.07');
+      const dec = getReferenceDecimalPlaces();
+      let modeShort = `RPM 15-Pt ±${cfgToleranceTab1.value || '0.07'} (${dec}-Dec)`;
+      if (activeTab === 'tab2') {
+        modeShort = `T2T 15-Pt ±${cfgToleranceTab2.value || '0.10'} (${dec}-Dec)`;
+      } else if (activeTab === 'tab3') {
+        modeShort = `FAI 50-Pt Linear ±${cfgToleranceTab3.value || '0.04'} (${dec}-Dec)`;
+      }
       const bcTag = getActiveStreamedBarcode() ? ` • ${getActiveStreamedBarcode()}` : '';
       codeStats.textContent = `${rowsData.length} WS • ${modeShort}${bcTag}`;
     }
@@ -4620,10 +4987,12 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
     }
 
     function generateRpmPythonScript() {
-      const password = (cfgRpmPassword.value || '112233').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      const password = PERMANENT_PASSWORD.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
       const pauseVal = parseFloat(cfgRpmPause.value);
       const pauseStr = (!isNaN(pauseVal) ? pauseVal : 0.01).toString();
       const includeAdmin = cfgRpmAutoAdmin.checked;
+      const dec = getReferenceDecimalPlaces();
+      const zeroStr = (0).toFixed(dec);
 
       const tolInput = parseFloat(cfgRpmZonedTol.value);
       const tolStr = (!isNaN(tolInput) ? tolInput : 0.07).toString();
@@ -4642,18 +5011,18 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         barcodeHeaderBlock = `SELECTED_BARCODE = "${activeBc}" # Slot #${selectedBarcodeIndex + 1}\nWS_BARCODES = [\n${wsBcLines}\n]\n\n`;
       }
 
-      let dataBlock = 'thickness_data = []';
+      let dataBlock = `DECIMAL_PLACES = ${dec}\nthickness_data = []`;
       if (randomizedRpmRowsData.length > 0) {
         const formattedRows = randomizedRpmRowsData.map((row, idx) => {
           const vals = row.map((v) => {
             const num = parseFloat(v);
-            return !isNaN(num) ? num.toFixed(2) : '0.00';
+            return `"${!isNaN(num) ? num.toFixed(dec) : zeroStr}"`;
           });
           const comma = idx < randomizedRpmRowsData.length - 1 ? ',' : '';
           const bcComment = wsBcs[idx] ? ` (${wsBcs[idx]})` : '';
-          return `    [${vals.join(', ')}]${comma} # WS ${idx + 1}${bcComment}`;
+          return `    [${vals.join(', ')}]${comma} # WS ${idx + 1} (${dec}-dec)${bcComment}`;
         });
-        dataBlock = `thickness_data = [\n${formattedRows.join('\n')}\n]`;
+        dataBlock = `DECIMAL_PLACES = ${dec}\nthickness_data = [\n${formattedRows.join('\n')}\n]`;
       }
 
       const { adminImport, adminBlock, closeHelper } = buildPythonHeaderAndAdmin(includeAdmin);
@@ -4674,7 +5043,7 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         ? `        print(f"Active Streamed Barcode: {SELECTED_BARCODE}")\n`
         : '';
 
-      return `# Generated by ${APP_NAME} — Key RPM Zoned (±${tolStr}, Same as Tab 1 Direct Key-In)
+      return `# Generated by ${APP_NAME} — Key RPM Zoned (±${tolStr}, ${dec}-Dec, Same as Tab 1 Direct Key-In)
 import time
 import sys
 ${adminImport}
@@ -4687,12 +5056,12 @@ except ImportError:
     sys.exit(1)
 ${adminBlock}
 # ==========================================
-# --- 1. AUTOMATIC PRE-SET & RANDOMIZED ZONED DATA (${randomizedRpmRowsData.length} WS) ---
+# --- 1. AUTOMATIC PRE-SET & RANDOMIZED ZONED DATA (${randomizedRpmRowsData.length} WS, ${dec}-DECIMAL) ---
 ${barcodeHeaderBlock}${dataBlock}
 
 # --- 2. HIGH-SPEED DIRECT KEY-IN ROUTINE ---
 def run_mes_entry_all(all_data):
-    """Directly keys in pre-randomized 15 zoned points from WS 1 Point 1 to Last WS Point 15."""
+    """Directly keys in pre-randomized 15 zoned points (${dec} decimal place(s)) from WS 1 Point 1 to Last WS Point 15."""
     print("\\n${startPromptMsg}")
     for i in range(5, 0, -1):
         print(f"{i}...")
@@ -4702,9 +5071,10 @@ def run_mes_entry_all(all_data):
     pyautogui.PAUSE = ${pauseStr}
 
 ${preLoopBcCode}    for ws_index, station_data in enumerate(all_data):
-        print(f"Typing Key RPM (Zoned) for Workstation {ws_index + 1}...")
+        print(f"Typing Key RPM (Zoned, {DECIMAL_PLACES}-decimal) for Workstation {ws_index + 1}...")
 ${perWsBcCode}        for i, value in enumerate(station_data):
-            pyautogui.write(f"{value:.2f}")
+            formatted_val = f"{float(value):.{DECIMAL_PLACES}f}"
+            pyautogui.write(formatted_val)
             is_last_point = (i == len(station_data) - 1)
             if not is_last_point:
                 pyautogui.press('down')
@@ -4739,7 +5109,8 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
     function updateRpmPythonCode() {
       const code = generateRpmPythonScript();
       rpmPythonPreview.textContent = code;
-      const modeShort = 'Pre-Set Zoned ±' + (cfgRpmZonedTol.value || '0.07');
+      const dec = getReferenceDecimalPlaces();
+      const modeShort = `Pre-Set Zoned ±${cfgRpmZonedTol.value || '0.07'} (${dec}-Dec)`;
       const bcTag = getActiveStreamedBarcode() ? ` • ${getActiveStreamedBarcode()}` : '';
       rpmCodeStats.textContent = `${rowsData.length} WS • ${modeShort}${bcTag}`;
     }
@@ -4753,25 +5124,26 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
     });
 
     cfgToleranceTab2.addEventListener('input', () => {
-      regenerateAll8BarcodeDatasets();
+      processAllThreeTabsData();
+      updateThicknessPythonCode();
+    });
+
+    cfgToleranceTab3.addEventListener('input', () => {
+      if (rowsData.length > 0) {
+        const rawTol3 = parseFloat(cfgToleranceTab3.value);
+        fai50RowsData = buildSingleFai50Dataset(!isNaN(rawTol3) ? rawTol3 : 0.04);
+        if (activeTab === 'tab3') {
+          randomizedRowsData = fai50RowsData.map((r) => r.slice());
+          renderRandomizedPreviewCards();
+          renderFai50PreviewTable();
+        }
+      }
       updateThicknessPythonCode();
     });
 
     cfgRpmZonedTol.addEventListener('input', () => {
       cfgToleranceTab1.value = cfgRpmZonedTol.value;
       regenerateAll8BarcodeDatasets();
-      updateRpmPythonCode();
-    });
-
-    cfgPassword.addEventListener('input', () => {
-      cfgRpmPassword.value = cfgPassword.value;
-      updateThicknessPythonCode();
-      updateRpmPythonCode();
-    });
-
-    cfgRpmPassword.addEventListener('input', () => {
-      cfgPassword.value = cfgRpmPassword.value;
-      updateThicknessPythonCode();
       updateRpmPythonCode();
     });
 
@@ -4809,7 +5181,8 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       }
       randomizeThicknessData();
       updateThicknessPythonCode();
-      showToast(`Re-randomized fresh 15-point thickness values into Table 3 Python (${rowsData.length} WS)!`, 'success');
+      const ptLabel = activeTab === 'tab3' ? '50-point linear FAI' : '15-point';
+      showToast(`Re-randomized fresh ${ptLabel} values (${rowsData.length} WS)!`, 'success');
     }
 
     function triggerManualRpmRerandomize() {
@@ -4942,6 +5315,321 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       spcBarLsl.value = lStr;
     }
 
+    function persistSavedModelSpecs() {
+      try {
+        localStorage.setItem(MODEL_SPECS_STORAGE_KEY, JSON.stringify(savedModelSpecs));
+      } catch (e) {
+        // Ignore storage quota / private mode restrictions
+      }
+    }
+
+    function applySavedModelSpec(modelName) {
+      const found = savedModelSpecs.find((m) => m.model.toLowerCase() === String(modelName || '').trim().toLowerCase());
+      if (!found) return;
+      spcMetaModel.value = found.model;
+      setSpcUslLslInputs(found.usl, found.lsl);
+      spcSpecsManuallyEdited = true;
+      try {
+        localStorage.setItem(ACTIVE_MODEL_STORAGE_KEY, found.model);
+      } catch (e) {}
+      renderSavedModelsUI();
+      drawActiveGraph();
+    }
+
+    function renderSavedModelsUI() {
+      const activeModel = (spcMetaModel.value || '').trim();
+
+      if (spcSavedModelSelect) {
+        spcSavedModelSelect.innerHTML = '';
+        savedModelSpecs.forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m.model;
+          opt.textContent = `${m.model} (${formatSpecNum(m.lsl)} ~ ${formatSpecNum(m.usl)})`;
+          if (m.model.toLowerCase() === activeModel.toLowerCase()) {
+            opt.selected = true;
+          }
+          spcSavedModelSelect.appendChild(opt);
+        });
+      }
+
+      if (spcSavedModelChips) {
+        spcSavedModelChips.innerHTML = '<span style="font-size:0.7rem; color:var(--text-muted); margin-right:4px;">Saved Model Specs:</span>';
+        savedModelSpecs.forEach((m) => {
+          const isCurrent = m.model.toLowerCase() === activeModel.toLowerCase();
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `model-spec-chip${isCurrent ? ' active' : ''}`;
+          chip.textContent = `${m.model} [LSL ${formatSpecNum(m.lsl)} | USL ${formatSpecNum(m.usl)}]`;
+          chip.addEventListener('click', () => applySavedModelSpec(m.model));
+          spcSavedModelChips.appendChild(chip);
+        });
+      }
+
+      if (modelSpecsTbody) {
+        modelSpecsTbody.innerHTML = '';
+        savedModelSpecs.forEach((m, idx) => {
+          const tr = document.createElement('tr');
+          const airStr = (m.airLsl !== undefined && m.airLsl !== '' && m.airUsl !== undefined && m.airUsl !== '')
+            ? `${formatSpecNum(m.airLsl)} ~ ${formatSpecNum(m.airUsl)}`
+            : '—';
+          tr.innerHTML = `
+            <td style="font-weight:700; color:#67e8f9;">${m.model}</td>
+            <td>${formatSpecNum(m.lsl)} ~ ${formatSpecNum(m.usl)}</td>
+            <td>${airStr}</td>
+            <td>
+              <div style="display:inline-flex; gap:5px; flex-wrap:wrap; justify-content:center;">
+                <button type="button" class="btn btn-outline-cyan btn-mini" data-act="use">Use</button>
+                <button type="button" class="btn btn-secondary btn-mini" data-act="edit">Edit</button>
+                <button type="button" class="btn btn-danger btn-mini" data-act="del">Delete</button>
+              </div>
+            </td>
+          `;
+          tr.querySelector('[data-act="use"]').addEventListener('click', () => applySavedModelSpec(m.model));
+          tr.querySelector('[data-act="edit"]').addEventListener('click', () => {
+            formModelName.value = m.model;
+            formThickLsl.value = m.lsl;
+            formThickUsl.value = m.usl;
+            formAirLsl.value = m.airLsl ?? '';
+            formAirUsl.value = m.airUsl ?? '';
+            formModelName.focus();
+          });
+          tr.querySelector('[data-act="del"]').addEventListener('click', () => {
+            savedModelSpecs.splice(idx, 1);
+            persistSavedModelSpecs();
+            renderSavedModelsUI();
+            drawActiveGraph();
+            showToast(`Deleted model ${m.model}.`, 'info');
+          });
+          modelSpecsTbody.appendChild(tr);
+        });
+      }
+    }
+
+    function upsertModelSpecRecord(name, tLsl, tUsl, aLsl = '', aUsl = '') {
+      const cleanName = String(name || '').trim();
+      if (!cleanName) {
+        showToast('Enter a Model Name first (e.g. SW509J).', 'warning');
+        return false;
+      }
+      if (isNaN(tLsl) || isNaN(tUsl) || tUsl <= tLsl) {
+        showToast('Enter valid Thickness LSL and USL values (USL must be greater than LSL).', 'warning');
+        return false;
+      }
+      const existingIdx = savedModelSpecs.findIndex((m) => m.model.toLowerCase() === cleanName.toLowerCase());
+      const prevAir = existingIdx >= 0 ? savedModelSpecs[existingIdx] : {};
+      const record = {
+        model: cleanName,
+        lsl: tLsl,
+        usl: tUsl,
+        airLsl: aLsl !== '' ? parseFloat(aLsl) : (prevAir.airLsl ?? ''),
+        airUsl: aUsl !== '' ? parseFloat(aUsl) : (prevAir.airUsl ?? '')
+      };
+      if (existingIdx >= 0) {
+        savedModelSpecs[existingIdx] = record;
+      } else {
+        savedModelSpecs.push(record);
+      }
+      spcMetaModel.value = cleanName;
+      setSpcUslLslInputs(tUsl, tLsl);
+      spcSpecsManuallyEdited = true;
+      try {
+        localStorage.setItem(ACTIVE_MODEL_STORAGE_KEY, cleanName);
+      } catch (e) {}
+      persistSavedModelSpecs();
+      renderSavedModelsUI();
+      drawActiveGraph();
+      showToast(`Saved model spec ${cleanName} (LSL ${formatSpecNum(tLsl)} ~ USL ${formatSpecNum(tUsl)})!`, 'success');
+      return true;
+    }
+
+    function saveCurrentModelSpec() {
+      const name = spcMetaModel.value.trim();
+      const usl = parseFloat(spcBarUsl.value);
+      const lsl = parseFloat(spcBarLsl.value);
+      upsertModelSpecRecord(name, lsl, usl);
+    }
+
+    function deleteCurrentModelSpec() {
+      const name = spcMetaModel.value.trim();
+      if (!name) return;
+      const idx = savedModelSpecs.findIndex((m) => m.model.toLowerCase() === name.toLowerCase());
+      if (idx === -1) {
+        showToast(`Model "${name}" is not in Saved Models.`, 'warning');
+        return;
+      }
+      savedModelSpecs.splice(idx, 1);
+      persistSavedModelSpecs();
+      if (savedModelSpecs.length > 0) {
+        applySavedModelSpec(savedModelSpecs[0].model);
+      } else {
+        renderSavedModelsUI();
+        drawActiveGraph();
+      }
+      showToast(`Deleted model "${name}".`, 'info');
+    }
+
+    function getReferenceNumericMatrix() {
+      return rowsData.map((row) => {
+        const nums = [];
+        for (let i = 0; i < 15; i++) {
+          const v = parseFloat(row[i]);
+          nums.push(!isNaN(v) ? v : 0);
+        }
+        return nums;
+      });
+    }
+
+    function autoSyncSpcSpecsFromRef(force = false) {
+      if (!force && spcSpecsManuallyEdited) return;
+      const refMat = getReferenceNumericMatrix();
+      let sum = 0, cnt = 0;
+      refMat.forEach((r) => r.forEach((v) => {
+        if (v > 0) { sum += v; cnt++; }
+      }));
+      if (cnt > 0) {
+        const mean = sum / cnt;
+        setSpcUslLslInputs(mean + 1.0, mean - 1.0);
+      }
+    }
+
+    function getActiveGraphTolerance() {
+      const src = graphSourceSelect.value;
+      if (src === 't2t') {
+        const v = parseFloat(cfgToleranceTab2.value);
+        return !isNaN(v) ? v : 0.10;
+      }
+      if (src === 'fai50') {
+        const v = parseFloat(cfgToleranceTab3.value);
+        return !isNaN(v) ? v : 0.04;
+      }
+      const v = parseFloat(src === 'rpm_tab1' ? cfgToleranceTab1.value : cfgRpmZonedTol.value);
+      return !isNaN(v) ? v : 0.07;
+    }
+
+    function getActive8Datasets() {
+      processAllTabsIfNeeded();
+      const src = graphSourceSelect.value;
+      if (src === 'fai50') return [fai50RowsData];
+      if (src === 'rpm_tab1') return [tab1RpmRowsData];
+      if (src === 'rpm') return all8BarcodesRpm;
+      return all8BarcodesT2T;
+    }
+
+    function deriveMotherBarcode(bcStr) {
+      const clean = String(bcStr || '').trim();
+      if (!clean) return 'BARCODE';
+      const m = clean.match(/^(.*[A-Za-z])\d(\d{3})$/);
+      if (m) return `${m[1]}0${m[2]}`;
+      return clean;
+    }
+
+    function renderGraphControls() {
+      const src = graphSourceSelect.value;
+      const wsCount = rowsData.length;
+      if (compareSelectedWs >= wsCount) compareSelectedWs = -1;
+      if (spcSelectedWs >= wsCount) spcSelectedWs = -1;
+
+      if (graphDatasetBadge) {
+        graphDatasetBadge.classList.remove('mode-badge-emerald', 'mode-badge-violet');
+        if (src === 't2t') {
+          graphDatasetBadge.textContent = `Tab 2 (Table 3): T2T (±${getActiveGraphTolerance().toFixed(2)})`;
+          graphDatasetBadge.classList.add('mode-badge-emerald');
+        } else if (src === 'fai50') {
+          graphDatasetBadge.textContent = `Tab 3: FAI 50-Pt Linear (±${getActiveGraphTolerance().toFixed(2)})`;
+          graphDatasetBadge.classList.add('mode-badge-violet');
+        } else if (src === 'rpm') {
+          graphDatasetBadge.textContent = `Tab 2 (Table R): RPM Zoned (±${getActiveGraphTolerance().toFixed(2)})`;
+        } else {
+          graphDatasetBadge.textContent = `Tab 1: RPM Zoned (±${getActiveGraphTolerance().toFixed(2)})`;
+        }
+      }
+
+      if (btnGraphModeCompare) {
+        btnGraphModeCompare.textContent = src === 'fai50'
+          ? '1. FAI 50-Point Linear vs 15-Pt Reference'
+          : src === 'rpm_tab1'
+            ? '1. Tab 1 RPM 15-Point vs Reference'
+            : `1. All 15-Point Barcode Comparison (#1–#${targetBarcodeCount})`;
+      }
+
+      // Render Workstation filter pills for View 1 (Compare)
+      if (compareWsPills) {
+        compareWsPills.innerHTML = '';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = `ws-filter-btn${compareSelectedWs === -1 ? ' active' : ''}`;
+        allBtn.textContent = src === 'fai50' ? `All ${wsCount} WS` : `All ${wsCount} WS Avg`;
+        allBtn.addEventListener('click', () => {
+          compareSelectedWs = -1;
+          renderGraphControls();
+          drawActiveGraph();
+        });
+        compareWsPills.appendChild(allBtn);
+
+        for (let w = 0; w < wsCount; w++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `ws-filter-btn${compareSelectedWs === w ? ' active' : ''}`;
+          btn.textContent = `WS ${w + 1}`;
+          btn.addEventListener('click', () => {
+            compareSelectedWs = w;
+            renderGraphControls();
+            drawActiveGraph();
+          });
+          compareWsPills.appendChild(btn);
+        }
+      }
+
+      // Render Workstation filter pills for View 2 (SPC)
+      if (spcWsPills) {
+        spcWsPills.innerHTML = '';
+        const allSpcBtn = document.createElement('button');
+        allSpcBtn.type = 'button';
+        allSpcBtn.className = `ws-filter-btn${spcSelectedWs === -1 ? ' active' : ''}`;
+        allSpcBtn.textContent = wsCount > 0 ? `All ${wsCount} WS (WS1–WS${wsCount})` : 'All WS';
+        allSpcBtn.addEventListener('click', () => {
+          spcSelectedWs = -1;
+          renderGraphControls();
+          drawActiveGraph();
+        });
+        spcWsPills.appendChild(allSpcBtn);
+
+        for (let w = 0; w < wsCount; w++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `ws-filter-btn${spcSelectedWs === w ? ' active' : ''}`;
+          btn.textContent = `WS ${w + 1}`;
+          btn.addEventListener('click', () => {
+            spcSelectedWs = w;
+            renderGraphControls();
+            drawActiveGraph();
+          });
+          spcWsPills.appendChild(btn);
+        }
+      }
+
+      // Render Barcode show/hide chips when viewing multi-barcode streams
+      if (compareBcChips) {
+        compareBcChips.innerHTML = '';
+        if (src === 't2t' || src === 'rpm') {
+          for (let b = 0; b < targetBarcodeCount; b++) {
+            const visible = compareVisibleBarcodes[b] !== false;
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = `bc-toggle-chip${visible ? '' : ' muted'}`;
+            const color = BARCODE_PALETTE[b % BARCODE_PALETTE.length];
+            chip.innerHTML = `<span class="bc-swatch" style="background:${color};"></span><span>#${b + 1} ${barcodeItems[b] || ''}</span>`;
+            chip.addEventListener('click', () => {
+              compareVisibleBarcodes[b] = !visible;
+              renderGraphControls();
+              drawActiveGraph();
+            });
+            compareBcChips.appendChild(chip);
+          }
+        }
+      }
+    }
+
     function loadSavedModelSpecs() {
       try {
         const raw = localStorage.getItem(MODEL_SPECS_STORAGE_KEY);
@@ -4996,323 +5684,19 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       renderSavedModelsUI();
     }
 
-    function persistSavedModelSpecs() {
-      try {
-        localStorage.setItem(MODEL_SPECS_STORAGE_KEY, JSON.stringify(savedModelSpecs));
-        localStorage.setItem(ACTIVE_MODEL_STORAGE_KEY, spcMetaModel.value.trim());
-      } catch (e) {
-        // Ignore storage restrictions
+    function syncCanvasSize(canvas, cssW, cssH) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
       }
-    }
-
-    function applySavedModelSpec(modelName) {
-      const target = savedModelSpecs.find((m) => m.model === modelName);
-      if (!target) return;
-      spcMetaModel.value = target.model;
-      setSpcUslLslInputs(target.usl, target.lsl);
-      formModelName.value = target.model;
-      formThickLsl.value = target.lsl;
-      formThickUsl.value = target.usl;
-      formAirLsl.value = target.airLsl !== undefined && target.airLsl !== '' ? target.airLsl : '';
-      formAirUsl.value = target.airUsl !== undefined && target.airUsl !== '' ? target.airUsl : '';
-      spcSpecsManuallyEdited = true;
-      persistSavedModelSpecs();
-      renderSavedModelsUI();
-      drawActiveGraph();
-    }
-
-    function renderSavedModelsUI() {
-      const currentModel = spcMetaModel.value.trim();
-
-      spcSavedModelSelect.innerHTML = '';
-      if (savedModelSpecs.length === 0) {
-        const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = '-- No Saved Models --';
-        spcSavedModelSelect.appendChild(opt);
-      } else {
-        const placeholderOpt = document.createElement('option');
-        placeholderOpt.value = '';
-        placeholderOpt.textContent = `-- Select Model (${savedModelSpecs.length}) --`;
-        spcSavedModelSelect.appendChild(placeholderOpt);
-
-        savedModelSpecs.forEach((item) => {
-          const opt = document.createElement('option');
-          opt.value = item.model;
-          opt.textContent = `${item.model} (${formatSpecNum(item.lsl)} ~ ${formatSpecNum(item.usl)})`;
-          if (item.model === currentModel) opt.selected = true;
-          spcSavedModelSelect.appendChild(opt);
-        });
-      }
-
-      spcSavedModelChips.innerHTML = '<span style="font-size:0.71rem; color:var(--text-secondary); font-weight:700;">Saved Model Specs:</span>';
-      if (savedModelSpecs.length === 0) {
-        const emptySpan = document.createElement('span');
-        emptySpan.style.fontSize = '0.72rem';
-        emptySpan.style.color = 'var(--text-muted)';
-        emptySpan.textContent = 'None saved yet. Enter Model Name, USL & LSL above and click Save / Update Model.';
-        spcSavedModelChips.appendChild(emptySpan);
-      } else {
-        savedModelSpecs.forEach((item) => {
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          const isActive = item.model === currentModel;
-          chip.className = `model-spec-chip${isActive ? ' active' : ''}`;
-          const airTxt = (item.airLsl !== undefined && item.airLsl !== '' && item.airUsl !== undefined && item.airUsl !== '')
-            ? ` | Air: ${item.airLsl}~${item.airUsl}`
-            : '';
-          chip.title = `Load ${item.model} (Thickness: ${formatSpecNum(item.lsl)} ~ ${formatSpecNum(item.usl)}${airTxt})`;
-          chip.textContent = `${item.model} (${formatSpecNum(item.lsl)} ~ ${formatSpecNum(item.usl)})`;
-          chip.addEventListener('click', () => {
-            applySavedModelSpec(item.model);
-            showToast(`Loaded Model ${item.model} (Thickness ${formatSpecNum(item.lsl)} ~ ${formatSpecNum(item.usl)})`, 'info');
-          });
-          spcSavedModelChips.appendChild(chip);
-        });
-      }
-
-      if (modelSpecsTbody) {
-        modelSpecsTbody.innerHTML = '';
-        savedModelSpecs.forEach((item, idx) => {
-          const tr = document.createElement('tr');
-          const airRange = (item.airLsl !== undefined && item.airLsl !== '' && item.airUsl !== undefined && item.airUsl !== '')
-            ? `${item.airLsl} ~ ${item.airUsl}`
-            : '—';
-          tr.innerHTML = `
-            <td style="font-weight:800; color:#60a5fa; cursor:pointer;" class="cell-select-model">${item.model}</td>
-            <td style="font-weight:700; color:#f1f5f9;">${formatSpecNum(item.lsl)} ~ ${formatSpecNum(item.usl)}</td>
-            <td style="color:#cbd5e1;">${airRange}</td>
-            <td>
-              <div style="display:inline-flex; gap:6px;">
-                <button type="button" class="btn btn-outline-cyan btn-mini btn-row-use">Use</button>
-                <button type="button" class="btn btn-secondary btn-mini btn-row-edit">Edit</button>
-                <button type="button" class="btn btn-danger btn-mini btn-row-del">Delete</button>
-              </div>
-            </td>
-          `;
-          tr.querySelector('.cell-select-model').addEventListener('click', () => applySavedModelSpec(item.model));
-          tr.querySelector('.btn-row-use').addEventListener('click', () => {
-            applySavedModelSpec(item.model);
-            showToast(`Applied Model ${item.model} to SPC Graph!`, 'success');
-          });
-          tr.querySelector('.btn-row-edit').addEventListener('click', () => {
-            formModelName.value = item.model;
-            formThickLsl.value = item.lsl;
-            formThickUsl.value = item.usl;
-            formAirLsl.value = item.airLsl !== undefined ? item.airLsl : '';
-            formAirUsl.value = item.airUsl !== undefined ? item.airUsl : '';
-            formModelName.focus();
-          });
-          tr.querySelector('.btn-row-del').addEventListener('click', () => {
-            savedModelSpecs.splice(idx, 1);
-            persistSavedModelSpecs();
-            renderSavedModelsUI();
-            drawActiveGraph();
-            showToast(`Deleted Model ${item.model}.`, 'info');
-          });
-          modelSpecsTbody.appendChild(tr);
-        });
-      }
-    }
-
-    function upsertModelSpecRecord(modelName, lsl, usl, airLsl, airUsl) {
-      if (!modelName) {
-        showToast('Please enter a Model Name before saving.', 'warning');
-        return false;
-      }
-      if (isNaN(usl) || isNaN(lsl)) {
-        showToast('Please enter valid numeric Thickness USL and LSL values.', 'warning');
-        return false;
-      }
-      if (usl <= lsl) {
-        showToast('Thickness USL must be greater than LSL.', 'warning');
-        return false;
-      }
-
-      const existingIdx = savedModelSpecs.findIndex((m) => m.model.toLowerCase() === modelName.toLowerCase());
-      const prevAirLsl = existingIdx >= 0 ? savedModelSpecs[existingIdx].airLsl : '';
-      const prevAirUsl = existingIdx >= 0 ? savedModelSpecs[existingIdx].airUsl : '';
-      const record = {
-        model: modelName,
-        lsl,
-        usl,
-        airLsl: airLsl !== undefined && airLsl !== '' && !isNaN(Number(airLsl)) ? Number(airLsl) : prevAirLsl,
-        airUsl: airUsl !== undefined && airUsl !== '' && !isNaN(Number(airUsl)) ? Number(airUsl) : prevAirUsl
-      };
-
-      if (existingIdx >= 0) {
-        savedModelSpecs[existingIdx] = record;
-        showToast(`Updated Model "${modelName}" (${formatSpecNum(lsl)} ~ ${formatSpecNum(usl)})!`, 'success');
-      } else {
-        savedModelSpecs.push(record);
-        showToast(`Saved new Model "${modelName}" (${formatSpecNum(lsl)} ~ ${formatSpecNum(usl)})!`, 'success');
-      }
-
-      spcMetaModel.value = modelName;
-      setSpcUslLslInputs(usl, lsl);
-      spcSpecsManuallyEdited = true;
-      persistSavedModelSpecs();
-      renderSavedModelsUI();
-      drawActiveGraph();
-      return true;
-    }
-
-    function saveCurrentModelSpec() {
-      const modelName = spcMetaModel.value.trim();
-      const usl = parseFloat(spcBarUsl.value);
-      const lsl = parseFloat(spcBarLsl.value);
-      upsertModelSpecRecord(modelName, lsl, usl);
-    }
-
-    function deleteCurrentModelSpec() {
-      const selected = spcSavedModelSelect.value || spcMetaModel.value.trim();
-      if (!selected) {
-        showToast('Select a saved model to delete first.', 'warning');
-        return;
-      }
-      const idx = savedModelSpecs.findIndex((m) => m.model.toLowerCase() === selected.toLowerCase());
-      if (idx === -1) {
-        showToast(`Model "${selected}" is not in your saved list.`, 'warning');
-        return;
-      }
-      const removed = savedModelSpecs.splice(idx, 1)[0];
-      if (savedModelSpecs.length > 0) {
-        const next = savedModelSpecs[0];
-        spcMetaModel.value = next.model;
-        setSpcUslLslInputs(next.usl, next.lsl);
-      }
-      persistSavedModelSpecs();
-      renderSavedModelsUI();
-      drawActiveGraph();
-      showToast(`Deleted saved model "${removed.model}".`, 'info');
-    }
-
-    function deriveMotherBarcode(bcStr) {
-      const clean = (bcStr || '').trim();
-      const m = clean.match(/^(.*[A-Za-z])(\d)(\d{3})$/);
-      if (m) return `${m[1]}${m[3]}`;
-      return clean;
-    }
-
-    function getReferenceNumericMatrix() {
-      return rowsData.map((row) => {
-        const arr = [];
-        for (let i = 0; i < 15; i++) {
-          const v = parseFloat(row[i]);
-          arr.push(!isNaN(v) ? v : null);
-        }
-        return arr;
-      });
-    }
-
-    function autoSyncSpcSpecsFromRef(force = false) {
-      if (spcSpecsManuallyEdited && !force) return;
-      const refMat = getReferenceNumericMatrix();
-      const allVals = [];
-      refMat.forEach((r) => r.forEach((v) => { if (v !== null && v > 0) allVals.push(v); }));
-      if (allVals.length === 0) return;
-      const mean = allVals.reduce((a, b) => a + b, 0) / allVals.length;
-      const centerRounded = Math.round(mean * 10) / 10;
-      setSpcUslLslInputs(centerRounded + 1.0, Math.max(0, centerRounded - 1.0));
-    }
-
-    function getActive8Datasets() {
-      ensureAll8BarcodePoolsSynced();
-      const src = graphSourceSelect.value;
-      return src === 'rpm' ? all8BarcodesRpm : all8BarcodesT2T;
-    }
-
-    function getActiveGraphTolerance() {
-      if (graphSourceSelect.value === 'rpm') {
-        const t = parseFloat(cfgRpmZonedTol.value);
-        return !isNaN(t) ? t : 0.07;
-      }
-      const t = parseFloat(cfgToleranceTab2.value);
-      return !isNaN(t) ? t : 0.10;
-    }
-
-    function renderGraphControls() {
-      const wsCount = rowsData.length;
-      if (compareSelectedWs >= wsCount) compareSelectedWs = 0;
-      if (spcSelectedWs >= wsCount) spcSelectedWs = -1;
-
-      compareWsPills.innerHTML = '';
-      const addCompareWsBtn = (idx, label) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `ws-filter-btn${compareSelectedWs === idx ? ' active' : ''}`;
-        b.textContent = label;
-        b.addEventListener('click', () => {
-          compareSelectedWs = idx;
-          renderGraphControls();
-          drawActiveGraph();
-        });
-        compareWsPills.appendChild(b);
-      };
-      addCompareWsBtn(-1, `All ${wsCount} WS Avg`);
-      for (let w = 0; w < wsCount; w++) {
-        addCompareWsBtn(w, `WS ${w + 1}`);
-      }
-
-      compareBcChips.innerHTML = '';
-      for (let i = 0; i < targetBarcodeCount; i++) {
-        const color = BARCODE_PALETTE[i % BARCODE_PALETTE.length];
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = `bc-toggle-chip${compareVisibleBarcodes[i] !== false ? '' : ' muted'}`;
-        const bcLabel = barcodeItems[i] || `Barcode #${i + 1}`;
-        chip.innerHTML = `<span class="bc-swatch" style="background:${color}"></span><span>#${i + 1}: ${bcLabel}</span>`;
-        chip.title = 'Click to show/hide this barcode on Graph 1';
-        chip.addEventListener('click', () => {
-          compareVisibleBarcodes[i] = compareVisibleBarcodes[i] === false;
-          renderGraphControls();
-          drawActiveGraph();
-        });
-        compareBcChips.appendChild(chip);
-      }
-
-      if (spcGranularity && spcGranularity.options.length >= 3) {
-        spcGranularity.options[0].textContent = `All ${wsCount} WS Continuous (#1 WS1..${wsCount} → #${targetBarcodeCount} WS1..${wsCount})`;
-        spcGranularity.options[1].textContent = `All 15 Points Continuous (#1..#${targetBarcodeCount} × ${wsCount} WS × 15 Pts)`;
-        spcGranularity.options[2].textContent = `Mother Barcode Averages (${targetBarcodeCount} Barcodes)`;
-      }
-
-      spcWsPills.innerHTML = '';
-      const addSpcWsBtn = (idx, label) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `ws-filter-btn${spcSelectedWs === idx ? ' active' : ''}`;
-        b.textContent = label;
-        b.addEventListener('click', () => {
-          spcSelectedWs = idx;
-          if (idx >= 0) {
-            spcMetaLine.value = `${detectedLinePrefix}-WS${idx + 1}|102`;
-          } else {
-            spcMetaLine.value = `${detectedLinePrefix}|102 (All ${wsCount} WS)`;
-          }
-          renderGraphControls();
-          drawActiveGraph();
-        });
-        spcWsPills.appendChild(b);
-      };
-      addSpcWsBtn(-1, `All ${wsCount} WS (WS1–WS${wsCount})`);
-      for (let w = 0; w < wsCount; w++) {
-        addSpcWsBtn(w, `WS ${w + 1}`);
-      }
-
-      renderSavedModelsUI();
-    }
-
-    function openGraphModal() {
-      if (rowsData.length === 0) {
-        showToast('Paste a reference thickness screenshot or add WS rows first to view graphs!', 'warning');
-        return;
-      }
-      ensureAll8BarcodePoolsSynced();
-      autoSyncSpcSpecsFromRef(false);
-      graphModal.classList.remove('hidden');
-      renderGraphControls();
-      requestAnimationFrame(() => drawActiveGraph());
+      canvas.style.width = `${cssW}px`;
+      canvas.style.height = `${cssH}px`;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return ctx;
     }
 
     function closeGraphModal() {
@@ -5322,8 +5706,8 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
     }
 
     function switchGraphMode(mode) {
-      activeGraphMode = mode;
-      const isCompare = mode === 'compare';
+      activeGraphMode = mode === 'spc' ? 'spc' : 'compare';
+      const isCompare = activeGraphMode === 'compare';
       btnGraphModeCompare.classList.toggle('active', isCompare);
       btnGraphModeSpc.classList.toggle('active', !isCompare);
       graphPanelCompare.classList.toggle('hidden', !isCompare);
@@ -5335,38 +5719,41 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
 
     function drawActiveGraph() {
       if (graphModal.classList.contains('hidden')) return;
-      if (activeGraphMode === 'compare') {
-        drawCompare15Graph();
+      if (activeGraphMode === 'spc') {
+        drawSpcContinuousGraph(-1, null);
       } else {
-        drawSpcContinuousGraph();
+        drawCompare15Graph(-1);
       }
     }
 
-    function syncCanvasSize(canvas, cssW, cssH) {
-      const dpr = window.devicePixelRatio || 1;
-      const targetW = Math.round(cssW * dpr);
-      const targetH = Math.round(cssH * dpr);
-      canvas.style.width = `${cssW}px`;
-      canvas.style.height = `${cssH}px`;
-      if (canvas.width !== targetW || canvas.height !== targetH) {
-        canvas.width = targetW;
-        canvas.height = targetH;
+    function openGraphModal(preferredSource = '') {
+      if (rowsData.length === 0) {
+        showToast('Paste a reference thickness screenshot or add WS rows first to view graphs!', 'warning');
+        return;
       }
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      return ctx;
+      processAllTabsIfNeeded();
+      if (preferredSource) {
+        graphSourceSelect.value = preferredSource;
+        if (preferredSource === 'fai50' && spcGranularity) {
+          spcGranularity.value = 'all_15';
+        }
+      }
+      autoSyncSpcSpecsFromRef(false);
+      graphModal.classList.remove('hidden');
+      renderGraphControls();
+      requestAnimationFrame(() => drawActiveGraph());
     }
 
-    function get15SeriesForMatrix(mat, wsIdx) {
-      if (!mat || mat.length === 0) return Array(15).fill(0);
+    function getNSeriesForMatrix(mat, wsIdx, pointCount) {
+      if (!mat || mat.length === 0) return Array(pointCount).fill(0);
       if (wsIdx >= 0 && wsIdx < mat.length) {
-        return mat[wsIdx].map((v) => {
+        return mat[wsIdx].slice(0, pointCount).map((v) => {
           const n = parseFloat(v);
           return !isNaN(n) ? n : 0;
         });
       }
       const avg = [];
-      for (let p = 0; p < 15; p++) {
+      for (let p = 0; p < pointCount; p++) {
         let sum = 0, cnt = 0;
         for (let w = 0; w < mat.length; w++) {
           const n = parseFloat(mat[w][p]);
@@ -5380,6 +5767,10 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       return avg;
     }
 
+    function get15SeriesForMatrix(mat, wsIdx) {
+      return getNSeriesForMatrix(mat, wsIdx, 15);
+    }
+
     function drawCompare15Graph(hoverPointIdx = -1) {
       const wrap = canvasCompare.parentElement;
       const cssW = Math.max(320, wrap.clientWidth - 24);
@@ -5387,16 +5778,78 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       const ctx = syncCanvasSize(canvasCompare, cssW, cssH);
       ctx.clearRect(0, 0, cssW, cssH);
 
-      const datasets = getActive8Datasets();
+      const src = graphSourceSelect.value;
+      const isFai50 = src === 'fai50';
+      const totalPts = isFai50 ? 50 : 15;
+
       const refMat = getReferenceNumericMatrix();
-      const refSeries = get15SeriesForMatrix(refMat, compareSelectedWs);
+      const ref15Series = get15SeriesForMatrix(refMat, compareSelectedWs);
       const tol = getActiveGraphTolerance();
 
-      const bcSeriesList = datasets.map((mat) => get15SeriesForMatrix(mat, compareSelectedWs));
+      // Interpolate 15-pt reference onto totalPts (15 or 50) so FAI 50-pt compares point-for-point linearly!
+      const refAlignedSeries = [];
+      for (let k = 0; k < totalPts; k++) {
+        const pos = (k / (totalPts - 1)) * 14;
+        const i0 = Math.floor(pos);
+        const i1 = Math.min(14, i0 + 1);
+        const alpha = pos - i0;
+        refAlignedSeries.push(ref15Series[i0] * (1 - alpha) + ref15Series[i1] * alpha);
+      }
+
+      let seriesItems = [];
+      if (isFai50) {
+        processAllTabsIfNeeded();
+        if (compareSelectedWs === -1) {
+          fai50RowsData.forEach((wsRow, wIdx) => {
+            seriesItems.push({
+              label: `WS ${wIdx + 1} (50-Pt FAI)`,
+              color: BARCODE_PALETTE[wIdx % BARCODE_PALETTE.length],
+              values: wsRow.map((v) => parseFloat(v) || 0),
+              visible: true,
+              bold: false
+            });
+          });
+          seriesItems.push({
+            label: `All ${fai50RowsData.length} WS Avg (50-Pt)`,
+            color: '#38bdf8',
+            values: getNSeriesForMatrix(fai50RowsData, -1, 50),
+            visible: true,
+            bold: true
+          });
+        } else {
+          seriesItems.push({
+            label: `WS ${compareSelectedWs + 1} FAI (50 Linear Pts)`,
+            color: '#a78bfa',
+            values: getNSeriesForMatrix(fai50RowsData, compareSelectedWs, 50),
+            visible: true,
+            bold: true
+          });
+        }
+      } else if (src === 'rpm_tab1') {
+        processAllTabsIfNeeded();
+        seriesItems.push({
+          label: compareSelectedWs === -1 ? 'Tab 1 RPM (All WS Avg)' : `Tab 1 RPM (WS ${compareSelectedWs + 1})`,
+          color: '#22d3ee',
+          values: get15SeriesForMatrix(tab1RpmRowsData, compareSelectedWs),
+          visible: true,
+          bold: true
+        });
+      } else {
+        const datasets = getActive8Datasets();
+        datasets.forEach((mat, bIdx) => {
+          seriesItems.push({
+            label: `#${bIdx + 1} ${barcodeItems[bIdx] || ''}`,
+            color: BARCODE_PALETTE[bIdx % BARCODE_PALETTE.length],
+            values: get15SeriesForMatrix(mat, compareSelectedWs),
+            visible: compareVisibleBarcodes[bIdx] !== false,
+            bold: bIdx === selectedBarcodeIndex
+          });
+        });
+      }
 
       const allNums = [];
       if (chkCompareRef.checked) {
-        refSeries.forEach((v) => {
+        refAlignedSeries.forEach((v) => {
           if (v > 0) {
             allNums.push(v);
             if (chkCompareBand.checked) {
@@ -5405,9 +5858,9 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
           }
         });
       }
-      bcSeriesList.forEach((s, idx) => {
-        if (!compareVisibleBarcodes[idx]) return;
-        s.forEach((v) => { if (v > 0) allNums.push(v); });
+      seriesItems.forEach((item) => {
+        if (!item.visible) return;
+        item.values.forEach((v) => { if (v > 0) allNums.push(v); });
       });
 
       if (allNums.length === 0) return;
@@ -5418,11 +5871,12 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       yMin -= span * 0.14;
       yMax += span * 0.14;
 
-      const padL = 56, padR = 24, padT = 24, padB = 42;
+      const padL = 56, padR = 24, padT = 24, padB = 46;
       const plotW = cssW - padL - padR;
       const plotH = cssH - padT - padB;
 
-      const xForPt = (pIdx) => padL + (pIdx / 14) * plotW;
+      const xForPt = (pIdx) => padL + (pIdx / (totalPts - 1)) * plotW;
+      const xForRef15 = (rIdx) => padL + (rIdx / 14) * plotW;
       const yForVal = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * plotH;
 
       const yTicks = 6;
@@ -5446,42 +5900,46 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      for (let p = 0; p < 15; p++) {
+      for (let p = 0; p < totalPts; p++) {
         const x = xForPt(p);
-        ctx.strokeStyle = p === hoverPointIdx ? 'rgba(34, 211, 238, 0.55)' : 'rgba(30, 41, 59, 0.65)';
-        ctx.lineWidth = p === hoverPointIdx ? 1.5 : 1;
-        ctx.beginPath();
-        ctx.moveTo(x, padT);
-        ctx.lineTo(x, padT + plotH);
-        ctx.stroke();
-
-        ctx.fillStyle = p === hoverPointIdx ? '#22d3ee' : '#cbd5e1';
-        ctx.font = p === hoverPointIdx ? 'bold 11px ui-monospace, monospace' : '11px ui-monospace, monospace';
-        ctx.fillText(`T${p + 1}`, x, padT + plotH + 10);
+        const isMajorTick = !isFai50 || p === 0 || p === 49 || (p + 1) % 5 === 0;
+        if (isMajorTick || p === hoverPointIdx) {
+          ctx.strokeStyle = p === hoverPointIdx ? 'rgba(34, 211, 238, 0.65)' : 'rgba(30, 41, 59, 0.6)';
+          ctx.lineWidth = p === hoverPointIdx ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + plotH);
+          ctx.stroke();
+        }
+        if (isMajorTick) {
+          ctx.fillStyle = p === hoverPointIdx ? '#22d3ee' : '#cbd5e1';
+          ctx.font = p === hoverPointIdx ? 'bold 10.5px ui-monospace, monospace' : '10.5px ui-monospace, monospace';
+          ctx.fillText(isFai50 ? `P${p + 1}` : `T${p + 1}`, x, padT + plotH + 10);
+        }
       }
 
-      if (chkCompareBand.checked && refSeries.some((v) => v > 0)) {
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.10)';
+      if (chkCompareBand.checked && refAlignedSeries.some((v) => v > 0)) {
+        ctx.fillStyle = isFai50 ? 'rgba(167, 139, 250, 0.12)' : 'rgba(16, 185, 129, 0.10)';
         ctx.beginPath();
-        for (let p = 0; p < 15; p++) {
+        for (let p = 0; p < totalPts; p++) {
           const x = xForPt(p);
-          const y = yForVal(refSeries[p] + tol);
+          const y = yForVal(refAlignedSeries[p] + tol);
           if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
-        for (let p = 14; p >= 0; p--) {
-          ctx.lineTo(xForPt(p), yForVal(refSeries[p] - tol));
+        for (let p = totalPts - 1; p >= 0; p--) {
+          ctx.lineTo(xForPt(p), yForVal(refAlignedSeries[p] - tol));
         }
         ctx.closePath();
         ctx.fill();
 
-        ctx.strokeStyle = 'rgba(16, 185, 129, 0.42)';
+        ctx.strokeStyle = isFai50 ? 'rgba(167, 139, 250, 0.45)' : 'rgba(16, 185, 129, 0.42)';
         ctx.setLineDash([4, 4]);
         ctx.lineWidth = 1;
         [tol, -tol].forEach((delta) => {
           ctx.beginPath();
-          for (let p = 0; p < 15; p++) {
+          for (let p = 0; p < totalPts; p++) {
             const x = xForPt(p);
-            const y = yForVal(refSeries[p] + delta);
+            const y = yForVal(refAlignedSeries[p] + delta);
             if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
           ctx.stroke();
@@ -5489,45 +5947,45 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         ctx.setLineDash([]);
       }
 
-      bcSeriesList.forEach((series, bIdx) => {
-        if (compareVisibleBarcodes[bIdx] === false) return;
-        const color = BARCODE_PALETTE[bIdx % BARCODE_PALETTE.length];
-        ctx.strokeStyle = color;
-        ctx.lineWidth = bIdx === selectedBarcodeIndex ? 2.6 : 1.7;
+      seriesItems.forEach((item) => {
+        if (!item.visible) return;
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = item.bold ? 2.5 : 1.6;
         ctx.beginPath();
-        for (let p = 0; p < 15; p++) {
+        for (let p = 0; p < totalPts; p++) {
           const x = xForPt(p);
-          const y = yForVal(series[p]);
+          const y = yForVal(item.values[p]);
           if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
 
-        for (let p = 0; p < 15; p++) {
+        for (let p = 0; p < totalPts; p++) {
           const x = xForPt(p);
-          const y = yForVal(series[p]);
-          ctx.fillStyle = color;
+          const y = yForVal(item.values[p]);
+          ctx.fillStyle = item.color;
           ctx.beginPath();
-          ctx.arc(x, y, p === hoverPointIdx ? 4.5 : 2.8, 0, Math.PI * 2);
+          ctx.arc(x, y, p === hoverPointIdx ? 4.4 : (isFai50 ? 2.2 : 2.8), 0, Math.PI * 2);
           ctx.fill();
         }
       });
 
+      // Overlay Original 15-Point Reference Linear Curve (T1..T15) so user sees linear match!
       if (chkCompareRef.checked) {
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.3;
         ctx.setLineDash([7, 5]);
         ctx.beginPath();
-        for (let p = 0; p < 15; p++) {
-          const x = xForPt(p);
-          const y = yForVal(refSeries[p]);
-          if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        for (let r = 0; r < 15; r++) {
+          const x = xForRef15(r);
+          const y = yForVal(ref15Series[r]);
+          if (r === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
         ctx.setLineDash([]);
 
-        for (let p = 0; p < 15; p++) {
-          const x = xForPt(p);
-          const y = yForVal(refSeries[p]);
+        for (let r = 0; r < 15; r++) {
+          const x = xForRef15(r);
+          const y = yForVal(ref15Series[r]);
           ctx.fillStyle = '#0f172a';
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 2;
@@ -5538,16 +5996,16 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         }
       }
 
-      comparePlotMeta = { cssW, cssH, padL, padR, padT, padB, plotW, plotH, refSeries, bcSeriesList, tol };
+      comparePlotMeta = { cssW, cssH, padL, padR, padT, padB, plotW, plotH, totalPts, isFai50, refAlignedSeries, seriesItems, tol };
 
       const visibleVals = [];
       let maxAbsDiff = 0;
-      bcSeriesList.forEach((s, idx) => {
-        if (compareVisibleBarcodes[idx] === false) return;
-        s.forEach((v, p) => {
+      seriesItems.forEach((item) => {
+        if (!item.visible) return;
+        item.values.forEach((v, p) => {
           visibleVals.push(v);
-          if (refSeries[p] > 0) {
-            maxAbsDiff = Math.max(maxAbsDiff, Math.abs(v - refSeries[p]));
+          if (refAlignedSeries[p] > 0) {
+            maxAbsDiff = Math.max(maxAbsDiff, Math.abs(v - refAlignedSeries[p]));
           }
         });
       });
@@ -5556,12 +6014,13 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         const minV = Math.min(...visibleVals);
         const maxV = Math.max(...visibleVals);
         const meanV = visibleVals.reduce((a, b) => a + b, 0) / visibleVals.length;
-        const wsLabel = compareSelectedWs === -1 ? `All ${rowsData.length} WS Avg` : `WS ${compareSelectedWs + 1}`;
+        const refMean = ref15Series.reduce((a, b) => a + b, 0) / 15;
+        const wsLabel = compareSelectedWs === -1 ? `All ${rowsData.length} WS` : `WS ${compareSelectedWs + 1}`;
         compareStatsBar.innerHTML = `
-          <div class="stat-mini-card"><span>Selected Scope</span><strong>${wsLabel} (15 Pts &times; ${targetBarcodeCount} BC)</strong></div>
-          <div class="stat-mini-card"><span>${targetBarcodeCount}-Barcode Mean</span><strong>${meanV.toFixed(4)}</strong></div>
+          <div class="stat-mini-card"><span>Selected Scope</span><strong>${wsLabel} (${totalPts} Pts${isFai50 ? ' Linear FAI' : ''})</strong></div>
+          <div class="stat-mini-card"><span>Generated Mean vs 15-Pt Ref</span><strong>${meanV.toFixed(4)} (Ref ${refMean.toFixed(4)})</strong></div>
           <div class="stat-mini-card"><span>Min / Max Thickness</span><strong>${minV.toFixed(2)} – ${maxV.toFixed(2)}</strong></div>
-          <div class="stat-mini-card"><span>Max &Delta; vs Reference</span><strong>&plusmn;${maxAbsDiff.toFixed(2)} (Spec &plusmn;${tol.toFixed(2)})</strong></div>
+          <div class="stat-mini-card"><span>Max Linear &Delta; vs 15-Pt Curve</span><strong>&plusmn;${maxAbsDiff.toFixed(2)} (Tol &plusmn;${tol.toFixed(2)})</strong></div>
         `;
       }
     }
@@ -5571,7 +6030,7 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       const rect = canvasCompare.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
-      const { padL, plotW, padT, plotH, refSeries, bcSeriesList, cssW } = comparePlotMeta;
+      const { padL, plotW, padT, plotH, totalPts, isFai50, refAlignedSeries, seriesItems, cssW } = comparePlotMeta;
 
       if (mx < padL - 12 || mx > padL + plotW + 12 || my < padT || my > padT + plotH) {
         tooltipCompare.classList.add('hidden');
@@ -5580,22 +6039,22 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       }
 
       const ratio = Math.max(0, Math.min(1, (mx - padL) / plotW));
-      const ptIdx = Math.round(ratio * 14);
+      const ptIdx = Math.round(ratio * (totalPts - 1));
       drawCompare15Graph(ptIdx);
 
-      const wsTitle = compareSelectedWs === -1 ? 'All WS Avg' : `WS ${compareSelectedWs + 1}`;
-      let html = `<div style="font-weight:800; color:#67e8f9; margin-bottom:4px; border-bottom:1px solid #334155; padding-bottom:3px;">Point T${ptIdx + 1} (${wsTitle})</div>`;
-      html += `<div style="display:flex; justify-content:space-between; gap:12px; color:#ffffff; font-weight:700;"><span>Reference:</span><span style="font-family:var(--font-mono)">${refSeries[ptIdx].toFixed(2)}</span></div>`;
+      const wsTitle = compareSelectedWs === -1 ? 'All WS' : `WS ${compareSelectedWs + 1}`;
+      const ptPrefix = isFai50 ? `FAI Point P${ptIdx + 1}/50` : `Point T${ptIdx + 1}/15`;
+      let html = `<div style="font-weight:800; color:#67e8f9; margin-bottom:4px; border-bottom:1px solid #334155; padding-bottom:3px;">${ptPrefix} (${wsTitle})</div>`;
+      html += `<div style="display:flex; justify-content:space-between; gap:12px; color:#ffffff; font-weight:700;"><span>15-Pt Linear Ref:</span><span style="font-family:var(--font-mono)">${refAlignedSeries[ptIdx].toFixed(2)}</span></div>`;
 
-      bcSeriesList.forEach((s, idx) => {
-        if (compareVisibleBarcodes[idx] === false) return;
-        const color = BARCODE_PALETTE[idx % BARCODE_PALETTE.length];
-        const bc = barcodeItems[idx] || `#${idx + 1}`;
-        const diff = s[ptIdx] - refSeries[ptIdx];
+      seriesItems.forEach((item) => {
+        if (!item.visible) return;
+        const val = item.values[ptIdx];
+        const diff = val - refAlignedSeries[ptIdx];
         const sign = diff >= 0 ? '+' : '';
         html += `<div style="display:flex; justify-content:space-between; gap:12px; font-size:0.72rem;">
-          <span style="color:${color}; font-weight:700;">#${idx + 1} ${bc}:</span>
-          <span style="font-family:var(--font-mono)">${s[ptIdx].toFixed(2)} <span style="color:#94a3b8">(${sign}${diff.toFixed(2)})</span></span>
+          <span style="color:${item.color}; font-weight:700;">${item.label}:</span>
+          <span style="font-family:var(--font-mono)">${val.toFixed(2)} <span style="color:#94a3b8">(${sign}${diff.toFixed(2)})</span></span>
         </div>`;
       });
 
@@ -5614,6 +6073,7 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
     });
 
     function buildSpcContinuousSeries() {
+      const src = graphSourceSelect.value;
       const datasets = getActive8Datasets();
       const granularity = spcGranularity.value;
       const includeRef = chkSpcPrependRef.checked;
@@ -5623,13 +6083,14 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       const pushBarcodeBlock = (mat, bcStr, slotIndex, isRefBlock = false) => {
         const motherBc = deriveMotherBarcode(bcStr);
         const wsBarcodes = deriveWsBarcodes(bcStr, wsCount);
+        const ptsPerWs = (mat[0] && mat[0].length) ? mat[0].length : 15;
 
         if (granularity === 'mother_avg') {
           let sum = 0, cnt = 0, minV = Infinity, maxV = -Infinity;
           const wsStart = spcSelectedWs >= 0 ? spcSelectedWs : 0;
           const wsEnd = spcSelectedWs >= 0 ? spcSelectedWs : mat.length - 1;
           for (let w = wsStart; w <= wsEnd; w++) {
-            for (let p = 0; p < 15; p++) {
+            for (let p = 0; p < ptsPerWs; p++) {
               const v = parseFloat(mat[w][p]);
               if (!isNaN(v)) {
                 sum += v;
@@ -5646,7 +6107,7 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
               isRefBlock,
               motherBarcode: motherBc,
               wsBarcode: spcSelectedWs >= 0 ? (wsBarcodes[spcSelectedWs] || bcStr) : motherBc,
-              detailLabel: spcSelectedWs >= 0 ? `WS ${spcSelectedWs + 1} (15-pt Avg)` : `All ${wsCount} WS Avg`,
+              detailLabel: spcSelectedWs >= 0 ? `WS ${spcSelectedWs + 1} (${ptsPerWs}-pt Avg)` : `All ${wsCount} WS Avg`,
               rangeText: `${minV.toFixed(2)} – ${maxV.toFixed(2)}`,
               showTick: true,
               tickText: motherBc
@@ -5655,23 +6116,24 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
         } else if (granularity === 'all_15') {
           const wsStart = spcSelectedWs >= 0 ? spcSelectedWs : 0;
           const wsEnd = spcSelectedWs >= 0 ? spcSelectedWs : mat.length - 1;
-          let firstInBarcode = true;
           for (let w = wsStart; w <= wsEnd; w++) {
-            for (let p = 0; p < 15; p++) {
+            let firstInWs = true;
+            for (let p = 0; p < ptsPerWs; p++) {
               const v = parseFloat(mat[w][p]);
               if (!isNaN(v)) {
+                const showTk = ptsPerWs === 50 ? firstInWs : (w === wsStart && p === 0);
                 points.push({
                   val: v,
                   slotIndex,
                   isRefBlock,
                   motherBarcode: motherBc,
                   wsBarcode: wsBarcodes[w] || bcStr,
-                  detailLabel: `WS ${w + 1} • Point T${p + 1}`,
-                  rangeText: `Single Point T${p + 1}`,
-                  showTick: firstInBarcode,
-                  tickText: motherBc
+                  detailLabel: `WS ${w + 1} • Point P${p + 1}/${ptsPerWs}`,
+                  rangeText: `Point ${p + 1} of ${ptsPerWs}`,
+                  showTick: showTk,
+                  tickText: ptsPerWs === 50 ? `WS${w + 1} (P1..50)` : motherBc
                 });
-                firstInBarcode = false;
+                firstInWs = false;
               }
             }
           }
@@ -5681,7 +6143,7 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
           let firstInBarcode = true;
           for (let w = wsStart; w <= wsEnd; w++) {
             let sum = 0, cnt = 0, minV = Infinity, maxV = -Infinity;
-            for (let p = 0; p < 15; p++) {
+            for (let p = 0; p < ptsPerWs; p++) {
               const v = parseFloat(mat[w][p]);
               if (!isNaN(v)) {
                 sum += v;
@@ -5697,10 +6159,10 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
                 isRefBlock,
                 motherBarcode: motherBc,
                 wsBarcode: wsBarcodes[w] || bcStr,
-                detailLabel: `WS ${w + 1} Avg (15 pts)`,
+                detailLabel: `WS ${w + 1} Avg (${ptsPerWs} pts)`,
                 rangeText: `${minV.toFixed(2)} – ${maxV.toFixed(2)}`,
-                showTick: firstInBarcode,
-                tickText: motherBc
+                showTick: firstInBarcode || datasets.length === 1,
+                tickText: datasets.length === 1 ? `WS ${w + 1}` : motherBc
               });
               firstInBarcode = false;
             }
@@ -5709,14 +6171,20 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
       };
 
       if (includeRef && rowsData.length > 0) {
-        const refBc = cfgBaseBarcode.value.trim() || 'REF-BARCODE';
+        const refBc = cfgBaseBarcode.value.trim() || 'REF-15PT';
         pushBarcodeBlock(rowsData, refBc, -1, true);
       }
 
-      for (let b = 0; b < targetBarcodeCount; b++) {
-        if (!datasets[b]) continue;
-        const bc = barcodeItems[b] || `BARCODE-${b + 1}`;
-        pushBarcodeBlock(datasets[b], bc, b, false);
+      if (src === 'fai50') {
+        pushBarcodeBlock(datasets[0] || [], cfgBaseBarcode.value.trim() || 'FAI-50PT', 0, false);
+      } else if (src === 'rpm_tab1') {
+        pushBarcodeBlock(datasets[0] || [], cfgBaseBarcode.value.trim() || 'RPM-TAB1', 0, false);
+      } else {
+        for (let b = 0; b < targetBarcodeCount; b++) {
+          if (!datasets[b]) continue;
+          const bc = barcodeItems[b] || `BARCODE-${b + 1}`;
+          pushBarcodeBlock(datasets[b], bc, b, false);
+        }
       }
 
       return points;
@@ -5967,7 +6435,12 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
     });
 
     // Modal & Graph Control Listeners
-    btnOpenGraph.addEventListener('click', openGraphModal);
+    btnOpenGraph.addEventListener('click', () => openGraphModal('t2t'));
+    btnOpenSection3Graph.addEventListener('click', () => {
+      if (activeTab === 'tab3') openGraphModal('fai50');
+      else if (activeTab === 'tab1') openGraphModal('rpm_tab1');
+      else openGraphModal('t2t');
+    });
     btnCloseGraph.addEventListener('click', closeGraphModal);
     graphModal.addEventListener('click', (e) => {
       if (e.target === graphModal) closeGraphModal();
@@ -5988,11 +6461,11 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
 
     btnRerandomizeAll8.addEventListener('click', () => {
       if (rowsData.length === 0) return;
-      regenerateAll8BarcodeDatasets();
+      processAllThreeTabsData();
       updateThicknessPythonCode();
       updateRpmPythonCode();
       drawActiveGraph();
-      showToast(`Re-randomized all ${targetBarcodeCount} barcodes (#1–#${targetBarcodeCount}) and synced active Python outputs!`, 'success');
+      showToast('Re-randomized data across Tab 1 (RPM), Tab 2 (Thickness) & Tab 3 (FAI 50-Pt)!', 'success');
     });
 
     [chkCompareRef, chkCompareBand].forEach((el) => {
@@ -6104,4 +6577,4 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
   </script>
 </body>
 </html>
-<!-- End Thickness MES V17 -->
+<!-- End Thickness MES V21 -->

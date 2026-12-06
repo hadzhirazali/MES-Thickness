@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- Thickness MES V22 -->
-<!-- Fixed Split-Decimal & 2-Digit Fragment Misread (9.72 -> 7.20 / 9.76 -> 9.07) + Auto 1/2-Decimal Precision -->
+<!-- Thickness MES V23 -->
+<!-- Tab 3 FAI PyAutoGUI PAUSE Default Set to 0.05s + Auto 1/2-Decimal Precision -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thickness MES V22</title>
+  <title>Thickness MES V23</title>
   <!-- Tesseract.js v5 loaded directly from jsDelivr CDN (works via file://) -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -1742,7 +1742,7 @@
             </svg>
           </div>
           <div>
-            <h1>Thickness MES <span class="version-tag">V22</span></h1>
+            <h1>Thickness MES <span class="version-tag">V23</span></h1>
             <p>Paste Screenshot (<kbd>Ctrl+V</kbd>) &rarr; Auto-Processes All Tabs (RPM &bull; Thickness &bull; FAI 50-Pt)</p>
           </div>
         </div>
@@ -2516,7 +2516,7 @@
   </div>
 
   <footer>
-    Thickness MES V22 &bull; Tab 1: RPM (&plusmn;0.07) &bull; Tab 2: Thickness (&plusmn;0.10 + Next 10 Barcodes) &bull; Tab 3: FAI (15-Pt &rarr; 50-Pt Anti-Repeat Linear)
+    Thickness MES V23 &bull; Tab 1: RPM (&plusmn;0.07) &bull; Tab 2: Thickness (&plusmn;0.10 + Next 10 Barcodes) &bull; Tab 3: FAI (15-Pt &rarr; 50-Pt Anti-Repeat Linear)
   </footer>
 
   <!-- Hidden Offscreen Canvas for Blue-Row Inversion & 4x Upscale -->
@@ -2524,9 +2524,9 @@
 
   <script>
     // =========================================================
-    // STATE & CONFIGURATION (THICKNESS MES V22)
+    // STATE & CONFIGURATION (THICKNESS MES V23)
     // =========================================================
-    const APP_NAME = 'Thickness MES V22';
+    const APP_NAME = 'Thickness MES V23';
     // Permanent Python execution password (change here in HTML if ever needed)
     const PERMANENT_PASSWORD = '112233';
     const MODEL_SPECS_STORAGE_KEY = 'thickness_mes_model_specs_v9';
@@ -2545,6 +2545,7 @@
     ];
 
     let activeTab = 'tab1';
+    let tabPauseValues = { tab1: '0.01', tab2: '0.01', tab3: '0.05' };
     let rowsData = [];
     let tab1RpmRowsData = [];
     let fai50RowsData = [];
@@ -2741,10 +2742,10 @@
       } else {
         envBanner.classList.add('ready');
         headerDot.classList.remove('error');
-        headerBadgeText.textContent = 'Thickness MES V22 Ready';
+        headerBadgeText.textContent = 'Thickness MES V23 Ready';
         envBanner.innerHTML = `
           <div>
-            <strong>Thickness MES V22 Ready:</strong> Smart 1-Decimal / 2-Decimal OCR &amp; Auto Key-In across <strong>Tab 1 (RPM)</strong>, <strong>Tab 2 (Thickness)</strong>, and <strong>Tab 3 (FAI 50-Pt)</strong>.
+            <strong>Thickness MES V23 Ready:</strong> Smart 1-Decimal / 2-Decimal OCR &amp; Auto Key-In across <strong>Tab 1 (RPM)</strong>, <strong>Tab 2 (Thickness)</strong>, and <strong>Tab 3 (FAI 50-Pt)</strong>.
           </div>
         `;
       }
@@ -2854,6 +2855,9 @@
       fieldTolTab2.classList.toggle('hidden', !isTab2);
       fieldTolTab3.classList.toggle('hidden', !isTab3);
       fai50ptDetails.classList.toggle('hidden', !isTab3 || rowsData.length === 0);
+
+      // Set per-tab PyAutoGUI PAUSE (0.05s for Tab 3 FAI, 0.01s for Tab 1 & Tab 2)
+      cfgPause.value = tabPauseValues[tabName] || (isTab3 ? '0.05' : '0.01');
 
       step1ModePill.classList.remove('mode-badge-emerald', 'mode-badge-violet');
 
@@ -4846,11 +4850,12 @@ def close_cmd_window():
 
     function generateThicknessPythonScript() {
       const password = PERMANENT_PASSWORD.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-      const pauseVal = parseFloat(cfgPause.value);
-      const pauseStr = (!isNaN(pauseVal) ? pauseVal : 0.01).toString();
       const includeAdmin = cfgAutoAdmin.checked;
       const isTab2 = activeTab === 'tab2';
       const isTab3 = activeTab === 'tab3';
+      const defaultPause = isTab3 ? 0.05 : 0.01;
+      const pauseVal = parseFloat(cfgPause.value);
+      const pauseStr = (!isNaN(pauseVal) ? pauseVal : defaultPause).toString();
       const dec = getReferenceDecimalPlaces();
       const zeroStr = (0).toFixed(dec);
 
@@ -5247,8 +5252,21 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
     });
 
     cfgPause.addEventListener('input', () => {
-      cfgRpmPause.value = cfgPause.value;
+      tabPauseValues[activeTab] = cfgPause.value;
+      if (activeTab !== 'tab3') {
+        cfgRpmPause.value = cfgPause.value;
+        updateRpmPythonCode();
+      }
       updateThicknessPythonCode();
+    });
+
+    cfgRpmPause.addEventListener('input', () => {
+      tabPauseValues.tab1 = cfgRpmPause.value;
+      tabPauseValues.tab2 = cfgRpmPause.value;
+      if (activeTab !== 'tab3') {
+        cfgPause.value = cfgRpmPause.value;
+        updateThicknessPythonCode();
+      }
       updateRpmPythonCode();
     });
 
@@ -6676,4 +6694,4 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
   </script>
 </body>
 </html>
-<!-- End Thickness MES V22 -->
+<!-- End Thickness MES V23 -->

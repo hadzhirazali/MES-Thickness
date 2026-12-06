@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- Thickness MES V21 -->
-<!-- Auto 1-Decimal / 2-Decimal Precision Matching + Permanent Password -->
+<!-- Thickness MES V22 -->
+<!-- Fixed Split-Decimal & 2-Digit Fragment Misread (9.72 -> 7.20 / 9.76 -> 9.07) + Auto 1/2-Decimal Precision -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thickness MES V21</title>
+  <title>Thickness MES V22</title>
   <!-- Tesseract.js v5 loaded directly from jsDelivr CDN (works via file://) -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -1742,7 +1742,7 @@
             </svg>
           </div>
           <div>
-            <h1>Thickness MES <span class="version-tag">V21</span></h1>
+            <h1>Thickness MES <span class="version-tag">V22</span></h1>
             <p>Paste Screenshot (<kbd>Ctrl+V</kbd>) &rarr; Auto-Processes All Tabs (RPM &bull; Thickness &bull; FAI 50-Pt)</p>
           </div>
         </div>
@@ -2516,7 +2516,7 @@
   </div>
 
   <footer>
-    Thickness MES V21 &bull; Tab 1: RPM (&plusmn;0.07) &bull; Tab 2: Thickness (&plusmn;0.10 + Next 10 Barcodes) &bull; Tab 3: FAI (15-Pt &rarr; 50-Pt Anti-Repeat Linear)
+    Thickness MES V22 &bull; Tab 1: RPM (&plusmn;0.07) &bull; Tab 2: Thickness (&plusmn;0.10 + Next 10 Barcodes) &bull; Tab 3: FAI (15-Pt &rarr; 50-Pt Anti-Repeat Linear)
   </footer>
 
   <!-- Hidden Offscreen Canvas for Blue-Row Inversion & 4x Upscale -->
@@ -2524,9 +2524,9 @@
 
   <script>
     // =========================================================
-    // STATE & CONFIGURATION (THICKNESS MES V21)
+    // STATE & CONFIGURATION (THICKNESS MES V22)
     // =========================================================
-    const APP_NAME = 'Thickness MES V21';
+    const APP_NAME = 'Thickness MES V22';
     // Permanent Python execution password (change here in HTML if ever needed)
     const PERMANENT_PASSWORD = '112233';
     const MODEL_SPECS_STORAGE_KEY = 'thickness_mes_model_specs_v9';
@@ -2741,10 +2741,10 @@
       } else {
         envBanner.classList.add('ready');
         headerDot.classList.remove('error');
-        headerBadgeText.textContent = 'Thickness MES V21 Ready';
+        headerBadgeText.textContent = 'Thickness MES V22 Ready';
         envBanner.innerHTML = `
           <div>
-            <strong>Thickness MES V21 Ready:</strong> Auto 1-Decimal / 2-Decimal Precision Matching across <strong>Tab 1 (RPM)</strong>, <strong>Tab 2 (Thickness)</strong>, and <strong>Tab 3 (FAI 50-Pt)</strong>.
+            <strong>Thickness MES V22 Ready:</strong> Smart 1-Decimal / 2-Decimal OCR &amp; Auto Key-In across <strong>Tab 1 (RPM)</strong>, <strong>Tab 2 (Thickness)</strong>, and <strong>Tab 3 (FAI 50-Pt)</strong>.
           </div>
         `;
       }
@@ -3424,11 +3424,17 @@
     }
 
     function parseLineToRowItems(cleanedLine, safeMin, safeMax, recoverDecimals) {
-      const rawTokens = cleanedLine.split(/[\s\t]+/).filter(Boolean);
+      // Pre-join decimals split by OCR spacing around periods (e.g. "9. 72" -> "9.72", "9 .72" -> "9.72")
+      const normalizedLine = cleanedLine
+        .replace(/(\d),(\d)/g, '$1.$2')
+        .replace(/\b(\d{1,2})\s*\.\s+(\d{1,2})\b/g, '$1.$2')
+        .replace(/\b(\d{1,2})\s+\.\s*(\d{1,2})\b/g, '$1.$2');
+
+      const rawTokens = normalizedLine.split(/[\s\t]+/).filter(Boolean);
       const items = [];
 
-      for (const rawTok of rawTokens) {
-        let tok = rawTok.trim();
+      for (let tIdx = 0; tIdx < rawTokens.length; tIdx++) {
+        let tok = rawTokens[tIdx].trim();
         if (!tok) continue;
 
         // Skip single-letter grade/status columns such as "A"
@@ -3449,6 +3455,26 @@
           .replace(/[Ss]/g, '5')
           .replace(/[Zz]/g, '2');
 
+        // Re-check if two space-separated tokens are an integer + 2-digit decimal split without a dot (e.g. "9" + "72")
+        if (/^\d{1,2}$/.test(tok) && tIdx + 1 < rawTokens.length) {
+          const nextClean = rawTokens[tIdx + 1]
+            .trim()
+            .replace(/[|!lI]/g, '1')
+            .replace(/[OoQD]/g, '0')
+            .replace(/[gq]/g, '9')
+            .replace(/[Ss]/g, '5')
+            .replace(/[Zz]/g, '2');
+          const intPart = parseInt(tok, 10);
+          if (intPart >= Math.floor(safeMin) && intPart <= Math.floor(safeMax) && /^\d{2}$/.test(nextClean)) {
+            const joinedVal = parseFloat(`${tok}.${nextClean}`);
+            if (!isNaN(joinedVal) && joinedVal >= safeMin && joinedVal <= safeMax) {
+              items.push({ type: 'val', val: joinedVal, str: joinedVal.toFixed(2), dec: 2 });
+              tIdx++;
+              continue;
+            }
+          }
+        }
+
         // Split glued two-value tokens such as "9.839.91"
         const multiMatches = tok.match(/\d{1,2}\.\d{2}/g);
         if (multiMatches && multiMatches.length >= 2) {
@@ -3459,6 +3485,20 @@
             }
           }
           continue;
+        }
+
+        // Handle 3-decimal OCR noise such as "9.076" (phantom '0' after dot vs trailing noise digit)
+        const threeDecMatch = tok.match(/^[^\d]*(\d{1,2})\.(\d{3})[^\d]*$/);
+        if (threeDecMatch) {
+          const dInt = threeDecMatch[1];
+          const dFrac3 = threeDecMatch[2];
+          const candDropFirstFrac = parseFloat(`${dInt}.${dFrac3.slice(1, 3)}`);
+          const candDropLastFrac = parseFloat(`${dInt}.${dFrac3.slice(0, 2)}`);
+          const cands = [candDropFirstFrac, candDropLastFrac].filter((v) => !isNaN(v) && v >= safeMin && v <= safeMax);
+          if (cands.length > 0) {
+            items.push({ type: 'ambig', candidates: cands, dec: 2 });
+            continue;
+          }
         }
 
         // Check leading-dot or 0.xx misread where '9' loop closed into '0' (e.g. ".85" or "0.85" for "9.85")
@@ -3477,7 +3517,7 @@
         }
 
         // Standard decimal match e.g. "8.3" (1 dec) or "9.85" / "10.04" (2 dec)
-        const decMatch = tok.match(/(\d{1,2})\.(\d{1,2})/);
+        const decMatch = tok.match(/^[^\d]*(\d{1,2})\.(\d{1,2})[^\d]*$/);
         if (decMatch) {
           const dLen = decMatch[2].length === 1 ? 1 : 2;
           const num = parseFloat(`${decMatch[1]}.${decMatch[2]}`);
@@ -3491,27 +3531,37 @@
 
         const digitsOnly = tok.replace(/[^0-9]/g, '');
         if (digitsOnly.length === 2) {
-          const candidate1Dec = parseFloat(`${digitsOnly[0]}.${digitsOnly[1]}`);
-          if (!isNaN(candidate1Dec) && candidate1Dec >= safeMin && candidate1Dec <= safeMax) {
-            items.push({ type: 'val', val: candidate1Dec, str: candidate1Dec.toFixed(1), dec: 1 });
-          }
+          // Defer 2-digit dotless tokens ("72", "97", "79"):
+          // - On a 1-decimal row, "72" means 7.2
+          // - On a 2-decimal row, "72" is fractional .72 missing its leading "9." (9.72), NEVER 7.20!
+          items.push({ type: 'dotless2', digits: digitsOnly });
         } else if (digitsOnly.length === 3) {
           const twoDigit1Dec = parseFloat(`${digitsOnly.slice(0, 2)}.${digitsOnly[2]}`);
           const oneDigit2Dec = parseFloat(`${digitsOnly[0]}.${digitsOnly.slice(1)}`);
-          if (!isNaN(oneDigit2Dec) && oneDigit2Dec >= safeMin && oneDigit2Dec <= safeValMax(safeMax)) {
-            items.push({ type: 'val', val: oneDigit2Dec, str: oneDigit2Dec.toFixed(2), dec: 2 });
-          } else if (!isNaN(twoDigit1Dec) && twoDigit1Dec >= safeMin && twoDigit1Dec <= safeMax) {
-            items.push({ type: 'val', val: twoDigit1Dec, str: twoDigit1Dec.toFixed(1), dec: 1 });
+          const cands3 = [];
+          if (!isNaN(oneDigit2Dec) && oneDigit2Dec >= safeMin && oneDigit2Dec <= safeMax) {
+            cands3.push({ val: oneDigit2Dec, dec: 2 });
+          }
+          if (!isNaN(twoDigit1Dec) && twoDigit1Dec >= safeMin && twoDigit1Dec <= safeMax) {
+            cands3.push({ val: twoDigit1Dec, dec: 1 });
+          }
+          if (cands3.length === 1) {
+            items.push({ type: 'val', val: cands3[0].val, str: cands3[0].val.toFixed(cands3[0].dec), dec: cands3[0].dec });
+          } else if (cands3.length > 1) {
+            items.push({ type: 'ambig_dec', cands: cands3 });
           } else if (digitsOnly[0] === '0') {
             items.push({ type: 'tentative', frac: parseFloat(`0.${digitsOnly.slice(1)}`), dec: 2 });
           }
         } else if (digitsOnly.length === 4) {
           const twoDigitInt = parseFloat(`${digitsOnly.slice(0, 2)}.${digitsOnly.slice(2)}`);
-          const oneDigitInt = parseFloat(`${digitsOnly[0]}.${digitsOnly.slice(1, 3)}`);
-          if (!isNaN(twoDigitInt) && twoDigitInt >= safeMin && twoDigitInt <= safeMax) {
-            items.push({ type: 'val', val: twoDigitInt, str: twoDigitInt.toFixed(2), dec: 2 });
-          } else if (!isNaN(oneDigitInt) && oneDigitInt >= safeMin && oneDigitInt <= safeMax) {
-            items.push({ type: 'val', val: oneDigitInt, str: oneDigitInt.toFixed(2), dec: 2 });
+          // Dot misread as '0'/'1' (e.g. "9076" -> 9.76) vs trailing border digit (e.g. "9761" -> 9.76)
+          const dotMisread = parseFloat(`${digitsOnly[0]}.${digitsOnly.slice(2, 4)}`);
+          const trailingNoise = parseFloat(`${digitsOnly[0]}.${digitsOnly.slice(1, 3)}`);
+          const cands4 = [twoDigitInt, dotMisread, trailingNoise].filter((v) => !isNaN(v) && v >= safeMin && v <= safeMax);
+          if (cands4.length === 1) {
+            items.push({ type: 'val', val: cands4[0], str: cands4[0].toFixed(2), dec: 2 });
+          } else if (cands4.length > 1) {
+            items.push({ type: 'ambig', candidates: cands4, dec: 2 });
           }
         } else if (digitsOnly.length === 6) {
           const a = parseFloat(`${digitsOnly[0]}.${digitsOnly.slice(1, 3)}`);
@@ -3523,24 +3573,65 @@
         }
       }
 
-      // Resolve tentative 0.xx / .xx items in-place if row is incomplete (< 15 valid values)
+      // Compute row's true decimal precision & median from unambiguous explicit-decimal cells
       const validItems = items.filter((it) => it.type === 'val');
       const validNums = validItems.map((it) => it.val);
       const rowDecCount1 = validItems.filter((it) => it.dec === 1).length;
       const rowDecCount2 = validItems.filter((it) => it.dec === 2).length;
-      const rowTargetDec = (rowDecCount1 > rowDecCount2) ? 1 : 2;
+      const rowTargetDec = (rowDecCount1 > 0 && rowDecCount1 > rowDecCount2) ? 1 : 2;
 
-      if (validNums.length >= 4 && validNums.length < 15) {
-        const sorted = validNums.slice().sort((a, b) => a - b);
-        const median = sorted[Math.floor(sorted.length / 2)];
-        let currentValidCount = validNums.length;
+      const sorted = validNums.slice().sort((a, b) => a - b);
+      const hasMedian = sorted.length >= 3;
+      const median = hasMedian ? sorted[Math.floor(sorted.length / 2)] : 0;
 
+      // 1. Resolve ambiguous multi-candidate tokens ("9.076" / "9076" -> 9.76 instead of 9.07) using row median
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type === 'ambig') {
+          let best = items[i].candidates[0];
+          if (hasMedian) {
+            best = items[i].candidates.reduce((a, b) => (Math.abs(b - median) < Math.abs(a - median) ? b : a));
+          }
+          items[i] = { type: 'val', val: best, str: best.toFixed(rowTargetDec), dec: rowTargetDec };
+        } else if (items[i].type === 'ambig_dec') {
+          const matchedDec = items[i].cands.find((c) => c.dec === rowTargetDec) || items[i].cands[0];
+          items[i] = { type: 'val', val: matchedDec.val, str: matchedDec.val.toFixed(rowTargetDec), dec: rowTargetDec };
+        }
+      }
+
+      // 2. Resolve dotless 2-digit tokens ("72", "97", "79") based on 1-decimal vs 2-decimal row context
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type === 'dotless2') {
+          const d2 = items[i].digits;
+          if (rowTargetDec === 1) {
+            // 1-decimal table: "72" -> 7.2
+            const v1 = parseFloat(`${d2[0]}.${d2[1]}`);
+            if (!isNaN(v1) && v1 >= safeMin && v1 <= safeMax && (!hasMedian || Math.abs(v1 - median) <= 0.85)) {
+              items[i] = { type: 'val', val: v1, str: v1.toFixed(1), dec: 1 };
+            }
+          } else if (hasMedian) {
+            // 2-decimal table: "72" is fractional .72 missing its leading integer ("9.") -> 9.72
+            const frac = parseFloat(`0.${d2}`);
+            const lead = Math.round(median - frac);
+            const restored = lead + frac;
+            if (lead >= 1 && restored >= safeMin && restored <= safeMax && Math.abs(restored - median) <= 0.55) {
+              items[i] = { type: 'tentative_resolved', val: restored, str: restored.toFixed(2), dec: 2 };
+            }
+          }
+        }
+      }
+
+      // 3. Promote tentative / fractional recoveries in-place only while row needs cells (< 15)
+      let currentValidCount = items.filter((it) => it.type === 'val').length;
+      if (hasMedian && currentValidCount < 15) {
         for (let i = 0; i < items.length && i < 15; i++) {
           if (currentValidCount >= 15) break;
-          if (items[i].type === 'tentative') {
+          if (items[i].type === 'tentative_resolved') {
+            items[i] = { type: 'val', val: items[i].val, str: items[i].str, dec: items[i].dec };
+            currentValidCount++;
+          } else if (items[i].type === 'tentative') {
             const lead = Math.round(median - items[i].frac);
             const candidate = lead + items[i].frac;
-            if (lead >= 1 && candidate >= safeMin && candidate <= safeMax && Math.abs(candidate - median) <= 0.48) {
+            if (lead >= 1 && candidate >= safeMin && candidate <= safeMax && Math.abs(candidate - median) <= 0.52) {
               items[i] = { type: 'val', val: candidate, str: candidate.toFixed(rowTargetDec), dec: rowTargetDec };
               currentValidCount++;
             }
@@ -3554,8 +3645,12 @@
         .slice(0, 15);
     }
 
-    function safeValMax(v) {
-      return v;
+    function countRowOutliers(rowStrings) {
+      const nums = (rowStrings || []).map((s) => parseFloat(s)).filter((n) => !isNaN(n));
+      if (nums.length < 4) return 0;
+      const sorted = nums.slice().sort((a, b) => a - b);
+      const med = sorted[Math.floor(sorted.length / 2)];
+      return nums.filter((n) => Math.abs(n - med) > 0.65).length;
     }
 
     function parseOcrTextBatch(rawText, safeMin, safeMax, recoverDec) {
@@ -3706,9 +3801,11 @@
         let extractedRows = parsed1.extractedRows;
         let detectedBarcodes = parsed1.detectedBarcodes;
 
-        const anyIncomplete = extractedRows.length === 0 || extractedRows.some((r) => r.length < 15);
-        if (anyIncomplete) {
-          ocrStatusText.textContent = 'Refining incomplete cells (Pass 2 High-Detail Scan)...';
+        const anyIncompleteOrOutlier =
+          extractedRows.length === 0 ||
+          extractedRows.some((r) => r.length < 15 || countRowOutliers(r) > 0);
+        if (anyIncompleteOrOutlier) {
+          ocrStatusText.textContent = 'Refining incomplete/outlier cells (Pass 2 High-Detail Scan)...';
           ocrPercentText.textContent = '95%';
           ocrProgressBar.style.width = '95%';
 
@@ -3727,10 +3824,12 @@
             if (!detectedBarcodes.includes(bc)) detectedBarcodes.push(bc);
           });
 
+          const scoreRow = (r) => (r ? r.length * 100 - countRowOutliers(r) * 40 : -999);
+
           if (parsed2.extractedRows.length > extractedRows.length) {
             const merged = parsed2.extractedRows.map((r2, idx) => {
               const r1 = extractedRows[idx];
-              return (r1 && r1.length >= r2.length) ? r1 : r2;
+              return scoreRow(r1) >= scoreRow(r2) ? r1 : r2;
             });
             extractedRows = merged;
             rawText = `${rawText.trim()}\n\n--- [Pass 2 Refinement] ---\n${rawText2.trim()}`;
@@ -3738,7 +3837,7 @@
             let improved = false;
             extractedRows = extractedRows.map((r1, idx) => {
               const r2 = parsed2.extractedRows[idx];
-              if (r2 && r2.length > r1.length) {
+              if (r2 && scoreRow(r2) > scoreRow(r1)) {
                 improved = true;
                 return r2;
               }
@@ -6577,4 +6676,4 @@ ${cmdBannerPrint}        password_attempt = input("Enter the password to run the
   </script>
 </body>
 </html>
-<!-- End Thickness MES V21 -->
+<!-- End Thickness MES V22 -->

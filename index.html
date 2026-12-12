@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- Thickness MES V28 -->
-<!-- Universal 4th-Digit-From-Last Barcode WS Detection & Auto-Sort for Shuffled Retest Rows (Tab 1-3 & Tab 4) -->
+<!-- Thickness MES V30 -->
+<!-- Tab 1: RPM | Tab 2: Thickness | Tab 3: FAI 50-Pt | Tab 4: Weight | Tab 5: Air Permeability (Exact + Random 10 Main Barcodes & Graph) -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thickness MES V28</title>
+  <title>Thickness MES V30</title>
   <!-- Tesseract.js v5 loaded directly from jsDelivr CDN (works via file://) -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -232,6 +232,12 @@
       box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.32), 0 4px 12px rgba(245, 158, 11, 0.14);
     }
 
+    .tab-select-btn.active.tab5-active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(15, 23, 42, 0.95));
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.34), 0 4px 12px rgba(56, 189, 248, 0.16);
+    }
+
     .tab-pill-num {
       padding: 1px 7px;
       border-radius: 4px;
@@ -262,6 +268,28 @@
     .tab-select-btn.active.tab4-active .tab-pill-num {
       background: var(--accent-amber);
       color: #020617;
+    }
+
+    .tab-select-btn.active.tab5-active .tab-pill-num {
+      background: #38bdf8;
+      color: #020617;
+    }
+
+    .mode-badge-sky {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.48);
+      color: #bae6fd;
+    }
+
+    .card.card-sky-accent {
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+
+    .fn-mode-btn.sky-active.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.95));
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.32);
     }
 
     .mode-badge-amber {
@@ -1814,8 +1842,8 @@
             </svg>
           </div>
           <div>
-            <h1>Thickness MES <span class="version-tag">V28</span></h1>
-            <p>Tab 1–3: Shared Thickness OCR (Auto WS Sort) &bull; Tab 4: Dedicated Weight OCR (3-Col &amp; Vertical Actual Weight + 10-BC Graph)</p>
+            <h1>Thickness MES <span class="version-tag">V30</span></h1>
+            <p>Tab 1–3: Shared Thickness OCR &bull; Tab 4: Dedicated Weight &bull; Tab 5: Dedicated Air Permeability (Exact + 10-BC Random &amp; Graph)</p>
           </div>
         </div>
         <div id="header-badge" class="badge-pill">
@@ -1844,6 +1872,11 @@
         <button id="btn-tab-4" type="button" class="tab-select-btn" role="tab" aria-selected="false" title="Tab 4: Weight (Dedicated Image OCR • 3 Data/WS • Exact or Random 10 Barcodes + Graph)">
           <span class="tab-pill-num">Tab 4</span>
           <span class="tab-btn-title">Weight</span>
+        </button>
+
+        <button id="btn-tab-5" type="button" class="tab-select-btn" role="tab" aria-selected="false" title="Tab 5: Air Permeability (Dedicated Image OCR • 7 Data/WS • Exact or Random 10 Barcodes + Graph)">
+          <span class="tab-pill-num">Tab 5</span>
+          <span class="tab-btn-title">Air</span>
         </button>
       </div>
     </div>
@@ -2034,10 +2067,10 @@
           <span class="step-num amber">B</span>
           <div>
             <h2>
-              <span id="barcode-section-heading">Next 10 Barcode Generator &amp; 12:00 AM Date Reset</span>
-              <span id="barcode-count-badge" class="ws-count-badge mode-badge-emerald">Editable 10 Barcodes</span>
+              <span id="barcode-section-heading">Next 10 Main Barcode Generator &amp; 12:00 AM Date Reset</span>
+              <span id="barcode-count-badge" class="ws-count-badge mode-badge-emerald">Editable 10 Main Barcodes</span>
             </h2>
-            <p>Generates sequential barcodes stacked downward (#1 &rarr; #10). Click <strong>&rarr; 3 &amp; R</strong> to stream into Table 3 &amp; R.</p>
+            <p>Generates sequential <strong>Main Barcodes</strong> (e.g. <code>WDW3261125AB022</code>) stacked downward (#1 &rarr; #10) and derives <strong>Inspection Labels by WS</strong> (<code>..AB1022</code>–<code>..AB6022</code>).</p>
           </div>
         </div>
         <div class="btn-group">
@@ -2056,12 +2089,12 @@
         <!-- Left: Base Reference Barcode & 12:00 AM Helper -->
         <div class="inset-panel">
           <div>
-            <h3 class="panel-label">Reference Barcode &amp; 12:00 AM Helper</h3>
+            <h3 class="panel-label">Reference Main Barcode &amp; 12:00 AM Helper</h3>
 
             <div class="grid-2">
               <div class="field">
-                <label for="cfg-base-barcode">Current / Last Reference Barcode</label>
-                <input id="cfg-base-barcode" type="text" value="WDW3261125AB1021" />
+                <label for="cfg-base-barcode">Current / Last Main Barcode</label>
+                <input id="cfg-base-barcode" type="text" value="WDW3261125AB021" />
               </div>
               <div class="field">
                 <label for="cfg-barcode-count">Next Barcode Count</label>
@@ -2076,7 +2109,7 @@
               </div>
             </div>
             <p class="helper-text" style="margin-bottom: 12px;">
-              Auto-increments trailing sequence digits downward (#1, #2, #3...). Auto-filled if a barcode is visible in your screenshot.
+              Uses <strong>Main Barcode</strong> without WS digit (e.g. <code>WDW3261125AB021</code> &rarr; <code>#1 WDW3261125AB022</code>). Automatically strips WS digit if an Inspection Label is detected via OCR.
             </p>
 
             <h3 class="panel-label" style="color: #fcd34d; margin-top: 8px;">12:00 AM Midnight New Date &amp; Reset to 001</h3>
@@ -2142,17 +2175,17 @@
       <!-- Active Streamed Barcode Banner for Section 3 -->
       <div id="stream-bar-thickness" class="streamed-barcode-bar hidden">
         <div class="streamed-bc-main">
-          <span style="color: #6ee7b7; font-weight: 700;">Streamed Barcode (Table 3):</span>
+          <span style="color: #6ee7b7; font-weight: 700;">Main Barcode (Table 3):</span>
           <span id="stream-bc-slot-3" class="barcode-idx">#1</span>
           <span id="stream-bc-val-3" class="streamed-bc-code">—</span>
-          <button id="btn-copy-stream-bc-3" type="button" class="btn btn-secondary btn-mini">Copy Barcode</button>
+          <button id="btn-copy-stream-bc-3" type="button" class="btn btn-secondary btn-mini">Copy Main Barcode</button>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
           <label for="cfg-bc-keymode-3" style="font-size: 0.74rem; color: #cbd5e1;">Barcode Key-In:</label>
           <select id="cfg-bc-keymode-3" style="background: var(--bg-card); border: 1px solid var(--border-strong); color: #fff; border-radius: 5px; padding: 4px 8px; font-size: 0.75rem; font-family: var(--font-mono);">
             <option value="none" selected>Values Only (Click WS1 P1)</option>
-            <option value="single_start">Type Selected Barcode + Enter First</option>
-            <option value="per_ws">Type WS Barcode + Enter Before Each WS</option>
+            <option value="single_start">Type Main Barcode + Enter First</option>
+            <option value="per_ws">Type Inspection Label (by WS) + Enter Before Each WS</option>
           </select>
         </div>
         <div id="stream-ws-chips-3" class="ws-bc-chips"></div>
@@ -2268,17 +2301,17 @@
       <!-- Active Streamed Barcode Banner for Section R -->
       <div id="stream-bar-rpm" class="streamed-barcode-bar indigo-bar hidden">
         <div class="streamed-bc-main">
-          <span style="color: #c7d2fe; font-weight: 700;">Streamed Barcode (Table R):</span>
+          <span style="color: #c7d2fe; font-weight: 700;">Main Barcode (Table R):</span>
           <span id="stream-bc-slot-r" class="barcode-idx">#1</span>
           <span id="stream-bc-val-r" class="streamed-bc-code">—</span>
-          <button id="btn-copy-stream-bc-r" type="button" class="btn btn-secondary btn-mini">Copy Barcode</button>
+          <button id="btn-copy-stream-bc-r" type="button" class="btn btn-secondary btn-mini">Copy Main Barcode</button>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
           <label for="cfg-bc-keymode-r" style="font-size: 0.74rem; color: #cbd5e1;">Barcode Key-In:</label>
           <select id="cfg-bc-keymode-r" style="background: var(--bg-card); border: 1px solid var(--border-strong); color: #fff; border-radius: 5px; padding: 4px 8px; font-size: 0.75rem; font-family: var(--font-mono);">
             <option value="none" selected>Values Only (Click WS1 P1)</option>
-            <option value="single_start">Type Selected Barcode + Enter First</option>
-            <option value="per_ws">Type WS Barcode + Enter Before Each WS</option>
+            <option value="single_start">Type Main Barcode + Enter First</option>
+            <option value="per_ws">Type Inspection Label (by WS) + Enter Before Each WS</option>
           </select>
         </div>
         <div id="stream-ws-chips-r" class="ws-bc-chips"></div>
@@ -2541,11 +2574,11 @@
           <div class="grid-12 reverse-ratio">
             <div class="inset-panel">
               <div>
-                <h3 class="panel-label">Next 10 Weight Barcodes &amp; Random Tolerance</h3>
+                <h3 class="panel-label">Next 10 Main Barcodes &amp; Random Tolerance</h3>
                 <div class="grid-2">
                   <div class="field">
-                    <label for="cfg-weight-base-bc">Current / Reference Weight Barcode</label>
-                    <input id="cfg-weight-base-bc" type="text" value="WDW3261206AB1018" />
+                    <label for="cfg-weight-base-bc">Current / Last Main Barcode</label>
+                    <input id="cfg-weight-base-bc" type="text" value="WDW3261206AB018" />
                   </div>
                   <div class="field">
                     <label for="cfg-weight-tol">Weight Random Tolerance (&plusmn;)</label>
@@ -2553,8 +2586,10 @@
                   </div>
                 </div>
                 <p class="helper-text" style="margin-bottom: 10px;">
-                  Click <strong>&rarr; Key-In</strong> on any barcode (#1–#10) on the right to load its pre-randomized 3-point/WS weight data into the Python script below, or click <strong>Graph (10 Barcodes)</strong> above to inspect all 10 random barcodes!
+                  Generates <strong>Main Barcodes</strong> (e.g. <code>WDW3261206AB019</code>) and derives <strong>Inspection Labels by WS</strong> below. Click <strong>&rarr; Key-In</strong> on any barcode (#1–#10) or open <strong>Graph (10 Barcodes)</strong>.
                 </p>
+
+                <div id="weight-ws-inspection-chips" class="ws-bc-chips" style="margin-bottom: 10px;"></div>
 
                 <h3 class="panel-label" style="color:#fcd34d; margin-top: 10px;">12:00 AM Midnight New Date &amp; Reset to 001</h3>
                 <div class="grid-2">
@@ -2624,6 +2659,293 @@
 
     </div>
 
+    <!-- =========================================================
+         TAB 5 DEDICATED WORKSPACE: AIR PERMEABILITY (SEPARATE IMAGE & DATA — NOT SHARED WITH TAB 1–4)
+         ========================================================= -->
+    <div id="tab5-air-workspace" class="hidden">
+
+      <!-- A1: SEPARATE AIR PERMEABILITY IMAGE UPLOAD / CTRL+V PASTE -->
+      <section class="card card-sky-accent">
+        <div class="card-header">
+          <div class="step-title">
+            <span class="step-num" style="background:#38bdf8;">1</span>
+            <div>
+              <h2>
+                Paste or Upload Air Permeability Screenshot
+                <span class="ws-count-badge mode-badge-sky">Tab 5 Only (Separate Image)</span>
+              </h2>
+              <p>Dedicated image OCR for <strong>Tab 5 (Air)</strong> — auto-sorts WS by the 4th digit from end of barcode (e.g. <code>..AB1005</code> &rarr; WS 1 .. <code>..AB5005</code> &rarr; WS 5) and extracts all Air points per WS.</p>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button id="btn-air-paste" type="button" class="btn btn-outline-cyan">
+              Paste Air Screenshot (Ctrl+V)
+            </button>
+            <button id="btn-air-browse" type="button" class="btn btn-secondary">Browse Air Image</button>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <div>
+            <input id="air-file-input" type="file" accept="image/png, image/jpeg, image/webp, image/bmp" class="hidden" />
+            <div id="air-drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Paste or upload Tab 5 Air Permeability screenshot">
+              <div id="air-drop-empty">
+                <div class="drop-icon" style="color: #38bdf8;">
+                  <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5a2 2 0 110 4H4m13 4a2 2 0 110 4H4m8-12a2 2 0 110 4H4" />
+                  </svg>
+                </div>
+                <div style="font-size: 0.9rem; font-weight: 600; color: #e2e8f0;">
+                  Press <kbd>Ctrl+V</kbd> while on Tab 5 to paste Air Permeability screenshot, drag &amp; drop, or click to browse
+                </div>
+                <div style="font-size: 0.75rem; color: #64748b; margin-top: 5px;">
+                  Inverts blue-highlighted Row 1 (`48.2 .. 57.2`), preserves `.0` decimals (`59.0`), and auto-sorts WS 1..N
+                </div>
+              </div>
+
+              <div id="air-preview-wrapper" class="preview-box hidden">
+                <div class="preview-img-wrap">
+                  <img id="air-image-preview" src="" alt="Uploaded Air Permeability Screenshot Preview" />
+                </div>
+                <div class="preview-meta">
+                  <span id="air-image-meta">—</span>
+                  <button id="btn-air-clear-image" type="button" class="text-link-danger">Remove Air Image</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="air-ocr-progress-box" class="progress-box hidden">
+              <div class="progress-header">
+                <span id="air-ocr-status-text" style="color: #38bdf8; font-weight: 600;">Running Air Permeability OCR...</span>
+                <span id="air-ocr-percent-text" style="font-family: var(--font-mono); color: #cbd5e1;">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="air-ocr-progress-bar" class="progress-fill" style="background: #38bdf8;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inset-panel">
+            <div>
+              <h3 class="panel-label">Air Permeability OCR Filters</h3>
+
+              <label class="checkbox-row" style="margin-bottom: 8px;">
+                <input id="cfg-air-fix-blue" type="checkbox" checked />
+                <span>
+                  <strong>Fix Blue-Highlighted Row (Row 1)</strong>
+                  Inverts white-on-blue selection bar to crisp black-on-white.
+                </span>
+              </label>
+
+              <label class="checkbox-row" style="margin-bottom: 8px;">
+                <input id="cfg-air-recover-decimals" type="checkbox" checked />
+                <span>
+                  <strong>Recover Missing Decimal Points (e.g. 482 &rarr; 48.2)</strong>
+                  Restores 1-decimal values if a tiny dot is missed by OCR.
+                </span>
+              </label>
+
+              <label class="checkbox-row" style="margin-bottom: 10px;">
+                <input id="cfg-air-show-preprocessed" type="checkbox" />
+                <span>
+                  <strong>Show Preprocessed Air OCR Image</strong>
+                  Preview the cleaned black-on-white OCR image.
+                </span>
+              </label>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="air-filter-min">Min Air</label>
+                  <input id="air-filter-min" type="number" step="1" value="10" />
+                </div>
+                <div class="field">
+                  <label for="air-filter-max">Max Air</label>
+                  <input id="air-filter-max" type="number" step="1" value="300" />
+                </div>
+              </div>
+
+              <p class="helper-text">
+                Automatically detects 7 Air points (A1–A7) per workstation row (or adapts if more/fewer columns are present) and sorts WS 1..N.
+              </p>
+            </div>
+
+            <button id="btn-air-run-ocr" type="button" class="btn btn-primary btn-full" disabled>
+              Run / Re-Run Air OCR
+            </button>
+          </div>
+        </div>
+
+        <details class="raw-ocr-details">
+          <summary>
+            <span>View Raw Air OCR Output</span>
+            <span style="font-size: 0.72rem; color: var(--text-muted);">Click to expand / inspect</span>
+          </summary>
+          <pre id="air-raw-ocr-output">No Air OCR output yet. Paste or upload an Air Permeability screenshot on Tab 5.</pre>
+        </details>
+      </section>
+
+      <!-- A2: VERIFY & EDIT AIR PERMEABILITY TABLE PER WS -->
+      <section class="card card-sky-accent">
+        <div class="card-header">
+          <div class="step-title">
+            <span class="step-num" style="background:#38bdf8;">2</span>
+            <div>
+              <h2>
+                Verify &amp; Edit Air Permeability Table
+                <span id="air-ws-badge" class="ws-count-badge mode-badge-sky">5 WS &times; 7 Pts</span>
+              </h2>
+              <p>Air permeability data points per workstation (A1–A7). Edit any cell directly or paste a new Air screenshot above.</p>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button id="btn-air-load-sample" type="button" class="btn btn-outline-cyan">Load Sample 5-WS Air</button>
+            <button id="btn-air-add-row" type="button" class="btn btn-secondary">+ Add WS Row</button>
+            <button id="btn-air-pad-missing" type="button" class="btn btn-outline-amber">Pad Missing Cells</button>
+            <button id="btn-air-clear-rows" type="button" class="btn btn-danger">Clear All</button>
+          </div>
+        </div>
+
+        <div id="air-validation-banner" class="validation-banner hidden"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead id="air-table-head"></thead>
+            <tbody id="air-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- A3: TAB 5 AIR PYTHON OUTPUT (FUNCTION 1: EXACT | FUNCTION 2: RANDOM NEXT 10 BARCODES + GRAPH) -->
+      <section class="card card-sky-accent">
+        <div class="card-header">
+          <div class="step-title">
+            <span class="step-num" style="background:#38bdf8;">3</span>
+            <div>
+              <h2 id="air-output-title">Air Auto Key-In Output (Function 1: Exact Image Data)</h2>
+              <p id="air-output-desc">Keys the exact Air Permeability values per WS extracted from your image/table above without randomizing.</p>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button id="btn-air-open-graph" type="button" class="btn btn-primary">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 3 3 5-6" />
+              </svg>
+              Graph (10 Barcodes)
+            </button>
+            <button id="btn-air-rerandomize" type="button" class="btn btn-outline-cyan hidden">
+              Re-Randomize 10 Barcodes
+            </button>
+            <button id="btn-air-copy-code" type="button" class="btn btn-secondary">
+              Copy Air Python
+            </button>
+            <button id="btn-air-download-py" type="button" class="btn btn-success">
+              <span id="btn-air-download-label">Download mes_air_exact.py</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2-Function Switcher -->
+        <div class="fn-mode-switch">
+          <button id="btn-air-fn-exact" type="button" class="fn-mode-btn sky-active active">
+            <strong>Function 1: Exact Same Data as Image Provided</strong>
+            <span>Keys the exact Air Permeability points per WS from your Air screenshot/table directly into MES.</span>
+          </button>
+          <button id="btn-air-fn-random10" type="button" class="fn-mode-btn sky-active">
+            <strong>Function 2: Random Data for Next 10 Barcodes + Graph</strong>
+            <span>Generates pre-randomized Air Permeability data across Next 10 Main Barcodes (#1–#10) &amp; compares all 10 in Graph.</span>
+          </button>
+        </div>
+
+        <!-- Function 2 Panel: Next 10 Air Main Barcodes -->
+        <div id="air-random10-panel" class="hidden" style="margin-bottom: 16px;">
+          <div class="grid-12 reverse-ratio">
+            <div class="inset-panel">
+              <div>
+                <h3 class="panel-label">Next 10 Main Barcodes &amp; Air Random Tolerance</h3>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="cfg-air-base-bc">Current / Last Main Barcode</label>
+                    <input id="cfg-air-base-bc" type="text" value="WDW3261213AB005" />
+                  </div>
+                  <div class="field">
+                    <label for="cfg-air-tol">Air Random Tolerance (&plusmn;)</label>
+                    <input id="cfg-air-tol" type="number" step="0.1" min="0" value="1.5" />
+                  </div>
+                </div>
+                <p class="helper-text" style="margin-bottom: 10px;">
+                  Generates <strong>Main Barcodes</strong> (e.g. <code>WDW3261213AB006</code>) and derives <strong>Inspection Labels by WS</strong> below. Click <strong>&rarr; Key-In</strong> on any barcode (#1–#10) or open <strong>Graph (10 Barcodes)</strong>.
+                </p>
+
+                <div id="air-ws-inspection-chips" class="ws-bc-chips" style="margin-bottom: 10px;"></div>
+
+                <h3 class="panel-label" style="color:#7dd3fc; margin-top: 10px;">12:00 AM Midnight New Date &amp; Reset to 001</h3>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="cfg-air-new-date">New Date (YYMMDD)</label>
+                    <input id="cfg-air-new-date" type="text" placeholder="261214" />
+                  </div>
+                  <div class="field">
+                    <label for="cfg-air-reset-slot">Reset Starting At</label>
+                    <select id="cfg-air-reset-slot"></select>
+                  </div>
+                </div>
+                <div class="btn-group">
+                  <button id="btn-air-midnight-reset" type="button" class="btn btn-outline-amber">Apply 12:00 AM Reset to 001</button>
+                  <button id="btn-air-copy-barcodes" type="button" class="btn btn-secondary">Copy All 10 Barcodes</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div id="air-barcode-list" class="barcode-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Python Settings + Live Python Preview -->
+        <div class="grid-12 reverse-ratio">
+          <div class="inset-panel">
+            <div>
+              <h3 class="panel-label">Air Python Key-In Settings</h3>
+              <div class="field">
+                <label for="cfg-air-pause">PyAutoGUI PAUSE (s)</label>
+                <input id="cfg-air-pause" type="number" step="0.01" min="0" value="0.01" />
+                <p class="helper-text">Types A1 &darr; A2 &darr; &hellip; A7 &darr; + Enter (0.05s) sequentially for each WS.</p>
+              </div>
+
+              <label class="checkbox-row" style="margin-top: 8px;">
+                <input id="cfg-air-auto-admin" type="checkbox" checked />
+                <span>
+                  <strong>Include Auto-Administrator Elevation (ctypes)</strong>
+                  Elevates script privileges for MES windows &amp; uses permanent password <code>112233</code>.
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="code-container">
+            <div class="code-topbar">
+              <span id="air-filename-label">mes_air_exact.py</span>
+              <span id="air-code-stats">0 WS</span>
+            </div>
+            <pre id="air-python-preview" class="code-pre"></pre>
+          </div>
+        </div>
+
+        <!-- Quick Copy Cards per WS -->
+        <div class="quick-copy-panel">
+          <div class="quick-copy-header">
+            <div>
+              <h3 class="panel-label" style="margin: 0;">Active Air Permeability Values (Embedded in Python Above)</h3>
+              <p class="helper-text" style="margin-top: 3px;">Click any WS card to copy its Air Permeability values directly to clipboard.</p>
+            </div>
+          </div>
+          <div id="air-quick-copy-grid" class="quick-copy-grid hidden"></div>
+        </div>
+      </section>
+
+    </div>
+
   </main>
 
   <!-- GRAPH MODAL: 1) ALL 15 DATA COMPARISON ACROSS BARCODES, 2) CONTINUOUS SPC CHART (#1 -> LAST) -->
@@ -2670,6 +2992,7 @@
             <option value="rpm">Tab 2 (Table R): Key RPM Zoned (&plusmn;0.07)</option>
             <option value="fai50">Tab 3: FAI 50-Point Linear vs 15-Pt Reference</option>
             <option value="weight10">Tab 4: Weight Random Next 10 Barcodes (3 Pts/WS)</option>
+            <option value="air10">Tab 5: Air Permeability Random Next 10 Barcodes (7 Pts/WS)</option>
           </select>
         </div>
       </div>
@@ -2718,12 +3041,12 @@
               <div id="spc-ws-pills" class="pill-group"></div>
             </div>
 
-            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+            <div style=" display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
               <label for="spc-granularity" style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;">Continuous Mode:</label>
               <select id="spc-granularity" style="background: var(--bg-card); border: 1px solid var(--border-strong); color: #fff; border-radius: 5px; padding: 5px 9px; font-size: 0.76rem; font-family: var(--font-mono);">
                 <option value="ws_avg" selected>All Included WS Continuous (#1 WS1..N &rarr; Last WS1..N)</option>
                 <option value="all_15">All 15 Points Continuous (#1 T1..T15 &rarr; Last T1..T15)</option>
-                <option value="mother_avg">Mother Barcode Averages (1 Pt per Barcode)</option>
+                <option value="mother_avg">Main Barcode Averages (1 Pt per Main Barcode)</option>
               </select>
 
               <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: #cbd5e1; cursor: pointer;">
@@ -2880,7 +3203,7 @@
   </div>
 
   <footer>
-    Thickness MES V28 &bull; Tab 1: RPM &bull; Tab 2: Thickness &bull; Tab 3: FAI 50-Pt &bull; Tab 4: Weight (Auto WS 1..N Sort &amp; 10-Barcode Graph)
+    Thickness MES V30 &bull; Main Barcode + Inspection Label by WS &bull; Tab 1: RPM &bull; Tab 2: Thickness &bull; Tab 3: FAI 50-Pt &bull; Tab 4: Weight &bull; Tab 5: Air
   </footer>
 
   <!-- Hidden Offscreen Canvas for Blue-Row Inversion & 4x Upscale -->
@@ -2888,9 +3211,9 @@
 
   <script>
     // =========================================================
-    // STATE & CONFIGURATION (THICKNESS MES V28)
+    // STATE & CONFIGURATION (THICKNESS MES V30)
     // =========================================================
-    const APP_NAME = 'Thickness MES V28';
+    const APP_NAME = 'Thickness MES V30';
     // Permanent Python execution password (change here in HTML if ever needed)
     const PERMANENT_PASSWORD = '112233';
     const MODEL_SPECS_STORAGE_KEY = 'thickness_mes_model_specs_v9';
@@ -2948,6 +3271,33 @@
     let weightSelectedBcIdx = 0;
     let weightAll10Datasets = [];
 
+    // Tab 5 (Air Permeability) Independent State — Separate Image & 7-Point/WS Data (Not shared with Tab 1–4)
+    const SAMPLE_AIR_5WS = [
+      ['48.2', '50.6', '53.3', '54.2', '54.2', '55.3', '57.2'],
+      ['57.2', '59.0', '58.4', '62.1', '61.6', '61.8', '62.1'],
+      ['62.6', '61.6', '62.4', '61.5', '60.9', '59.2', '59.8'],
+      ['59.8', '59.3', '58.9', '58.2', '58.0', '58.0', '58.4'],
+      ['56.8', '55.8', '55.9', '53.5', '51.6', '50.6', '49.5']
+    ];
+    const SAMPLE_AIR_BARCODES = [
+      'WDW3261213AB1005',
+      'WDW3261213AB2005',
+      'WDW3261213AB3005',
+      'WDW3261213AB4005',
+      'WDW3261213AB5005'
+    ];
+    let airUploadedImg = null;
+    let airOriginalDataUrl = '';
+    let airPreprocessedDataUrl = '';
+    let isAirOcrRunning = false;
+    let airPointsPerWs = 7;
+    let airRowsData = [];
+    let airRowBarcodes = [];
+    let airMode = 'exact'; // 'exact' | 'random10'
+    let airBarcodes = [];
+    let airSelectedBcIdx = 0;
+    let airAll10Datasets = [];
+
     // Graph modal state
     let activeGraphMode = 'compare';
     let compareSelectedWs = -1;
@@ -2963,10 +3313,12 @@
     const btnTab2 = document.getElementById('btn-tab-2');
     const btnTab3 = document.getElementById('btn-tab-3');
     const btnTab4 = document.getElementById('btn-tab-4');
+    const btnTab5 = document.getElementById('btn-tab-5');
     const sectionStep1Thick = document.getElementById('section-step1-thick');
     const sectionStep2Thick = document.getElementById('section-step2-thick');
     const sectionStep3Thick = document.getElementById('section-step3-thick');
     const tab4WeightWorkspace = document.getElementById('tab4-weight-workspace');
+    const tab5AirWorkspace = document.getElementById('tab5-air-workspace');
     const step1ModePill = document.getElementById('step1-mode-pill');
     const step2Subtitle = document.getElementById('step2-subtitle');
     const legendTab1 = document.getElementById('legend-tab1');
@@ -3132,10 +3484,10 @@
       } else {
         envBanner.classList.add('ready');
         headerDot.classList.remove('error');
-        headerBadgeText.textContent = 'Thickness MES V28 Ready';
+        headerBadgeText.textContent = 'Thickness MES V30 Ready';
         envBanner.innerHTML = `
           <div>
-            <strong>Thickness MES V28 Ready:</strong> Auto-detects WS number from the <strong>4th digit before last</strong> (e.g. <code>..1024</code> &rarr; WS 1, <code>..5024</code> &rarr; WS 5) and sorts shuffled retest rows automatically.
+            <strong>Thickness MES V30 Ready:</strong> Tab 1–3 share Thickness OCR, <strong>Tab 4 (Weight)</strong> &amp; <strong>Tab 5 (Air)</strong> each have dedicated screenshot OCR, auto WS sorting, Exact Mode, and Next 10 Main Barcodes + Graph.
           </div>
         `;
       }
@@ -3223,6 +3575,8 @@
       const isTab2 = tabName === 'tab2';
       const isTab3 = tabName === 'tab3';
       const isTab4 = tabName === 'tab4';
+      const isTab5 = tabName === 'tab5';
+      const isDedicatedTab = isTab4 || isTab5;
 
       btnTab1.classList.toggle('active', isTab1);
       btnTab1.setAttribute('aria-selected', String(isTab1));
@@ -3239,16 +3593,28 @@
       btnTab4.classList.toggle('tab4-active', isTab4);
       btnTab4.setAttribute('aria-selected', String(isTab4));
 
-      // Tab 4 has its OWN separate image uploader & workspace (not shared with Tab 1–3)
-      sectionStep1Thick.classList.toggle('hidden', isTab4);
-      sectionStep2Thick.classList.toggle('hidden', isTab4);
-      sectionStep3Thick.classList.toggle('hidden', isTab4);
+      btnTab5.classList.toggle('active', isTab5);
+      btnTab5.classList.toggle('tab5-active', isTab5);
+      btnTab5.setAttribute('aria-selected', String(isTab5));
+
+      // Tab 4 (Weight) & Tab 5 (Air) each have their OWN separate image uploader & workspace
+      sectionStep1Thick.classList.toggle('hidden', isDedicatedTab);
+      sectionStep2Thick.classList.toggle('hidden', isDedicatedTab);
+      sectionStep3Thick.classList.toggle('hidden', isDedicatedTab);
       tab4WeightWorkspace.classList.toggle('hidden', !isTab4);
+      tab5AirWorkspace.classList.toggle('hidden', !isTab5);
 
       if (isTab4) {
         sectionBarcodeTab2.classList.add('hidden');
         sectionRpmTab2.classList.add('hidden');
         updateWeightPythonCode();
+        return;
+      }
+
+      if (isTab5) {
+        sectionBarcodeTab2.classList.add('hidden');
+        sectionRpmTab2.classList.add('hidden');
+        updateAirPythonCode();
         return;
       }
 
@@ -3302,6 +3668,7 @@
     btnTab2.addEventListener('click', () => switchTab('tab2'));
     btnTab3.addEventListener('click', () => switchTab('tab3'));
     btnTab4.addEventListener('click', () => switchTab('tab4'));
+    btnTab5.addEventListener('click', () => switchTab('tab5'));
 
     // =========================================================
     // 3. IMAGE UPLOAD, DRAG-AND-DROP & CTRL+V CLIPBOARD PASTE
@@ -3413,7 +3780,7 @@
         : originalDataUrl;
     });
 
-    // Global Ctrl+V Paste Handler — Routes Tab 4 separately from Tab 1–3
+    // Global Ctrl+V Paste Handler — Routes Tab 4 & Tab 5 separately from Tab 1–3
     window.addEventListener('paste', (e) => {
       const tag = document.activeElement ? document.activeElement.tagName : '';
       const clipFile = extractClipboardImageFile(e.clipboardData);
@@ -3426,6 +3793,8 @@
       e.preventDefault();
       if (activeTab === 'tab4') {
         handleWeightImageFile(clipFile);
+      } else if (activeTab === 'tab5') {
+        handleAirImageFile(clipFile);
       } else {
         handleImageFile(clipFile);
       }
@@ -3832,22 +4201,25 @@
       return preprocessCanvas.toDataURL('image/png');
     }
 
-    // Extracts WS number from the 4th character from the end of any MES barcode (e.g. WDW3261212AB5024 -> '5024' -> WS 5)
+    // Extracts WS number from the 4th character from the end of an MES Inspection Label (e.g. WDW3261212AB5024 -> '5024' -> WS 5)
+    // Returns null for a 3-digit Main Barcode (e.g. WDW3261212AB025) so 'B025' is never mistaken for WS 8
     function extractWsDigitFromBarcode(codeStr) {
       const clean = String(codeStr || '').trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
-      if (clean.length < 6) return null;
-      const tail4 = clean.slice(-4)
+      if (clean.length < 10) return null;
+      const m = clean.match(/^(.*?\d{4,8}[A-Z]{1,4})([1-9OISB])([0-9OISB]{3})$/);
+      if (!m) return null;
+      const wsChar = m[2]
         .replace(/O/g, '0')
-        .replace(/[I|L]/g, '1')
+        .replace(/[IL]/g, '1')
         .replace(/S/g, '5')
         .replace(/B/g, '8');
-      if (/^[1-9]\d{3}$/.test(tail4)) {
-        return parseInt(tail4[0], 10);
+      if (/^[1-9]$/.test(wsChar)) {
+        return parseInt(wsChar, 10);
       }
       return null;
     }
 
-    // Reconstructs spaced or slash-split MES barcodes (e.g. "WDW326 1030AB 10 16" or "|WDW3261212AB1024") and extracts 4th-from-last WS number
+    // Reconstructs spaced or slash-split MES barcodes (Inspection Labels or Main Barcodes) and extracts WS number
     function extractAndStripBarcodesFromLine(rawLine) {
       if (!rawLine) return { cleanedLine: '', barcodes: [], wsDigit: null, primaryBarcode: '' };
       let line = rawLine
@@ -3858,7 +4230,7 @@
 
       let inferredWsDigit = null;
       const wsCodeMatch = line.toUpperCase().match(/[A-Z0-9]{2,10}\s*[A-Z]{1,4}\s*([1-9])\s*\d{3}\b/) ||
-                          line.toUpperCase().match(/[0-9]{4,7}\s*[A-Z]{1,3}\s*([1-9])\s*\d{2,3}\b/);
+                          line.toUpperCase().match(/[0-9]{4,7}\s*[A-Z]{1,3}\s*([1-9])\s*\d{3}\b/);
       if (wsCodeMatch) {
         inferredWsDigit = parseInt(wsCodeMatch[1], 10);
       }
@@ -3871,7 +4243,7 @@
       while (i < tokens.length) {
         const rawTok = tokens[i];
         const trimmedTok = rawTok.replace(/^[^0-9A-Za-z.]+|[^0-9A-Za-z.]+$/g, '');
-        const isGenericBarcode = /^[A-Z]{2,6}\d{4,8}[A-Z]{1,4}[0-9O]{4}$/i.test(trimmedTok);
+        const isGenericBarcode = /^[A-Z]{2,6}\d{4,8}[A-Z]{1,4}[0-9O]{3,4}$/i.test(trimmedTok);
 
         if ((/^WDW/i.test(trimmedTok) || isGenericBarcode) && !/\d[.,]\d/.test(trimmedTok)) {
           let acc = trimmedTok.toUpperCase().replace(/[^0-9A-Z]/g, '');
@@ -3962,12 +4334,8 @@
       }
       if (found.length === 0) return null;
 
-      // Prefer a WS1 barcode (e.g. WDW3261030AB1016) with the latest sequence so Next 10 starts cleanly at AB1017
-      let chosenBc = found[found.length - 1];
-      const lastParts = parseBarcodeParts(chosenBc);
-      if (lastParts && lastParts.hasWsDigit && lastParts.wsDigit !== '1') {
-        chosenBc = `${lastParts.prefix}${lastParts.dateCode}${lastParts.midCode}1${lastParts.seqStr}`;
-      }
+      // Convert any detected WS Inspection Label (e.g. WDW3261125AB1021) into Main Barcode (WDW3261125AB021)
+      const chosenBc = toMainBarcode(found[found.length - 1]);
 
       const lineMatch = chosenBc.match(/^WD(W\d)/i);
       if (lineMatch) {
@@ -4325,22 +4693,22 @@
     btnRunOcr.addEventListener('click', () => runOCR());
 
     // =========================================================
-    // 5. REFERENCE 15-POINT THICKNESS TABLE UI (TAB 1–3)
+    // 5. EDITABLE 15-POINT REFERENCE TABLE (SHARED TAB 1–3)
     // =========================================================
     function renderTable() {
       renderTableHead();
       dataTableBody.innerHTML = '';
       const totalWs = rowsData.length;
-      wsCountBadge.textContent = `${totalWs} Workstation${totalWs === 1 ? '' : 's'} (${totalWs} WS)`;
+      wsCountBadge.textContent = `${totalWs} Workstations (${totalWs} WS)`;
 
-      const minV = parseFloat(filterMinInput.value) || 0.5;
-      const maxV = parseFloat(filterMaxInput.value) || 50;
-      const incompleteList = [];
+      const minVal = parseFloat(filterMinInput.value) || 0.5;
+      const maxVal = parseFloat(filterMaxInput.value) || 50.0;
+      const incompleteRows = [];
 
       rowsData.forEach((row, rIdx) => {
         const validCnt = countValidCells(row);
         if (validCnt < 15) {
-          incompleteList.push(`WS ${rIdx + 1} (${validCnt}/15)`);
+          incompleteRows.push(`WS ${rIdx + 1} (${validCnt}/15)`);
         }
 
         const tr = document.createElement('tr');
@@ -4351,7 +4719,7 @@
         const bcTag = rowBarcodes[rIdx] ? String(rowBarcodes[rIdx]) : '';
         if (bcTag.length >= 6) {
           tdWs.innerHTML = `<div>WS ${rIdx + 1}</div><div style="font-size:0.64rem; color:#67e8f9; font-family:var(--font-mono); font-weight:500;">..${bcTag.slice(-6)}</div>`;
-          tdWs.title = `Detected Barcode: ${bcTag}`;
+          tdWs.title = `Inspection Label: ${bcTag}`;
         } else {
           tdWs.textContent = `WS ${rIdx + 1}`;
         }
@@ -4362,11 +4730,12 @@
           const inp = document.createElement('input');
           inp.type = 'text';
           inp.className = 'cell-input';
-          inp.value = row[cIdx] !== undefined ? row[cIdx] : '';
+          const cellVal = row[cIdx] !== undefined ? String(row[cIdx]) : '';
+          inp.value = cellVal;
           inp.placeholder = '—';
 
-          const num = parseFloat(inp.value);
-          if (inp.value.trim() === '' || isNaN(num) || num < minV || num > maxV) {
+          const num = parseFloat(cellVal);
+          if (!cellVal.trim() || isNaN(num) || num < minVal || num > maxVal) {
             inp.classList.add('invalid');
           }
 
@@ -4418,13 +4787,13 @@
       } else {
         validationBanner.classList.remove('hidden', 'ok', 'warn');
         const decPlaces = getReferenceDecimalPlaces();
-        const sampleFmt = decPlaces === 1 ? '9.8' : '9.80';
-        if (incompleteList.length === 0) {
+        const exFmt = (9.8).toFixed(decPlaces);
+        if (incompleteRows.length === 0) {
           validationBanner.classList.add('ok');
-          validationBanner.textContent = `All ${totalWs} workstation row(s) (${totalWs} WS) valid • Auto Key-In Format: ${decPlaces} Decimal${decPlaces === 1 ? '' : 's'} (e.g. ${sampleFmt}).`;
+          validationBanner.textContent = `All ${totalWs} workstation row(s) (${totalWs} WS) valid • Auto Key-In Format: ${decPlaces} Decimal${decPlaces > 1 ? 's' : ''} (e.g. ${exFmt}).`;
         } else {
           validationBanner.classList.add('warn');
-          validationBanner.textContent = `Incomplete row(s) detected: ${incompleteList.join(', ')}. Fill missing values or click "Pad Missing T15 (Copy T14)".`;
+          validationBanner.textContent = `Incomplete row(s) detected: ${incompleteRows.join(', ')}. Fill missing values or click "Pad Missing T15 (Copy T14)".`;
         }
       }
 
@@ -4433,8 +4802,9 @@
 
     btnAddRow.addEventListener('click', () => {
       const dec = getReferenceDecimalPlaces();
-      const defVal = (9.9).toFixed(dec);
+      const defVal = (9.85).toFixed(dec);
       rowsData.push(Array(15).fill(defVal));
+      rowBarcodes.push('');
       processAllTabsData(true);
       renderTable();
       updateThicknessPythonCode();
@@ -4442,24 +4812,25 @@
     });
 
     btnPadT15.addEventListener('click', () => {
-      let padded = 0;
+      if (rowsData.length === 0) return;
+      let paddedCount = 0;
       rowsData.forEach((row) => {
-        for (let i = 1; i < 15; i++) {
-          if ((!row[i] || isNaN(parseFloat(row[i]))) && row[i - 1] && !isNaN(parseFloat(row[i - 1]))) {
-            row[i] = row[i - 1];
-            padded++;
+        let lastValid = '';
+        for (let i = 0; i < 15; i++) {
+          const v = parseFloat(row[i]);
+          if (!isNaN(v)) {
+            lastValid = row[i];
+          } else if (lastValid !== '') {
+            row[i] = lastValid;
+            paddedCount++;
           }
         }
       });
-      if (padded > 0) {
-        processAllTabsData(true);
-        renderTable();
-        updateThicknessPythonCode();
-        updateRpmPythonCode();
-        showToast(`Padded ${padded} missing cell(s) from adjacent point.`, 'success');
-      } else {
-        showToast('No missing trailing cells needed padding.', 'info');
-      }
+      processAllTabsData(true);
+      renderTable();
+      updateThicknessPythonCode();
+      updateRpmPythonCode();
+      showToast(paddedCount > 0 ? `Padded ${paddedCount} missing cell(s) using adjacent values.` : 'All rows already have 15 values.', 'info');
     });
 
     btnClearRows.addEventListener('click', () => {
@@ -4472,131 +4843,144 @@
       all8BarcodesT2T = [];
       all8BarcodesRpm = [];
       renderTable();
-      syncActiveTabDataView();
+      renderRandomizedPreviewCards();
+      renderRpmRandomizedPreviewCards();
+      renderFai50PreviewTable();
       updateThicknessPythonCode();
       updateRpmPythonCode();
     });
 
     // =========================================================
-    // 6. MULTI-TAB RANDOMIZATION ENGINE (TAB 1 RPM, TAB 2 T2T+RPM, TAB 3 FAI 50-PT)
+    // 6. MULTI-TAB RANDOMIZATION & FAI 15->50 LINEAR ENGINE
     // =========================================================
     function getSafeNumericRow(row) {
-      const validNums = row.map((v) => parseFloat(v)).filter((n) => !isNaN(n));
-      const fallback = validNums.length > 0 ? medianOfNumbers(validNums) : 9.9;
-      return Array.from({ length: 15 }, (_, idx) => {
-        const v = parseFloat(row[idx]);
-        return !isNaN(v) ? v : fallback;
-      });
+      const valid = [];
+      for (let i = 0; i < 15; i++) {
+        const v = parseFloat(row && row[i]);
+        if (!isNaN(v)) valid.push(v);
+      }
+      const fallback = valid.length > 0 ? medianOfNumbers(valid) : 9.85;
+      const out = [];
+      for (let i = 0; i < 15; i++) {
+        const v = parseFloat(row && row[i]);
+        out.push(!isNaN(v) ? v : fallback);
+      }
+      return out;
     }
 
-    function randomOffsetValue(baseVal, tol, decPlaces) {
-      const step = decPlaces === 1 ? 0.1 : 0.01;
-      const maxSteps = Math.max(0, Math.round(tol / step));
-      const deltaSteps = Math.floor(Math.random() * (maxSteps * 2 + 1)) - maxSteps;
-      const val = baseVal + deltaSteps * step;
-      return val.toFixed(decPlaces);
+    function pickRandomFormatted(baseVal, tol, decPlaces, prevStr = '') {
+      const unit = Math.pow(10, -decPlaces);
+      const maxSteps = Math.max(1, Math.round(tol / unit));
+      let chosen = baseVal.toFixed(decPlaces);
+      for (let attempt = 0; attempt < 10; attempt++) {
+        const stepOffset = Math.floor(Math.random() * (maxSteps * 2 + 1)) - maxSteps;
+        const candidate = Math.max(0.1, baseVal + stepOffset * unit).toFixed(decPlaces);
+        chosen = candidate;
+        if (!prevStr || candidate !== prevStr) break;
+      }
+      return chosen;
     }
 
-    // Zoned (±0.07): OS pool (idx 1..3), MID pool (idx 6..8), DS pool (idx 11..13)
+    // Zoned OS (T2-T4) / MID (T7-T9) / DS (T12-T14) 15-point matrix for Tab 1 & Tab 2 Table R
     function generateZonedMatrix(tol) {
       const decPlaces = getReferenceDecimalPlaces();
       return rowsData.map((row) => {
-        const nums = getSafeNumericRow(row);
-        const osPool = [nums[1], nums[2], nums[3]];
-        const midPool = [nums[6], nums[7], nums[8]];
-        const dsPool = [nums[11], nums[12], nums[13]];
+        const num = getSafeNumericRow(row);
+        const osPool = [num[1], num[2], num[3]];
+        const midPool = [num[6], num[7], num[8]];
+        const dsPool = [num[11], num[12], num[13]];
         const out = [];
-        for (let p = 0; p < 15; p++) {
-          const pool = p < 5 ? osPool : (p < 10 ? midPool : dsPool);
-          const pick = pool[Math.floor(Math.random() * pool.length)];
-          out.push(randomOffsetValue(pick, tol, decPlaces));
+        for (let i = 0; i < 15; i++) {
+          const pool = i < 5 ? osPool : (i < 10 ? midPool : dsPool);
+          const base = pool[Math.floor(Math.random() * pool.length)];
+          const valStr = pickRandomFormatted(base, tol, decPlaces, i > 0 ? out[i - 1] : '');
+          out.push(valStr);
         }
         return out;
       });
     }
 
-    // Same-Point Thickness-to-Thickness (±0.10): Ref[ws][p] ± tol
+    // Same-Point T1..T15 (±0.10) 15-point matrix for Tab 2 Table 3
     function generateSamePointMatrix(tol) {
       const decPlaces = getReferenceDecimalPlaces();
       return rowsData.map((row) => {
-        const nums = getSafeNumericRow(row);
-        return nums.map((val) => randomOffsetValue(val, tol, decPlaces));
+        const num = getSafeNumericRow(row);
+        const out = [];
+        for (let i = 0; i < 15; i++) {
+          const valStr = pickRandomFormatted(num[i], tol, decPlaces, i > 0 ? out[i - 1] : '');
+          out.push(valStr);
+        }
+        return out;
       });
     }
 
-    // Tab 3 FAI: 15-Point -> 50-Point Smooth Linear Interpolation with ZERO Consecutive Repeats
-    function generateFai50Matrix(jitter) {
+    // Tab 3 FAI: Linearly expands 15 reference points -> 50 anti-repeat points per WS
+    function generateFai50Matrix(tol) {
       const decPlaces = getReferenceDecimalPlaces();
-      const scale = decPlaces === 1 ? 10 : 100;
-      const minStepUnits = 1;
-      const maxJitterUnits = Math.max(2, Math.round(jitter * scale));
+      const unit = Math.pow(10, -decPlaces);
+      const scale = Math.round(1 / unit);
+      const radiusUnits = Math.max(2, Math.round(tol * scale));
+      const builtCols = [];
 
-      const outMatrix = [];
-
-      for (let wsIdx = 0; wsIdx < rowsData.length; wsIdx++) {
-        const nums15 = getSafeNumericRow(rowsData[wsIdx]);
-        const prevWsRow = wsIdx > 0 ? outMatrix[wsIdx - 1] : null;
-        const wsUnits = [];
+      rowsData.forEach((row, wsIdx) => {
+        const ref15 = getSafeNumericRow(row);
+        const prevCol = wsIdx > 0 ? builtCols[wsIdx - 1] : null;
+        const colUnits = [];
 
         for (let k = 0; k < 50; k++) {
           const pos = (k / 49) * 14;
           const idx0 = Math.min(13, Math.floor(pos));
           const frac = pos - idx0;
-          const interpVal = nums15[idx0] * (1 - frac) + nums15[idx0 + 1] * frac;
-          const centerUnits = Math.round(interpVal * scale);
+          const interp = ref15[idx0] * (1 - frac) + ref15[idx0 + 1] * frac;
+          const centerU = Math.round(interp * scale);
 
-          // Build candidate integer units within [center - maxJitterUnits, center + maxJitterUnits]
-          const candidates = [];
-          for (let d = -maxJitterUnits; d <= maxJitterUnits; d++) {
-            candidates.push(centerUnits + d);
-          }
+          const prev1 = k > 0 ? colUnits[k - 1] : null;
+          const prev2 = k > 1 ? colUnits[k - 2] : null;
+          const prev3 = k > 2 ? colUnits[k - 3] : null;
+          const leftWsU = prevCol ? Math.round(parseFloat(prevCol[k]) * scale) : null;
 
-          const prev1 = k >= 1 ? wsUnits[k - 1] : null;
-          const prev2 = k >= 2 ? wsUnits[k - 2] : null;
-          const prev3 = k >= 3 ? wsUnits[k - 3] : null;
-          const leftWsUnit = prevWsRow ? Math.round(parseFloat(prevWsRow[k]) * scale) : null;
+          let bestU = centerU;
+          let bestScore = -1e9;
 
-          // Filter strictly against consecutive repeat (cand !== prev1)
-          let pool = candidates.filter((cand) => cand !== prev1);
-          if (pool.length === 0) {
-            pool = [prev1 !== null ? prev1 + minStepUnits : centerUnits];
-          }
+          for (let d = -radiusUnits; d <= radiusUnits; d++) {
+            const candU = centerU + d;
+            if (candU <= 0) continue;
+            // Strict zero consecutive duplicates
+            if (prev1 !== null && candU === prev1) continue;
 
-          // Score each candidate: favor close tracking to linear curve, smooth step (1–3 units), avoid A-B-A ping-pong & cross-WS identical cells
-          const weighted = pool.map((cand) => {
-            let score = 100;
-            const distFromCurve = Math.abs(cand - centerUnits);
-            score -= distFromCurve * 12;
-
+            let score = (Math.random() - 0.5) * 2.4 - Math.abs(d) * 0.42;
+            // Smooth step transitions along linear curve
             if (prev1 !== null) {
-              const stepSize = Math.abs(cand - prev1);
-              if (stepSize > 3) score -= (stepSize - 3) * 16;
+              const stepDiff = Math.abs(candU - prev1);
+              if (stepDiff > Math.max(3, radiusUnits)) {
+                score -= (stepDiff - radiusUnits) * 1.35;
+              }
             }
-            if (prev2 !== null && cand === prev2) {
-              score -= 34; // discourage immediate A -> B -> A ping-pong
-            }
-            if (prev3 !== null && cand === prev3) {
-              score -= 14;
-            }
-            if (leftWsUnit !== null && cand === leftWsUnit) {
-              score -= 15; // encourage natural cross-WS variation
-            }
-            score += (Math.random() - 0.5) * 26;
-            return { cand, score };
-          });
+            // Anti-ping-pong oscillation (A -> B -> A or A -> B -> C -> A)
+            if (prev2 !== null && candU === prev2) score -= 4.5;
+            if (prev3 !== null && candU === prev3) score -= 1.8;
+            // Cross-workstation horizontal variety
+            if (leftWsU !== null && candU === leftWsU) score -= 1.4;
 
-          weighted.sort((a, b) => b.score - a.score);
-          const chosen = weighted[0].cand;
-          wsUnits.push(chosen);
+            if (score > bestScore) {
+              bestScore = score;
+              bestU = candU;
+            }
+          }
+
+          if (prev1 !== null && bestU === prev1) {
+            bestU = prev1 + (centerU >= prev1 ? 1 : -1);
+          }
+          colUnits.push(bestU);
         }
 
-        outMatrix.push(wsUnits.map((u) => (u / scale).toFixed(decPlaces)));
-      }
+        builtCols.push(colUnits.map((u) => (u / scale).toFixed(decPlaces)));
+      });
 
-      return outMatrix;
+      return builtCols;
     }
 
-    function processAllTabsData(forceRegen = false) {
+    function processAllTabsData(forceRegen = true) {
       if (rowsData.length === 0) {
         tab1RpmRowsData = [];
         fai50RowsData = [];
@@ -4618,15 +5002,15 @@
       if (forceRegen || tab1RpmRowsData.length !== rowsData.length) {
         tab1RpmRowsData = generateZonedMatrix(tol1);
       }
-
       if (forceRegen || fai50RowsData.length !== rowsData.length) {
         fai50RowsData = generateFai50Matrix(tol3);
       }
 
-      if (forceRegen || all8BarcodesT2T.length !== targetBarcodeCount || (all8BarcodesT2T[0] && all8BarcodesT2T[0].length !== rowsData.length)) {
+      const count = Math.max(1, targetBarcodeCount || 10);
+      if (forceRegen || all8BarcodesT2T.length !== count) {
         all8BarcodesT2T = [];
         all8BarcodesRpm = [];
-        for (let b = 0; b < targetBarcodeCount; b++) {
+        for (let b = 0; b < count; b++) {
           all8BarcodesT2T.push(generateSamePointMatrix(tol2));
           all8BarcodesRpm.push(generateZonedMatrix(tolR));
         }
@@ -4637,25 +5021,28 @@
 
     function processAllTabsIfNeeded() {
       if (rowsData.length === 0) return;
-      const needInit =
+      const count = Math.max(1, targetBarcodeCount || 10);
+      const mismatch =
         tab1RpmRowsData.length !== rowsData.length ||
         fai50RowsData.length !== rowsData.length ||
-        all8BarcodesT2T.length !== targetBarcodeCount ||
-        all8BarcodesRpm.length !== targetBarcodeCount;
-      if (needInit) {
+        all8BarcodesT2T.length !== count ||
+        (all8BarcodesT2T[0] && all8BarcodesT2T[0].length !== rowsData.length);
+      if (mismatch) {
         processAllTabsData(true);
       }
     }
 
     // =========================================================
-    // 7. BARCODE GENERATOR & 12:00 AM DATE RESET (TAB 2)
+    // 7. MAIN BARCODE & INSPECTION LABEL BY WS GENERATOR (TAB 2)
     // =========================================================
     function parseBarcodeParts(bc) {
       const clean = String(bc || '').trim().toUpperCase();
-      // Universal MES barcode pattern: 4th digit from the end is WS digit ([1-9]) + 3-digit sequence (\d{3})
-      const mWs = clean.match(/^([A-Z]{2,6}\d)(\d{6})([A-Z]{1,4})([1-9])(\d{3})$/);
+      // Pattern 1: Inspection Label by WS -> 4 digits after midCode: [1-9] (WS) + \d{3} (seq), e.g. WDW3261125AB1022
+      const mWs = clean.match(/^([A-Z]{2,6}\d)(\d{6})([A-Z]{1,4})([1-9])(\d{3})$/) ||
+                  (clean.length >= 10 ? clean.match(/^(.*?)(\d{6})([A-Z]{1,4})([1-9])(\d{3})$/) : null);
       if (mWs) {
         return {
+          isStructured: true,
           hasWsDigit: true,
           prefix: mWs[1],
           dateCode: mWs[2],
@@ -4665,21 +5052,26 @@
           seqNum: parseInt(mWs[5], 10)
         };
       }
-      const mTailWs = clean.length >= 10 ? clean.match(/^(.*?)(\d{6})([A-Z]{1,4})([1-9])(\d{3})$/) : null;
-      if (mTailWs) {
+      // Pattern 2: Main Barcode -> 3 digits after midCode (no WS digit), e.g. WDW3261125AB022 or WDW3261212AB025
+      const mMain = clean.match(/^([A-Z]{2,6}\d)(\d{6})([A-Z]{1,4})(\d{3})$/) ||
+                    (clean.length >= 9 ? clean.match(/^(.*?)(\d{6})([A-Z]{1,4})(\d{3})$/) : null);
+      if (mMain) {
         return {
-          hasWsDigit: true,
-          prefix: mTailWs[1],
-          dateCode: mTailWs[2],
-          midCode: mTailWs[3],
-          wsDigit: mTailWs[4],
-          seqStr: mTailWs[5],
-          seqNum: parseInt(mTailWs[5], 10)
+          isStructured: true,
+          hasWsDigit: false,
+          prefix: mMain[1],
+          dateCode: mMain[2],
+          midCode: mMain[3],
+          wsDigit: '',
+          seqStr: mMain[4],
+          seqNum: parseInt(mMain[4], 10)
         };
       }
+      // Pattern 3: Generic fallback barcode with trailing digits
       const mGen = clean.match(/^(.*?)(\d{1,5})$/);
       if (mGen) {
         return {
+          isStructured: false,
           hasWsDigit: false,
           head: mGen[1],
           seqStr: mGen[2],
@@ -4689,23 +5081,34 @@
       return null;
     }
 
+    // Converts either an Inspection Label (WDW3261125AB1022) or Main Barcode (WDW3261125AB022) to Main Barcode (WDW3261125AB022)
+    function toMainBarcode(bc) {
+      const parts = parseBarcodeParts(bc);
+      if (parts && parts.isStructured) {
+        return `${parts.prefix}${parts.dateCode}${parts.midCode}${parts.seqStr}`;
+      }
+      return String(bc || '').trim().toUpperCase();
+    }
+
+    // Increments sequence and outputs Main Barcode format (e.g. WDW3261125AB021 + 1 -> WDW3261125AB022)
     function incrementBarcode(baseBc, offset) {
       const parts = parseBarcodeParts(baseBc);
       if (!parts) return `${String(baseBc || 'BARCODE').trim()}_${offset}`;
       const nextNum = Math.max(0, parts.seqNum + offset);
       const padded = String(nextNum).padStart(parts.seqStr.length, '0');
-      if (parts.hasWsDigit) {
-        return `${parts.prefix}${parts.dateCode}${parts.midCode}${parts.wsDigit}${padded}`;
+      if (parts.isStructured) {
+        return `${parts.prefix}${parts.dateCode}${parts.midCode}${padded}`;
       }
       return `${parts.head}${padded}`;
     }
 
+    // Applies 12:00 AM date rollover and sequence reset in Main Barcode format (e.g. WDW3261126AB001)
     function applyDateAndResetBarcode(baseBc, newDate6, newSeqNum) {
       const parts = parseBarcodeParts(baseBc);
-      if (parts && parts.hasWsDigit) {
+      if (parts && parts.isStructured) {
         const dateUse = /^\d{6}$/.test(newDate6) ? newDate6 : parts.dateCode;
         const padded = String(newSeqNum).padStart(parts.seqStr.length, '0');
-        return `${parts.prefix}${dateUse}${parts.midCode}${parts.wsDigit}${padded}`;
+        return `${parts.prefix}${dateUse}${parts.midCode}${padded}`;
       }
       let updated = String(baseBc || '').trim().toUpperCase();
       if (/^\d{6}$/.test(newDate6)) {
@@ -4721,19 +5124,16 @@
     }
 
     function deriveMotherBarcode(bc) {
-      const parts = parseBarcodeParts(bc);
-      if (parts && parts.hasWsDigit) {
-        return `${parts.prefix}${parts.dateCode}${parts.midCode}${parts.seqStr}`;
-      }
-      return String(bc || '').trim();
+      return toMainBarcode(bc);
     }
 
+    // Derives Inspection Labels by WS (e.g. Main Barcode WDW3261125AB022 -> WS 1: WDW3261125AB1022 .. WS 5: WDW3261125AB5022)
     function deriveWsBarcodes(selectedBc, wsCount) {
       const count = Math.max(1, wsCount || 6);
       const parts = parseBarcodeParts(selectedBc);
       const list = [];
       for (let w = 1; w <= count; w++) {
-        if (parts && parts.hasWsDigit) {
+        if (parts && parts.isStructured) {
           list.push(`${parts.prefix}${parts.dateCode}${parts.midCode}${w}${parts.seqStr}`);
         } else {
           list.push(`${selectedBc}_WS${w}`);
@@ -4756,9 +5156,9 @@
     }
 
     function syncBarcodeCountLabels() {
-      barcodeSectionHeading.textContent = `Next ${targetBarcodeCount} Barcode Generator & 12:00 AM Date Reset`;
-      barcodeCountBadge.textContent = `Editable ${targetBarcodeCount} Barcodes`;
-      btnCopyAllBarcodes.textContent = `Copy All ${targetBarcodeCount} Barcodes`;
+      barcodeSectionHeading.textContent = `Next ${targetBarcodeCount} Main Barcode Generator & 12:00 AM Date Reset`;
+      barcodeCountBadge.textContent = `Editable ${targetBarcodeCount} Main Barcodes`;
+      btnCopyAllBarcodes.textContent = `Copy All ${targetBarcodeCount} Main Barcodes`;
       btnRegenBarcodes.textContent = `Regenerate +1..+${targetBarcodeCount}`;
       if (activeTab === 'tab2') {
         step1ModePill.textContent = `Tab 2: Thickness (${targetBarcodeCount} BC)`;
@@ -4767,7 +5167,9 @@
 
     function regenerateNextBarcodes(showMsg = false) {
       targetBarcodeCount = parseInt(cfgBarcodeCount.value, 10) || 10;
-      const base = cfgBaseBarcode.value.trim() || 'WDW3261125AB1021';
+      const rawBase = cfgBaseBarcode.value.trim() || 'WDW3261125AB021';
+      const base = toMainBarcode(rawBase);
+      cfgBaseBarcode.value = base;
       barcodeItems = [];
       for (let i = 0; i < targetBarcodeCount; i++) {
         barcodeItems.push({
@@ -4787,7 +5189,7 @@
       updateThicknessPythonCode();
       updateRpmPythonCode();
       if (showMsg) {
-        showToast(`Generated next ${targetBarcodeCount} sequential barcodes (#1 → #${targetBarcodeCount}).`, 'success');
+        showToast(`Generated next ${targetBarcodeCount} Main Barcodes (#1 → #${targetBarcodeCount}).`, 'success');
       }
     }
 
@@ -4885,15 +5287,15 @@
 
       const wsList = deriveWsBarcodes(activeBc, rowsData.length || 6);
       const buildChips = (container) => {
-        container.innerHTML = '';
+        container.innerHTML = '<span style="font-size:0.69rem; color:var(--text-secondary); font-weight:700; align-self:center; margin-right:4px;">Inspection Label by WS:</span>';
         wsList.forEach((wbc, idx) => {
           const chip = document.createElement('span');
           chip.className = 'ws-bc-chip';
           chip.textContent = `WS${idx + 1}: ${wbc}`;
-          chip.title = 'Click to copy workstation barcode';
+          chip.title = 'Click to copy WS Inspection Label';
           chip.addEventListener('click', () => {
             copyTextFallback(wbc);
-            showToast(`Copied WS ${idx + 1} Barcode: ${wbc}`, 'success');
+            showToast(`Copied WS ${idx + 1} Inspection Label: ${wbc}`, 'success');
           });
           container.appendChild(chip);
         });
@@ -5065,7 +5467,7 @@
       btnDownloadThicknessLabel.textContent = `Download ${fname}`;
 
       const wsCount = randomizedRowsData.length;
-      const activeBc = barcodeItems[selectedBarcodeIndex] ? barcodeItems[selectedBarcodeIndex].code : 'WDW3261125AB1022';
+      const activeBc = barcodeItems[selectedBarcodeIndex] ? toMainBarcode(barcodeItems[selectedBarcodeIndex].code) : 'WDW3261125AB022';
 
       if (activeTab === 'tab3') {
         const tol3 = parseFloat(cfgToleranceTab3.value) || 0.04;
@@ -5117,7 +5519,7 @@
         : `${wsCount} WS • 15 Pts (${decPlaces} Dec) • Zoned ±${tolVal.toFixed(2)}`;
 
       const headerTitle = isTab2
-        ? `${APP_NAME} — Tab 2 Table 3: Same-Point Thickness (±${tolVal.toFixed(2)}) | Barcode: ${activeBc}`
+        ? `${APP_NAME} — Tab 2 Table 3: Same-Point Thickness (±${tolVal.toFixed(2)}) | Main Barcode: ${activeBc}`
         : `${APP_NAME} — Tab 1: RPM Zoned Auto Key-In (OS/MID/DS ±${tolVal.toFixed(2)})`;
 
       const lines = [
@@ -5126,8 +5528,8 @@
 
       if (isTab2) {
         lines.push(
-          `SELECTED_BARCODE = "${activeBc}"`,
-          `WS_BARCODES = [${wsBarcodes.map((b) => `"${b}"`).join(', ')}]`,
+          `MAIN_BARCODE = "${activeBc}"`,
+          `WS_INSPECTION_LABELS = [${wsBarcodes.map((b) => `"${b}"`).join(', ')}]`,
           ''
         );
       }
@@ -5146,7 +5548,7 @@
 
       if (bcMode === 'single_start') {
         lines.push(
-          '    pyautogui.write(SELECTED_BARCODE, interval=0)',
+          '    pyautogui.write(MAIN_BARCODE, interval=0)',
           '    pyautogui.press("enter")',
           '    time.sleep(0.08)'
         );
@@ -5158,8 +5560,8 @@
 
       if (bcMode === 'per_ws') {
         lines.push(
-          '        if ws_idx < len(WS_BARCODES):',
-          '            pyautogui.write(WS_BARCODES[ws_idx], interval=0)',
+          '        if ws_idx < len(WS_INSPECTION_LABELS):',
+          '            pyautogui.write(WS_INSPECTION_LABELS[ws_idx], interval=0)',
           '            pyautogui.press("enter")',
           '            time.sleep(0.08)'
         );
@@ -5192,16 +5594,16 @@
       btnDownloadRpmLabel.textContent = `Download ${fname}`;
 
       const wsCount = randomizedRpmRowsData.length;
-      const activeBc = barcodeItems[selectedBarcodeIndex] ? barcodeItems[selectedBarcodeIndex].code : 'WDW3261125AB1022';
+      const activeBc = barcodeItems[selectedBarcodeIndex] ? toMainBarcode(barcodeItems[selectedBarcodeIndex].code) : 'WDW3261125AB022';
       const bcMode = cfgBcKeymodeR.value;
       const wsBarcodes = deriveWsBarcodes(activeBc, wsCount || 6);
 
       rpmCodeStats.textContent = `${wsCount} WS • Zoned ±${tolR.toFixed(2)} (${decPlaces} Dec) • ${activeBc}`;
 
       const lines = [
-        ...buildPythonHeaderAndAdmin(pauseVal, includeAdmin, `${APP_NAME} — Tab 2 Table R: Key RPM Zoned (±${tolR.toFixed(2)}, Same as Tab 1) | Barcode: ${activeBc}`),
-        `SELECTED_BARCODE = "${activeBc}"`,
-        `WS_BARCODES = [${wsBarcodes.map((b) => `"${b}"`).join(', ')}]`,
+        ...buildPythonHeaderAndAdmin(pauseVal, includeAdmin, `${APP_NAME} — Tab 2 Table R: Key RPM Zoned (±${tolR.toFixed(2)}, Same as Tab 1) | Main Barcode: ${activeBc}`),
+        `MAIN_BARCODE = "${activeBc}"`,
+        `WS_INSPECTION_LABELS = [${wsBarcodes.map((b) => `"${b}"`).join(', ')}]`,
         '',
         `# --- 1. PRE-RANDOMIZED ZONED KEY RPM DATA (${wsCount} WS × 15 POINTS) ---`,
         ...formatPythonStringMatrix(randomizedRpmRowsData, 'thickness_data'),
@@ -5216,7 +5618,7 @@
 
       if (bcMode === 'single_start') {
         lines.push(
-          '    pyautogui.write(SELECTED_BARCODE, interval=0)',
+          '    pyautogui.write(MAIN_BARCODE, interval=0)',
           '    pyautogui.press("enter")',
           '    time.sleep(0.08)'
         );
@@ -5225,8 +5627,8 @@
       lines.push('    for ws_idx, ws_row in enumerate(all_data):');
       if (bcMode === 'per_ws') {
         lines.push(
-          '        if ws_idx < len(WS_BARCODES):',
-          '            pyautogui.write(WS_BARCODES[ws_idx], interval=0)',
+          '        if ws_idx < len(WS_INSPECTION_LABELS):',
+          '            pyautogui.write(WS_INSPECTION_LABELS[ws_idx], interval=0)',
           '            pyautogui.press("enter")',
           '            time.sleep(0.08)'
         );
@@ -5467,7 +5869,7 @@
     const btnWeightMidnightReset = document.getElementById('btn-weight-midnight-reset');
     const btnWeightCopyBarcodes = document.getElementById('btn-weight-copy-barcodes');
     const weightBarcodeList = document.getElementById('weight-barcode-list');
-
+    const weightWsInspectionChips = document.getElementById('weight-ws-inspection-chips');
     const cfgWeightPause = document.getElementById('cfg-weight-pause');
     const cfgWeightAutoAdmin = document.getElementById('cfg-weight-auto-admin');
     const weightFilenameLabel = document.getElementById('weight-filename-label');
@@ -5967,7 +6369,9 @@
     }
 
     function regenerateWeightBarcodes(showMsg = false) {
-      const base = cfgWeightBaseBc.value.trim() || 'WDW3261206AB1018';
+      const rawBase = cfgWeightBaseBc.value.trim() || 'WDW3261206AB018';
+      const base = toMainBarcode(rawBase);
+      cfgWeightBaseBc.value = base;
       weightBarcodes = [];
       for (let i = 0; i < 10; i++) {
         weightBarcodes.push({
@@ -5980,10 +6384,11 @@
       generateAll10WeightDatasets();
       renderWeightBarcodeList();
       updateWeightPythonCode();
-      if (showMsg) showToast('Generated Next 10 Weight Barcodes & randomized 10 datasets!', 'success');
+      if (showMsg) showToast('Generated Next 10 Main Barcodes & randomized 10 Weight datasets!', 'success');
     }
 
     function renderWeightBarcodeList() {
+      if (!weightBarcodeList) return;
       weightBarcodeList.innerHTML = '';
       weightBarcodes.forEach((item, idx) => {
         const rowDiv = document.createElement('div');
@@ -6006,17 +6411,17 @@
         });
         rowDiv.appendChild(inp);
 
-        const btnSelect = document.createElement('button');
-        btnSelect.type = 'button';
-        btnSelect.className = `btn btn-mini btn-stream ${idx === weightSelectedBcIdx ? 'active' : ''}`;
-        btnSelect.textContent = idx === weightSelectedBcIdx ? 'Active ✓' : '→ Key-In';
-        btnSelect.addEventListener('click', () => {
+        const btnStream = document.createElement('button');
+        btnStream.type = 'button';
+        btnStream.className = `btn btn-mini btn-stream ${idx === weightSelectedBcIdx ? 'active' : ''}`;
+        btnStream.textContent = idx === weightSelectedBcIdx ? 'Selected ✓' : '→ Key-In';
+        btnStream.addEventListener('click', () => {
           weightSelectedBcIdx = idx;
           renderWeightBarcodeList();
           updateWeightPythonCode();
-          showToast(`Loaded Random Weight Barcode #${idx + 1} (${weightBarcodes[idx].code}) into Python!`, 'success');
+          showToast(`Selected Weight Main Barcode #${idx + 1}: ${weightBarcodes[idx].code}`, 'success');
         });
-        rowDiv.appendChild(btnSelect);
+        rowDiv.appendChild(btnStream);
 
         const btnCascade = document.createElement('button');
         btnCascade.type = 'button';
@@ -6030,20 +6435,43 @@
           }
           renderWeightBarcodeList();
           updateWeightPythonCode();
+          showToast(`Cascaded Weight Main Barcodes downward from #${idx + 1}.`, 'info');
         });
         rowDiv.appendChild(btnCascade);
 
         const btnCopy = document.createElement('button');
         btnCopy.type = 'button';
-        btnCopy.className = 'btn btn-outline-cyan btn-mini';
+        btnCopy.className = 'btn btn-outline-amber btn-mini';
         btnCopy.textContent = 'Copy';
         btnCopy.addEventListener('click', () => {
           copyTextFallback(weightBarcodes[idx].code);
-          showToast(`Copied Weight Barcode #${idx + 1}: ${weightBarcodes[idx].code}`, 'success');
+          showToast(`Copied #${idx + 1}: ${weightBarcodes[idx].code}`, 'success');
         });
         rowDiv.appendChild(btnCopy);
 
         weightBarcodeList.appendChild(rowDiv);
+      });
+    }
+
+    function renderWeightInspectionChips() {
+      if (!weightWsInspectionChips) return;
+      const activeMain = weightBarcodes[weightSelectedBcIdx] ? weightBarcodes[weightSelectedBcIdx].code : '';
+      if (!activeMain) {
+        weightWsInspectionChips.innerHTML = '';
+        return;
+      }
+      const wsLabels = deriveWsBarcodes(activeMain, weightRowsData.length || 6);
+      weightWsInspectionChips.innerHTML = '<span style="font-size:0.69rem; color:#fde68a; font-weight:700; align-self:center; margin-right:4px;">Inspection Label by WS:</span>';
+      wsLabels.forEach((lbl, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'ws-bc-chip';
+        chip.textContent = `WS${idx + 1}: ${lbl}`;
+        chip.title = 'Click to copy WS Inspection Label';
+        chip.addEventListener('click', () => {
+          copyTextFallback(lbl);
+          showToast(`Copied WS ${idx + 1} Inspection Label: ${lbl}`, 'success');
+        });
+        weightWsInspectionChips.appendChild(chip);
       });
     }
 
@@ -6263,6 +6691,7 @@
 
       weightPythonPreview.textContent = lines.join('\n');
       renderQuickCardsForMatrix(weightQuickCopyGrid, activeMatrix, 'Pts');
+      renderWeightInspectionChips();
     }
 
     function setWeightFunctionMode(mode) {
@@ -6371,6 +6800,981 @@
     });
 
     // =========================================================
+    // 9B. TAB 5 DEDICATED MODULE: AIR PERMEABILITY (SEPARATE IMAGE & DATA)
+    //     - Auto-detects 7 points/WS (or N points/WS) & sorts WS 1..N via 4th-from-last barcode digit
+    //     - Function 1: Exact Same Data as Image Provided
+    //     - Function 2: Random Data for Next 10 Main Barcodes + Graph
+    // =========================================================
+    const btnAirPaste = document.getElementById('btn-air-paste');
+    const btnAirBrowse = document.getElementById('btn-air-browse');
+    const airFileInput = document.getElementById('air-file-input');
+    const airDropZone = document.getElementById('air-drop-zone');
+    const airDropEmpty = document.getElementById('air-drop-empty');
+    const airPreviewWrapper = document.getElementById('air-preview-wrapper');
+    const airImagePreview = document.getElementById('air-image-preview');
+    const airImageMeta = document.getElementById('air-image-meta');
+    const btnAirClearImage = document.getElementById('btn-air-clear-image');
+    const airOcrProgressBox = document.getElementById('air-ocr-progress-box');
+    const airOcrStatusText = document.getElementById('air-ocr-status-text');
+    const airOcrPercentText = document.getElementById('air-ocr-percent-text');
+    const airOcrProgressBar = document.getElementById('air-ocr-progress-bar');
+    const cfgAirFixBlue = document.getElementById('cfg-air-fix-blue');
+    const cfgAirRecoverDecimals = document.getElementById('cfg-air-recover-decimals');
+    const cfgAirShowPreprocessed = document.getElementById('cfg-air-show-preprocessed');
+    const airFilterMin = document.getElementById('air-filter-min');
+    const airFilterMax = document.getElementById('air-filter-max');
+    const btnAirRunOcr = document.getElementById('btn-air-run-ocr');
+    const airRawOcrOutput = document.getElementById('air-raw-ocr-output');
+
+    const airWsBadge = document.getElementById('air-ws-badge');
+    const btnAirLoadSample = document.getElementById('btn-air-load-sample');
+    const btnAirAddRow = document.getElementById('btn-air-add-row');
+    const btnAirPadMissing = document.getElementById('btn-air-pad-missing');
+    const btnAirClearRows = document.getElementById('btn-air-clear-rows');
+    const airValidationBanner = document.getElementById('air-validation-banner');
+    const airTableHead = document.getElementById('air-table-head');
+    const airTableBody = document.getElementById('air-table-body');
+
+    const airOutputTitle = document.getElementById('air-output-title');
+    const airOutputDesc = document.getElementById('air-output-desc');
+    const btnAirOpenGraph = document.getElementById('btn-air-open-graph');
+    const btnAirRerandomize = document.getElementById('btn-air-rerandomize');
+    const btnAirCopyCode = document.getElementById('btn-air-copy-code');
+    const btnAirDownloadPy = document.getElementById('btn-air-download-py');
+    const btnAirDownloadLabel = document.getElementById('btn-air-download-label');
+
+    const btnAirFnExact = document.getElementById('btn-air-fn-exact');
+    const btnAirFnRandom10 = document.getElementById('btn-air-fn-random10');
+    const airRandom10Panel = document.getElementById('air-random10-panel');
+    const cfgAirBaseBc = document.getElementById('cfg-air-base-bc');
+    const cfgAirTol = document.getElementById('cfg-air-tol');
+    const cfgAirNewDate = document.getElementById('cfg-air-new-date');
+    const cfgAirResetSlot = document.getElementById('cfg-air-reset-slot');
+    const btnAirMidnightReset = document.getElementById('btn-air-midnight-reset');
+    const btnAirCopyBarcodes = document.getElementById('btn-air-copy-barcodes');
+    const airBarcodeList = document.getElementById('air-barcode-list');
+    const airWsInspectionChips = document.getElementById('air-ws-inspection-chips');
+    const cfgAirPause = document.getElementById('cfg-air-pause');
+    const cfgAirAutoAdmin = document.getElementById('cfg-air-auto-admin');
+    const airFilenameLabel = document.getElementById('air-filename-label');
+    const airCodeStats = document.getElementById('air-code-stats');
+    const airPythonPreview = document.getElementById('air-python-preview');
+    const airQuickCopyGrid = document.getElementById('air-quick-copy-grid');
+
+    function getAirDecimalPlaces() {
+      let dec0 = 0;
+      let dec1 = 0;
+      let dec2 = 0;
+      for (const row of airRowsData) {
+        if (!Array.isArray(row)) continue;
+        for (let i = 0; i < airPointsPerWs; i++) {
+          const s = String(row[i] !== undefined ? row[i] : '').trim();
+          if (!s || isNaN(parseFloat(s))) continue;
+          const dot = s.indexOf('.');
+          if (dot === -1) dec0++;
+          else {
+            const len = s.slice(dot + 1).replace(/[^0-9]/g, '').length;
+            if (len === 1) dec1++;
+            else if (len >= 2) dec2++;
+          }
+        }
+      }
+      if (dec2 > dec1 && dec2 > dec0) return 2;
+      if (dec0 > 0 && dec1 === 0 && dec2 === 0) return 0;
+      return 1;
+    }
+
+    function handleAirImageFile(file) {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        showToast('Please paste or select a valid Air Permeability screenshot image.', 'warning');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        const img = new Image();
+        img.onload = () => {
+          airUploadedImg = img;
+          airOriginalDataUrl = dataUrl;
+          airPreprocessedDataUrl = '';
+          airImagePreview.src = dataUrl;
+          airImageMeta.textContent = `${file.name || 'air-screenshot.png'} (${img.naturalWidth} × ${img.naturalHeight} px)`;
+          airDropEmpty.classList.add('hidden');
+          airPreviewWrapper.classList.remove('hidden');
+          btnAirRunOcr.disabled = false;
+          runAirOCR();
+        };
+        img.onerror = () => showToast('Could not load Air Permeability image.', 'error');
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    btnAirBrowse.addEventListener('click', () => {
+      airFileInput.value = '';
+      airFileInput.click();
+    });
+
+    airFileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleAirImageFile(e.target.files[0]);
+      }
+    });
+
+    airDropZone.addEventListener('click', (e) => {
+      if (e.target === btnAirClearImage || btnAirClearImage.contains(e.target)) return;
+      airFileInput.value = '';
+      airFileInput.click();
+    });
+
+    airDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      airDropZone.classList.add('drag-over');
+    });
+
+    airDropZone.addEventListener('dragleave', () => {
+      airDropZone.classList.remove('drag-over');
+    });
+
+    airDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      airDropZone.classList.remove('drag-over');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleAirImageFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    btnAirClearImage.addEventListener('click', (e) => {
+      e.stopPropagation();
+      airUploadedImg = null;
+      airOriginalDataUrl = '';
+      airPreprocessedDataUrl = '';
+      airImagePreview.src = '';
+      airPreviewWrapper.classList.add('hidden');
+      airDropEmpty.classList.remove('hidden');
+      airOcrProgressBox.classList.add('hidden');
+      btnAirRunOcr.disabled = true;
+    });
+
+    cfgAirShowPreprocessed.addEventListener('change', () => {
+      if (!airOriginalDataUrl) return;
+      airImagePreview.src = (cfgAirShowPreprocessed.checked && airPreprocessedDataUrl)
+        ? airPreprocessedDataUrl
+        : airOriginalDataUrl;
+    });
+
+    btnAirPaste.addEventListener('click', async () => {
+      if (navigator.clipboard && typeof navigator.clipboard.read === 'function') {
+        try {
+          const items = await navigator.clipboard.read();
+          for (const item of items) {
+            const imgType = item.types.find((t) => t.startsWith('image/'));
+            if (imgType) {
+              const blob = await item.getType(imgType);
+              handleAirImageFile(new File([blob], 'air-paste.png', { type: imgType }));
+              return;
+            }
+          }
+          showToast('No image found in clipboard. Copy an Air screenshot first, then press Ctrl+V.', 'warning');
+          return;
+        } catch (err) {
+          airDropZone.focus();
+          showToast('Press Ctrl+V on your keyboard while on Tab 5 to paste your Air screenshot.', 'info');
+          return;
+        }
+      }
+      airDropZone.focus();
+      showToast('Press Ctrl+V on your keyboard while on Tab 5 to paste your Air screenshot.', 'info');
+    });
+
+    function parseOcrRowsForAir(rawText, minAir, maxAir, recoverDec) {
+      if (!rawText) return [];
+      const lines = rawText.split(/\r?\n/);
+
+      // Detect global decimal style (1-decimal e.g. 48.2 / 59.0 vs 2-decimal vs integer)
+      let dec1Hits = 0;
+      let dec2Hits = 0;
+      const explicitVals = [];
+      for (const rl of lines) {
+        const { cleanedLine } = extractAndStripBarcodesFromLine(rl);
+        const joined = cleanedLine.replace(/(\d)\s*[.,]\s*(\d{1,2})\b/g, '$1.$2');
+        const matches = joined.match(/\b\d{1,3}\.\d{1,2}\b/g) || [];
+        for (const m of matches) {
+          const v = parseFloat(m);
+          if (v >= minAir && v <= maxAir) {
+            explicitVals.push(v);
+            const dLen = (m.split('.')[1] || '').length;
+            if (dLen === 1) dec1Hits++;
+            else if (dLen === 2) dec2Hits++;
+          }
+        }
+      }
+      const tableDecPlaces = dec2Hits > dec1Hits ? 2 : 1;
+      const globalMed = medianOfNumbers(explicitVals) || 55.0;
+
+      const extractedItems = [];
+
+      for (const rawLine of lines) {
+        if (!rawLine || !rawLine.trim()) continue;
+        if (/air\s*permeabil|large\s*cut|labels|inspection/i.test(rawLine) && !/WDW/i.test(rawLine)) {
+          const numCnt = (rawLine.match(/\d+\.\d+/g) || []).length;
+          if (numCnt < 3) continue;
+        }
+
+        const { cleanedLine, wsDigit, primaryBarcode } = extractAndStripBarcodesFromLine(rawLine);
+        let line = cleanedLine
+          .replace(/WDW[\/\\|]?[0-9A-Za-z]{6,20}/gi, ' ')
+          .replace(/(\d)\s*[.,]\s*(\d)/g, '$1.$2');
+
+        const rawTokens = line.trim().split(/\s+/);
+        const candidates = [];
+
+        for (const tok of rawTokens) {
+          if (!tok || /:/.test(tok) || /\d+\.\d{5,}/.test(tok)) continue;
+          if (/[A-Za-z]{2,}/.test(tok)) continue;
+
+          const cleaned = tok
+            .replace(/[|\\/]/g, '1')
+            .replace(/[OoQD]/g, '0')
+            .replace(/[gq]/g, '9')
+            .replace(/[Ss]/g, '5')
+            .replace(/[Bb]/g, '8')
+            .replace(/[^0-9.]/g, '');
+
+          if (!cleaned || cleaned === '.') continue;
+
+          if ((cleaned.match(/\./g) || []).length >= 2) {
+            const sub = cleaned.match(/\d{2,3}\.\d{1,2}/g);
+            if (sub && sub.length >= 2) {
+              sub.forEach((sm) => candidates.push(sm));
+              continue;
+            }
+          }
+          candidates.push(cleaned);
+        }
+
+        const anchorNums = [];
+        for (const c of candidates) {
+          if (/^\d{1,3}\.\d{1,2}$/.test(c)) {
+            const v = parseFloat(c);
+            if (v >= minAir && v <= maxAir) anchorNums.push(v);
+          }
+        }
+        if (anchorNums.length < 2 && candidates.length < 4) continue;
+        const rowMed = medianOfNumbers(anchorNums) || globalMed;
+
+        const rowValues = [];
+        for (const s of candidates) {
+          let resolved = null;
+          if (/^\d{1,3}\.\d{1,2}$/.test(s)) {
+            const v = parseFloat(s);
+            if (v >= minAir && v <= maxAir) {
+              resolved = v;
+            }
+          } else if (recoverDec && /^\d{3,4}$/.test(s)) {
+            // e.g. "482" -> 48.2, "590" -> 59.0, "1452" -> 145.2 when dot is missed
+            const c1 = parseFloat(`${s.slice(0, -1)}.${s.slice(-1)}`);
+            const c2 = parseFloat(`${s.slice(0, -2)}.${s.slice(-2)}`);
+            const ok1 = c1 >= minAir && c1 <= maxAir;
+            const ok2 = c2 >= minAir && c2 <= maxAir;
+            if (ok1 && ok2) {
+              resolved = Math.abs(c1 - rowMed) <= Math.abs(c2 - rowMed) ? c1 : c2;
+            } else if (ok1 && Math.abs(c1 - rowMed) <= 35) {
+              resolved = c1;
+            } else if (ok2 && Math.abs(c2 - rowMed) <= 35) {
+              resolved = c2;
+            }
+          } else if (!recoverDec && /^\d{2,3}$/.test(s)) {
+            const v = parseFloat(s);
+            if (v >= minAir && v <= maxAir) resolved = v;
+          }
+
+          if (resolved !== null && !isNaN(resolved)) {
+            rowValues.push(resolved.toFixed(tableDecPlaces));
+          }
+        }
+
+        if (rowValues.length >= 3) {
+          extractedItems.push({
+            vals: rowValues,
+            wsDigit,
+            barcode: primaryBarcode
+          });
+        }
+      }
+
+      if (extractedItems.length === 0) return [];
+
+      // Determine target column count (normally 7 Air points per WS as in MES Air Permeability table)
+      const lengths = extractedItems.map((it) => it.vals.length);
+      const maxCols = Math.min(15, Math.max(...lengths));
+      const targetCols = maxCols >= 7 ? maxCols : Math.max(3, maxCols);
+
+      const sortedItems = sortExtractedWsItems(extractedItems);
+      const outRows = sortedItems.map((it) => {
+        const capped = it.vals.slice(0, targetCols);
+        while (capped.length < targetCols) capped.push('');
+        return capped;
+      });
+      outRows.barcodes = sortedItems.map((it) => it.barcode || '');
+      outRows.pointCount = targetCols;
+      return outRows;
+    }
+
+    function countValidAirCells(matrix) {
+      if (!Array.isArray(matrix)) return 0;
+      let cnt = 0;
+      for (const r of matrix) {
+        if (!Array.isArray(r)) continue;
+        for (const cell of r) {
+          if (cell !== '' && !isNaN(parseFloat(cell))) cnt++;
+        }
+      }
+      return cnt;
+    }
+
+    async function runAirOCR() {
+      if (!airUploadedImg || isAirOcrRunning) return;
+      if (typeof window.Tesseract === 'undefined') {
+        showToast('Tesseract.js CDN unavailable.', 'error');
+        return;
+      }
+
+      isAirOcrRunning = true;
+      btnAirRunOcr.disabled = true;
+      airOcrProgressBox.classList.remove('hidden');
+      airOcrStatusText.textContent = 'Preprocessing Air Permeability screenshot...';
+      airOcrPercentText.textContent = '8%';
+      airOcrProgressBar.style.width = '8%';
+
+      try {
+        const minAir = parseFloat(airFilterMin.value) || 10.0;
+        const maxAir = parseFloat(airFilterMax.value) || 300.0;
+        const fixBlue = cfgAirFixBlue.checked;
+        const recoverDec = cfgAirRecoverDecimals.checked;
+
+        const prepUrl = preprocessImageForOCR(airUploadedImg, {
+          fixBlue,
+          sharpenAmount: 0.48,
+          compressGaps: true
+        });
+        airPreprocessedDataUrl = prepUrl;
+        airImagePreview.src = cfgAirShowPreprocessed.checked ? airPreprocessedDataUrl : airOriginalDataUrl;
+
+        const worker = await Tesseract.createWorker('eng', 1, {
+          logger: (m) => {
+            if (m && typeof m.progress === 'number') {
+              const pct = Math.max(10, Math.min(98, Math.round(m.progress * 100)));
+              airOcrStatusText.textContent = m.status ? `Air OCR: ${m.status}...` : 'Reading Air cells...';
+              airOcrPercentText.textContent = `${pct}%`;
+              airOcrProgressBar.style.width = `${pct}%`;
+            }
+          }
+        });
+
+        await worker.setParameters({
+          tessedit_pageseg_mode: '6',
+          preserve_interword_spaces: '1'
+        });
+
+        const res1 = await worker.recognize(prepUrl);
+        let rawText = (res1 && res1.data && res1.data.text) ? res1.data.text : '';
+        let parsed = parseOcrRowsForAir(rawText, minAir, maxAir, recoverDec);
+
+        if (res1 && res1.data && Array.isArray(res1.data.words) && res1.data.words.length > 0) {
+          const bboxText1 = reconstructTextFromWords(res1.data.words);
+          const bboxParsed1 = parseOcrRowsForAir(bboxText1, minAir, maxAir, recoverDec);
+          const sRaw1 = countValidAirCells(parsed) + (parsed.barcodes ? parsed.barcodes.filter(Boolean).length * 2 : 0);
+          const sBox1 = countValidAirCells(bboxParsed1) + (bboxParsed1.barcodes ? bboxParsed1.barcodes.filter(Boolean).length * 2 : 0);
+          if (sBox1 > sRaw1) {
+            parsed = bboxParsed1;
+            rawText = bboxText1;
+          }
+        }
+
+        const ptTarget = parsed.pointCount || 7;
+        const needsPass2 =
+          parsed.length === 0 ||
+          parsed.some((r) => r.filter((x) => x !== '').length < ptTarget);
+
+        if (needsPass2) {
+          airOcrStatusText.textContent = 'Running Pass 2 Air precision refinement...';
+          const altUrl = preprocessImageForOCR(airUploadedImg, {
+            fixBlue,
+            sharpenAmount: 0.25,
+            compressGaps: false
+          });
+          const res2 = await worker.recognize(altUrl);
+          let raw2 = (res2 && res2.data && res2.data.text) ? res2.data.text : '';
+          let parsed2 = parseOcrRowsForAir(raw2, minAir, maxAir, recoverDec);
+
+          if (res2 && res2.data && Array.isArray(res2.data.words) && res2.data.words.length > 0) {
+            const bboxText2 = reconstructTextFromWords(res2.data.words);
+            const bboxParsed2 = parseOcrRowsForAir(bboxText2, minAir, maxAir, recoverDec);
+            if (countValidAirCells(bboxParsed2) > countValidAirCells(parsed2)) {
+              parsed2 = bboxParsed2;
+              raw2 = bboxText2;
+            }
+          }
+
+          if (countValidAirCells(parsed2) > countValidAirCells(parsed)) {
+            parsed = parsed2;
+            rawText += '\n--- [Pass 2] ---\n' + raw2;
+          } else if (parsed2.length === parsed.length) {
+            for (let i = 0; i < parsed.length; i++) {
+              if (parsed2[i].filter(Boolean).length > parsed[i].filter(Boolean).length) {
+                parsed[i] = parsed2[i];
+              }
+            }
+          }
+        }
+
+        await worker.terminate();
+
+        airRawOcrOutput.textContent = rawText || '(Empty Air OCR output)';
+
+        const bc = extractBarcodeFromRawText(rawText);
+        if (bc) {
+          cfgAirBaseBc.value = bc;
+          regenerateAirBarcodes(false);
+        }
+
+        if (parsed.length > 0) {
+          airPointsPerWs = parsed.pointCount || parsed[0].length || 7;
+          airRowsData = parsed;
+          airRowBarcodes = Array.isArray(parsed.barcodes) ? parsed.barcodes : [];
+          generateAll10AirDatasets();
+          renderAirTable();
+          updateAirPythonCode();
+          const fullCnt = airRowsData.filter((r) => r.filter((c) => c !== '' && !isNaN(parseFloat(c))).length === airPointsPerWs).length;
+          showToast(
+            `Air OCR Complete: ${airRowsData.length} WS × ${airPointsPerWs} Pts detected (${fullCnt}/${airRowsData.length} complete)!`,
+            fullCnt === airRowsData.length ? 'success' : 'warning'
+          );
+        } else {
+          showToast('No valid Air Permeability rows detected. Check Min/Max Air filters or inspect Raw Air OCR Output.', 'warning');
+        }
+
+        airOcrStatusText.textContent = 'Air OCR Complete!';
+        airOcrPercentText.textContent = '100%';
+        airOcrProgressBar.style.width = '100%';
+      } catch (err) {
+        console.error('Air OCR error:', err);
+        showToast(`Air OCR failed: ${err && err.message ? err.message : 'Error'}`, 'error');
+      } finally {
+        isAirOcrRunning = false;
+        btnAirRunOcr.disabled = !airUploadedImg;
+      }
+    }
+
+    btnAirRunOcr.addEventListener('click', () => runAirOCR());
+
+    function generateSingleRandomAirMatrix(tol) {
+      const decPlaces = getAirDecimalPlaces();
+      const step = Math.pow(10, -decPlaces);
+      const maxSteps = Math.max(1, Math.round(tol / step));
+      const ptCols = Math.max(1, airPointsPerWs || 7);
+
+      return airRowsData.map((row) => {
+        const validNums = row.map((v) => parseFloat(v)).filter((n) => !isNaN(n));
+        const fallback = validNums.length > 0 ? medianOfNumbers(validNums) : 58.0;
+        const out = [];
+        for (let i = 0; i < ptCols; i++) {
+          const base = !isNaN(parseFloat(row[i])) ? parseFloat(row[i]) : fallback;
+          let candidateStr = base.toFixed(decPlaces);
+          for (let attempt = 0; attempt < 10; attempt++) {
+            const delta = (Math.floor(Math.random() * (maxSteps * 2 + 1)) - maxSteps) * step;
+            candidateStr = Math.max(1.0, base + delta).toFixed(decPlaces);
+            if (i === 0 || candidateStr !== out[i - 1]) break;
+          }
+          out.push(candidateStr);
+        }
+        return out;
+      });
+    }
+
+    function generateAll10AirDatasets() {
+      const tol = Math.max(0, parseFloat(cfgAirTol.value) || 1.5);
+      airAll10Datasets = [];
+      if (airRowsData.length === 0) return;
+      for (let b = 0; b < 10; b++) {
+        airAll10Datasets.push(generateSingleRandomAirMatrix(tol));
+      }
+    }
+
+    function regenerateAirBarcodes(showMsg = false) {
+      const rawBase = cfgAirBaseBc.value.trim() || 'WDW3261213AB005';
+      const base = toMainBarcode(rawBase);
+      cfgAirBaseBc.value = base;
+      airBarcodes = [];
+      for (let i = 0; i < 10; i++) {
+        airBarcodes.push({
+          code: incrementBarcode(base, i + 1),
+          rollover: false
+        });
+      }
+      if (airSelectedBcIdx >= 10) airSelectedBcIdx = 0;
+      populateResetSlotDropdown(cfgAirResetSlot, 10);
+      generateAll10AirDatasets();
+      renderAirBarcodeList();
+      updateAirPythonCode();
+      if (showMsg) showToast('Generated Next 10 Main Barcodes & randomized 10 Air datasets!', 'success');
+    }
+
+    function renderAirBarcodeList() {
+      if (!airBarcodeList) return;
+      airBarcodeList.innerHTML = '';
+      airBarcodes.forEach((item, idx) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'barcode-row';
+        if (item.rollover) rowDiv.classList.add('rollover-highlight');
+        if (idx === airSelectedBcIdx) rowDiv.classList.add('active-stream');
+
+        const badge = document.createElement('span');
+        badge.className = 'barcode-idx';
+        badge.textContent = `#${idx + 1}`;
+        rowDiv.appendChild(badge);
+
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'barcode-input';
+        inp.value = item.code;
+        inp.addEventListener('input', (ev) => {
+          airBarcodes[idx].code = ev.target.value.trim();
+          updateAirPythonCode();
+        });
+        rowDiv.appendChild(inp);
+
+        const btnStream = document.createElement('button');
+        btnStream.type = 'button';
+        btnStream.className = `btn btn-mini btn-stream ${idx === airSelectedBcIdx ? 'active' : ''}`;
+        btnStream.textContent = idx === airSelectedBcIdx ? 'Selected ✓' : '→ Key-In';
+        btnStream.addEventListener('click', () => {
+          airSelectedBcIdx = idx;
+          renderAirBarcodeList();
+          updateAirPythonCode();
+          showToast(`Selected Air Main Barcode #${idx + 1}: ${airBarcodes[idx].code}`, 'success');
+        });
+        rowDiv.appendChild(btnStream);
+
+        const btnCascade = document.createElement('button');
+        btnCascade.type = 'button';
+        btnCascade.className = 'btn btn-secondary btn-mini';
+        btnCascade.textContent = 'Cascade ↓';
+        btnCascade.disabled = idx === airBarcodes.length - 1;
+        btnCascade.addEventListener('click', () => {
+          const anchor = airBarcodes[idx].code;
+          for (let j = idx + 1; j < airBarcodes.length; j++) {
+            airBarcodes[j].code = incrementBarcode(anchor, j - idx);
+          }
+          renderAirBarcodeList();
+          updateAirPythonCode();
+          showToast(`Cascaded Air Main Barcodes downward from #${idx + 1}.`, 'info');
+        });
+        rowDiv.appendChild(btnCascade);
+
+        const btnCopy = document.createElement('button');
+        btnCopy.type = 'button';
+        btnCopy.className = 'btn btn-outline-cyan btn-mini';
+        btnCopy.textContent = 'Copy';
+        btnCopy.addEventListener('click', () => {
+          copyTextFallback(airBarcodes[idx].code);
+          showToast(`Copied #${idx + 1}: ${airBarcodes[idx].code}`, 'success');
+        });
+        rowDiv.appendChild(btnCopy);
+
+        airBarcodeList.appendChild(rowDiv);
+      });
+    }
+
+    function renderAirInspectionChips() {
+      if (!airWsInspectionChips) return;
+      const activeMain = airBarcodes[airSelectedBcIdx] ? airBarcodes[airSelectedBcIdx].code : '';
+      if (!activeMain) {
+        airWsInspectionChips.innerHTML = '';
+        return;
+      }
+      const wsLabels = deriveWsBarcodes(activeMain, airRowsData.length || 5);
+      airWsInspectionChips.innerHTML = '<span style="font-size:0.69rem; color:#bae6fd; font-weight:700; align-self:center; margin-right:4px;">Inspection Label by WS:</span>';
+      wsLabels.forEach((lbl, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'ws-bc-chip';
+        chip.textContent = `WS${idx + 1}: ${lbl}`;
+        chip.title = 'Click to copy WS Inspection Label';
+        chip.addEventListener('click', () => {
+          copyTextFallback(lbl);
+          showToast(`Copied WS ${idx + 1} Inspection Label: ${lbl}`, 'success');
+        });
+        airWsInspectionChips.appendChild(chip);
+      });
+    }
+
+    function renderAirTable() {
+      const ptCols = Math.max(1, airPointsPerWs || 7);
+      let headHtml = '<tr><th class="col-ws">WS</th>';
+      for (let i = 1; i <= ptCols; i++) {
+        headHtml += `<th style="color:#7dd3fc;">Air ${i} (A${i})</th>`;
+      }
+      headHtml += '<th>WS AVG</th><th>STATUS</th><th>DELETE</th></tr>';
+      airTableHead.innerHTML = headHtml;
+
+      airTableBody.innerHTML = '';
+      const totalWs = airRowsData.length;
+      airWsBadge.textContent = `${totalWs} WS × ${ptCols} Pts`;
+
+      const minA = parseFloat(airFilterMin.value) || 1.0;
+      const maxA = parseFloat(airFilterMax.value) || 500.0;
+      const incomplete = [];
+
+      airRowsData.forEach((row, rIdx) => {
+        let validCnt = 0;
+        let sum = 0;
+        for (let c = 0; c < ptCols; c++) {
+          const v = parseFloat(row[c]);
+          if (!isNaN(v) && v >= minA && v <= maxA) {
+            validCnt++;
+            sum += v;
+          }
+        }
+        if (validCnt < ptCols) incomplete.push(`WS ${rIdx + 1} (${validCnt}/${ptCols})`);
+
+        const tr = document.createElement('tr');
+        if (validCnt < ptCols) tr.classList.add('row-incomplete');
+
+        const tdWs = document.createElement('td');
+        tdWs.className = 'col-ws';
+        const aBcTag = airRowBarcodes[rIdx] ? String(airRowBarcodes[rIdx]) : '';
+        if (aBcTag.length >= 6) {
+          tdWs.innerHTML = `<div>WS ${rIdx + 1}</div><div style="font-size:0.64rem; color:#7dd3fc; font-family:var(--font-mono); font-weight:500;">..${aBcTag.slice(-6)}</div>`;
+          tdWs.title = `Inspection Label: ${aBcTag}`;
+        } else {
+          tdWs.textContent = `WS ${rIdx + 1}`;
+        }
+        tr.appendChild(tdWs);
+
+        for (let cIdx = 0; cIdx < ptCols; cIdx++) {
+          const td = document.createElement('td');
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'cell-input';
+          inp.style.width = '64px';
+          inp.value = row[cIdx] !== undefined ? row[cIdx] : '';
+          inp.placeholder = '—';
+
+          const v = parseFloat(inp.value);
+          if (!inp.value.trim() || isNaN(v) || v < minA || v > maxA) {
+            inp.classList.add('invalid');
+          }
+
+          inp.addEventListener('change', (ev) => {
+            airRowsData[rIdx][cIdx] = ev.target.value.trim();
+            generateAll10AirDatasets();
+            renderAirTable();
+            updateAirPythonCode();
+          });
+
+          td.appendChild(inp);
+          tr.appendChild(td);
+        }
+
+        const dec = getAirDecimalPlaces();
+        const tdAvg = document.createElement('td');
+        tdAvg.style.color = '#bae6fd';
+        tdAvg.textContent = validCnt > 0 ? (sum / validCnt).toFixed(Math.max(1, dec)) : '—';
+        tr.appendChild(tdAvg);
+
+        const tdStat = document.createElement('td');
+        const pill = document.createElement('span');
+        pill.className = `status-pill ${validCnt === ptCols ? 'ok' : 'warn'}`;
+        pill.textContent = `${validCnt} / ${ptCols}`;
+        tdStat.appendChild(pill);
+        tr.appendChild(tdStat);
+
+        const tdDel = document.createElement('td');
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'btn-icon-del';
+        btnDel.innerHTML = `
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        `;
+        btnDel.addEventListener('click', () => {
+          airRowsData.splice(rIdx, 1);
+          if (airRowBarcodes.length > rIdx) airRowBarcodes.splice(rIdx, 1);
+          generateAll10AirDatasets();
+          renderAirTable();
+          updateAirPythonCode();
+        });
+        tdDel.appendChild(btnDel);
+        tr.appendChild(tdDel);
+
+        airTableBody.appendChild(tr);
+      });
+
+      if (totalWs === 0) {
+        airValidationBanner.classList.add('hidden');
+      } else {
+        airValidationBanner.classList.remove('hidden', 'ok', 'warn');
+        const dec = getAirDecimalPlaces();
+        if (incomplete.length === 0) {
+          airValidationBanner.classList.add('ok');
+          airValidationBanner.textContent = `All ${totalWs} workstation row(s) valid (${ptCols}/${ptCols} Air points per WS • ${dec}-Decimal format preserved, e.g. ${(59).toFixed(dec)}).`;
+        } else {
+          airValidationBanner.classList.add('warn');
+          airValidationBanner.textContent = `Incomplete Air row(s): ${incomplete.join(', ')}. Fill missing cells or click "Pad Missing Cells".`;
+        }
+      }
+    }
+
+    function getActiveAirMatrixForPython() {
+      const decPlaces = getAirDecimalPlaces();
+      const ptCols = Math.max(1, airPointsPerWs || 7);
+      if (airRowsData.length === 0) return [];
+      if (airMode === 'exact') {
+        return airRowsData.map((row) => {
+          const validNums = row.map((v) => parseFloat(v)).filter((n) => !isNaN(n));
+          const fallback = validNums.length > 0 ? medianOfNumbers(validNums) : 58.0;
+          const out = [];
+          for (let i = 0; i < ptCols; i++) {
+            const raw = String(row[i] !== undefined ? row[i] : '').trim();
+            if (raw && !isNaN(parseFloat(raw))) {
+              out.push(decPlaces > 0 ? parseFloat(raw).toFixed(decPlaces) : String(Math.round(parseFloat(raw))));
+            } else {
+              out.push(fallback.toFixed(decPlaces));
+            }
+          }
+          return out;
+        });
+      }
+      if (airAll10Datasets.length !== 10 || (airAll10Datasets[0] && airAll10Datasets[0].length !== airRowsData.length)) {
+        generateAll10AirDatasets();
+      }
+      return airAll10Datasets[airSelectedBcIdx] || [];
+    }
+
+    function getAirPythonFilename() {
+      if (airMode === 'exact') return 'mes_air_exact.py';
+      const bc = airBarcodes[airSelectedBcIdx] ? airBarcodes[airSelectedBcIdx].code : 'BARCODE';
+      return `mes_air_${bc}.py`;
+    }
+
+    function updateAirPythonCode() {
+      const activeMatrix = getActiveAirMatrixForPython();
+      const pauseVal = Math.max(0, parseFloat(cfgAirPause.value) || 0.01);
+      const includeAdmin = cfgAirAutoAdmin.checked;
+      const fname = getAirPythonFilename();
+      const wsCount = activeMatrix.length;
+      const ptCols = wsCount > 0 ? activeMatrix[0].length : (airPointsPerWs || 7);
+      const dec = getAirDecimalPlaces();
+      const tol = parseFloat(cfgAirTol.value) || 1.5;
+      const activeBc = airBarcodes[airSelectedBcIdx] ? airBarcodes[airSelectedBcIdx].code : '';
+
+      airFilenameLabel.textContent = fname;
+      btnAirDownloadLabel.textContent = `Download ${fname}`;
+      airCodeStats.textContent = airMode === 'exact'
+        ? `${wsCount} WS • ${ptCols} Pts/WS (${dec} Dec) • Exact Image Data`
+        : `${wsCount} WS • ${ptCols} Pts/WS (${dec} Dec) • Random ±${tol.toFixed(1)} • #${airSelectedBcIdx + 1} ${activeBc}`;
+
+      const modeHeader = airMode === 'exact'
+        ? `${APP_NAME} — Tab 5 Air Permeability (Function 1: Exact Data Extracted from Image)`
+        : `${APP_NAME} — Tab 5 Air Permeability (Function 2: Random ±${tol.toFixed(1)} | Main Barcode #${airSelectedBcIdx + 1}: ${activeBc})`;
+
+      const lines = [
+        ...buildPythonHeaderAndAdmin(pauseVal, includeAdmin, modeHeader),
+        `# --- 1. AIR PERMEABILITY DATA (${wsCount} WS × ${ptCols} POINTS PER WS, TRAILING ZEROS PRESERVED) ---`,
+        ...formatPythonStringMatrix(activeMatrix, 'air_data'),
+        '',
+        `# --- 2. ULTRA-SPEED ${ptCols}-POINT PER WS AIR PERMEABILITY KEY-IN ROUTINE ---`,
+        'def run_air_entry(all_air_data):',
+        '    print("\\nStarting in 5 seconds... Click on WS 1 first Air Permeability input field now!")',
+        '    for i in range(5, 0, -1):',
+        '        print(f"{i}...")',
+        '        time.sleep(1)',
+        '',
+        '    for ws in all_air_data:',
+        '        for index, data_point in enumerate(ws):',
+        '            pyautogui.write(str(data_point), interval=0)',
+        '            if index < len(ws) - 1:',
+        '                pyautogui.press("down")',
+        '                time.sleep(0.02)',
+        '',
+        '        pyautogui.press("down")',
+        '        time.sleep(0.02)',
+        '        pyautogui.press("enter")',
+        '        time.sleep(0.05)',
+        '',
+        '    print("\\nAir Permeability data entry complete!")',
+        '',
+        '# --- AUTO-CLOSE CMD WINDOW ON COMPLETION ---',
+        'def close_cmd_window():',
+        '    try:',
+        '        hwnd = ctypes.windll.kernel32.GetConsoleWindow()',
+        '        if hwnd:',
+        '            ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)',
+        '    except Exception:',
+        '        pass',
+        '    os._exit(0)',
+        '',
+        'if __name__ == "__main__":',
+        '    try:',
+        '        if not air_data:',
+        '            print("No Air Permeability workstation data configured.")',
+        '            input("Press Enter to exit...")',
+        '            sys.exit(0)',
+        '',
+        '        password_attempt = input("Enter password to run Air key-in: ")',
+        `        if password_attempt == "${PERMANENT_PASSWORD}":`,
+        '            print("Access granted.")',
+        '            run_air_entry(air_data)',
+        '            time.sleep(0.2)',
+        '            close_cmd_window()',
+        '        else:',
+        '            print("Access denied.")',
+        '            time.sleep(0.8)',
+        '            close_cmd_window()',
+        '    except Exception as exc:',
+        '        print(f"Error: {exc}")',
+        '        input("\\nPress Enter to close...")'
+      ];
+
+      airPythonPreview.textContent = lines.join('\n');
+      renderQuickCardsForMatrix(airQuickCopyGrid, activeMatrix, 'Pts');
+      renderAirInspectionChips();
+    }
+
+    function setAirFunctionMode(mode) {
+      airMode = mode === 'random10' ? 'random10' : 'exact';
+      const isRand = airMode === 'random10';
+
+      btnAirFnExact.classList.toggle('active', !isRand);
+      btnAirFnRandom10.classList.toggle('active', isRand);
+      airRandom10Panel.classList.toggle('hidden', !isRand);
+      btnAirRerandomize.classList.toggle('hidden', !isRand);
+
+      airOutputTitle.textContent = isRand
+        ? 'Air Auto Key-In Output (Function 2: Random Next 10 Barcodes + Graph)'
+        : 'Air Auto Key-In Output (Function 1: Exact Image Data)';
+      airOutputDesc.textContent = isRand
+        ? 'Pre-randomized Air Permeability values for Next 10 Main Barcodes (#1–#10). Stream any barcode below or click Graph (10 Barcodes).'
+        : 'Keys the exact Air Permeability values per WS extracted from your image/table above without randomizing.';
+
+      if (isRand && airAll10Datasets.length !== 10) {
+        generateAll10AirDatasets();
+      }
+      updateAirPythonCode();
+    }
+
+    btnAirFnExact.addEventListener('click', () => setAirFunctionMode('exact'));
+    btnAirFnRandom10.addEventListener('click', () => setAirFunctionMode('random10'));
+
+    btnAirLoadSample.addEventListener('click', () => {
+      airPointsPerWs = 7;
+      airRowsData = SAMPLE_AIR_5WS.map((r) => r.slice());
+      airRowBarcodes = SAMPLE_AIR_BARCODES.slice();
+      cfgAirBaseBc.value = 'WDW3261213AB005';
+      regenerateAirBarcodes(false);
+      renderAirTable();
+      updateAirPythonCode();
+      showToast('Loaded sample 5-WS Air Permeability dataset (7 points per WS).', 'success');
+    });
+
+    btnAirAddRow.addEventListener('click', () => {
+      const dec = getAirDecimalPlaces();
+      const ptCols = Math.max(1, airPointsPerWs || 7);
+      airRowsData.push(Array(ptCols).fill((58.0).toFixed(dec)));
+      airRowBarcodes.push('');
+      generateAll10AirDatasets();
+      renderAirTable();
+      updateAirPythonCode();
+    });
+
+    btnAirPadMissing.addEventListener('click', () => {
+      if (airRowsData.length === 0) return;
+      const ptCols = Math.max(1, airPointsPerWs || 7);
+      let padded = 0;
+      airRowsData.forEach((row) => {
+        let lastVal = '';
+        for (let i = 0; i < ptCols; i++) {
+          if (row[i] !== '' && !isNaN(parseFloat(row[i]))) {
+            lastVal = row[i];
+          } else if (lastVal !== '') {
+            row[i] = lastVal;
+            padded++;
+          }
+        }
+      });
+      generateAll10AirDatasets();
+      renderAirTable();
+      updateAirPythonCode();
+      showToast(padded > 0 ? `Padded ${padded} missing Air cell(s).` : 'All Air rows are already complete.', 'info');
+    });
+
+    btnAirClearRows.addEventListener('click', () => {
+      airRowsData = [];
+      airRowBarcodes = [];
+      airAll10Datasets = [];
+      renderAirTable();
+      updateAirPythonCode();
+    });
+
+    cfgAirBaseBc.addEventListener('change', () => regenerateAirBarcodes(true));
+    cfgAirTol.addEventListener('change', () => {
+      generateAll10AirDatasets();
+      updateAirPythonCode();
+    });
+
+    btnAirRerandomize.addEventListener('click', () => {
+      if (airRowsData.length === 0) {
+        showToast('Load or OCR Air Permeability data first.', 'warning');
+        return;
+      }
+      generateAll10AirDatasets();
+      updateAirPythonCode();
+      showToast('Re-randomized all 10 Air Permeability barcodes!', 'success');
+    });
+
+    btnAirMidnightReset.addEventListener('click', () => {
+      const newDate = cfgAirNewDate.value.trim();
+      if (newDate && !/^\d{6}$/.test(newDate)) {
+        showToast('Enter a valid 6-digit YYMMDD date (e.g. 261214).', 'warning');
+        return;
+      }
+      const startSlot = parseInt(cfgAirResetSlot.value, 10) || 0;
+      const baseRef = startSlot > 0 && airBarcodes[startSlot - 1]
+        ? airBarcodes[startSlot - 1].code
+        : cfgAirBaseBc.value.trim();
+
+      for (let i = startSlot; i < airBarcodes.length; i++) {
+        airBarcodes[i].code = applyDateAndResetBarcode(baseRef, newDate, i - startSlot + 1);
+        airBarcodes[i].rollover = true;
+      }
+      renderAirBarcodeList();
+      updateAirPythonCode();
+      showToast(`Applied 12:00 AM reset on Air Barcodes starting at #${startSlot + 1}.`, 'success');
+    });
+
+    btnAirCopyBarcodes.addEventListener('click', () => {
+      copyTextFallback(airBarcodes.map((b) => b.code).join('\n'));
+      showToast('Copied all 10 Air Main Barcodes!', 'success');
+    });
+
+    [cfgAirPause, cfgAirAutoAdmin].forEach((el) => {
+      el.addEventListener('change', updateAirPythonCode);
+    });
+
+    btnAirCopyCode.addEventListener('click', () => {
+      copyTextFallback(airPythonPreview.textContent);
+      showToast(`Copied ${getAirPythonFilename()} to clipboard!`, 'success');
+    });
+
+    btnAirDownloadPy.addEventListener('click', () => {
+      const fn = getAirPythonFilename();
+      downloadPythonText(fn, airPythonPreview.textContent);
+      showToast(`Downloaded ${fn}`, 'success');
+    });
+
+    // =========================================================
     // 10. SAVED MODEL SPECIFICATIONS MANAGER (PERSISTENT USL/LSL)
     // =========================================================
     const graphModal = document.getElementById('graph-modal');
@@ -6462,7 +7866,7 @@
 
     function syncUslLslInputs(uslVal, lslVal) {
       const stream = graphSourceSelect.value;
-      const dec = stream === 'weight10' ? 4 : 2;
+      const dec = stream === 'weight10' ? 4 : (stream === 'air10' ? 1 : 2);
       const uStr = Number(uslVal).toFixed(dec);
       const lStr = Number(lslVal).toFixed(dec);
       spcBarUsl.value = uStr;
@@ -6475,7 +7879,11 @@
       const found = savedModelSpecs.find((m) => m.model.toUpperCase() === String(modelName || '').toUpperCase());
       if (!found) return;
       spcMetaModel.value = found.model;
-      if (graphSourceSelect.value !== 'weight10') {
+      if (graphSourceSelect.value === 'air10') {
+        if (found.airUsl > found.airLsl) {
+          syncUslLslInputs(found.airUsl, found.airLsl);
+        }
+      } else if (graphSourceSelect.value !== 'weight10') {
         syncUslLslInputs(found.usl, found.lsl);
       }
       spcSpecsManuallyEdited = true;
@@ -6660,6 +8068,7 @@
         return {
           stream,
           isWeight: true,
+          isAir: false,
           isFai50: false,
           pointCount: 3,
           decPlaces: 4,
@@ -6668,8 +8077,39 @@
           refMatrix: refMat,
           datasets,
           barcodes: weightBarcodes.map((b) => b.code),
-          baseBarcode: cfgWeightBaseBc.value.trim() || 'WDW3261206AB1018',
+          baseBarcode: cfgWeightBaseBc.value.trim() || 'WDW3261206AB018',
           badgeText: `Tab 4: Weight 10 BC (±${(parseFloat(cfgWeightTol.value) || 0.0015).toFixed(4)})`
+        };
+      }
+
+      if (stream === 'air10') {
+        if (airAll10Datasets.length !== 10 && airRowsData.length > 0) {
+          generateAll10AirDatasets();
+        }
+        const ptCols = Math.max(1, airPointsPerWs || 7);
+        const refMat = airRowsData.map((r) => {
+          const valid = r.map((v) => parseFloat(v)).filter((n) => !isNaN(n));
+          const fb = valid.length > 0 ? medianOfNumbers(valid) : 58.0;
+          return Array.from({ length: ptCols }, (_, i) => (!isNaN(parseFloat(r[i])) ? parseFloat(r[i]) : fb));
+        });
+        const datasets = airAll10Datasets.map((mat) =>
+          mat.map((r) => r.map((v) => parseFloat(v) || 58.0))
+        );
+        const airTol = parseFloat(cfgAirTol.value) || 1.5;
+        return {
+          stream,
+          isWeight: false,
+          isAir: true,
+          isFai50: false,
+          pointCount: ptCols,
+          decPlaces: getAirDecimalPlaces(),
+          tol: airTol,
+          wsCount: refMat.length,
+          refMatrix: refMat,
+          datasets,
+          barcodes: airBarcodes.map((b) => b.code),
+          baseBarcode: cfgAirBaseBc.value.trim() || 'WDW3261213AB005',
+          badgeText: `Tab 5: Air 10 BC (±${airTol.toFixed(1)})`
         };
       }
 
@@ -6682,6 +8122,7 @@
         return {
           stream,
           isWeight: false,
+          isAir: false,
           isFai50: true,
           pointCount: 50,
           decPlaces: getReferenceDecimalPlaces(),
@@ -6700,6 +8141,7 @@
         return {
           stream,
           isWeight: false,
+          isAir: false,
           isFai50: false,
           pointCount: 15,
           decPlaces: getReferenceDecimalPlaces(),
@@ -6707,8 +8149,8 @@
           wsCount,
           refMatrix: refMat,
           datasets: [mat],
-          barcodes: [incrementBarcode(cfgBaseBarcode.value.trim() || 'WDW3261125AB1021', 1)],
-          baseBarcode: cfgBaseBarcode.value.trim() || 'WDW3261125AB1021',
+          barcodes: [incrementBarcode(cfgBaseBarcode.value.trim() || 'WDW3261125AB021', 1)],
+          baseBarcode: cfgBaseBarcode.value.trim() || 'WDW3261125AB021',
           badgeText: `Tab 1: RPM Zoned (±${(parseFloat(cfgToleranceTab1.value) || 0.07).toFixed(2)})`
         };
       }
@@ -6722,6 +8164,7 @@
       return {
         stream,
         isWeight: false,
+        isAir: false,
         isFai50: false,
         pointCount: 15,
         decPlaces: getReferenceDecimalPlaces(),
@@ -6730,7 +8173,7 @@
         refMatrix: refMat,
         datasets,
         barcodes: barcodeItems.map((b) => b.code),
-        baseBarcode: cfgBaseBarcode.value.trim() || 'WDW3261125AB1021',
+        baseBarcode: cfgBaseBarcode.value.trim() || 'WDW3261125AB021',
         badgeText: stream === 'rpm'
           ? `Table R: Key RPM (±${tol.toFixed(2)})`
           : `Table 3: T2T (±${tol.toFixed(2)})`
@@ -6750,13 +8193,22 @@
         if (force || isNaN(curU) || curU > 3.0) {
           syncUslLslInputs(mean + 0.015, Math.max(0.001, mean - 0.015));
         }
+      } else if (ctxData.isAir) {
+        spcMetaItem.value = 'SF005|Air Permeability';
+        const activeModel = savedModelSpecs.find((m) => m.model.toUpperCase() === spcMetaModel.value.trim().toUpperCase());
+        const curU = parseFloat(spcInputUsl.value);
+        if (!force && activeModel && activeModel.airUsl > activeModel.airLsl && mean >= activeModel.airLsl && mean <= activeModel.airUsl) {
+          syncUslLslInputs(activeModel.airUsl, activeModel.airLsl);
+        } else if (force || isNaN(curU) || curU < 15.0) {
+          syncUslLslInputs(mean + 25.0, Math.max(5.0, mean - 25.0));
+        }
       } else {
-        if (spcMetaItem.value === 'SF003|Weight') {
+        if (spcMetaItem.value === 'SF003|Weight' || spcMetaItem.value === 'SF005|Air Permeability') {
           spcMetaItem.value = 'SF002|Thickness';
         }
         const curU = parseFloat(spcInputUsl.value);
         const curL = parseFloat(spcInputLsl.value);
-        if (force || (!spcSpecsManuallyEdited && (isNaN(curU) || curU < 3.0 || mean > curU || mean < curL))) {
+        if (force || (!spcSpecsManuallyEdited && (isNaN(curU) || curU < 3.0 || curU > 25.0 || mean > curU || mean < curL))) {
           syncUslLslInputs(mean + 1.0, Math.max(0.5, mean - 1.0));
         }
       }
@@ -6775,6 +8227,12 @@
         btnGraphModeCompare.textContent = `1. All ${wsCount} WS Weight Comparison (#1–#10)`;
         btnGraphModeSpc.textContent = '2. Continuous Weight SPC Control Chart (#1 → #10)';
         btnRerandomizeAll8.textContent = 'Re-Randomize All 10 Weight Barcodes';
+      } else if (ctxData.isAir) {
+        graphModalHeadingText.textContent = `10-Barcode Random Air Permeability Comparison & Continuous SPC (${wsCount} WS)`;
+        graphModalSubtext.textContent = `Compare all ${wsCount} Workstations (WS 1–WS ${wsCount} × ${ctxData.pointCount} Pts = ${wsCount * ctxData.pointCount} Pts) across Next 10 Barcodes (#1–#10) or inspect SF005 Air SPC & CPK.`;
+        btnGraphModeCompare.textContent = `1. All ${wsCount} WS Air Comparison (#1–#10)`;
+        btnGraphModeSpc.textContent = '2. Continuous Air SPC Control Chart (#1 → #10)';
+        btnRerandomizeAll8.textContent = 'Re-Randomize All 10 Air Barcodes';
       } else if (ctxData.isFai50) {
         graphModalHeadingText.textContent = 'Tab 3 FAI: 50-Point Linear Curve vs 15-Point Reference Analytics';
         graphModalSubtext.textContent = 'Overlays generated 50-point anti-repeat FAI profile (P1–P50) directly against your 15-point Reference curve (T1–T15).';
@@ -6910,23 +8368,24 @@
       const ctxData = getGraphContextData();
       if (ctxData.wsCount === 0) return;
 
-      const isWeightAllWs = ctxData.isWeight && compareSelectedWs === -1;
+      const isMultiWsExpanded = (ctxData.isWeight || ctxData.isAir) && compareSelectedWs === -1;
+      const perWsPts = ctxData.pointCount;
 
       const padL = 58;
       const padR = 24;
       const padT = 24;
-      const padB = isWeightAllWs ? 52 : 42;
+      const padB = isMultiWsExpanded ? 52 : 42;
       const plotW = Math.max(100, width - padL - padR);
       const plotH = Math.max(100, height - padT - padB);
 
-      const ptCount = isWeightAllWs ? ctxData.wsCount * 3 : ctxData.pointCount;
-      const decFmt = ctxData.isWeight ? 4 : Math.max(2, ctxData.decPlaces);
+      const ptCount = isMultiWsExpanded ? ctxData.wsCount * perWsPts : ctxData.pointCount;
+      const decFmt = ctxData.isWeight ? 4 : (ctxData.isAir ? Math.max(1, ctxData.decPlaces) : Math.max(2, ctxData.decPlaces));
 
-      const flattenWeightAllWs = (mat) => {
+      const flattenAllWsMatrix = (mat) => {
         const flat = [];
         for (let w = 0; w < ctxData.wsCount; w++) {
           const row = mat[w] || [];
-          for (let p = 0; p < 3; p++) {
+          for (let p = 0; p < perWsPts; p++) {
             flat.push(!isNaN(row[p]) ? row[p] : 0);
           }
         }
@@ -6934,14 +8393,14 @@
       };
 
       const xPointTitles = [];
-      if (isWeightAllWs) {
+      if (isMultiWsExpanded) {
         for (let w = 0; w < ctxData.wsCount; w++) {
-          for (let p = 0; p < 3; p++) {
+          for (let p = 0; p < perWsPts; p++) {
             xPointTitles.push(`WS ${w + 1} • Point ${p + 1}`);
           }
         }
-      } else if (ctxData.isWeight) {
-        for (let p = 0; p < 3; p++) {
+      } else if (ctxData.isWeight || ctxData.isAir) {
+        for (let p = 0; p < perWsPts; p++) {
           xPointTitles.push(`WS ${compareSelectedWs + 1} • Point ${p + 1}`);
         }
       } else {
@@ -6951,10 +8410,10 @@
         }
       }
 
-      // Reference series: for Weight All-WS, flatten all WS (WS 1 P1..P3 -> WS N P1..P3); for FAI 50-pt, interpolate 15-pt ref across 50 positions
+      // Reference series: for Weight/Air All-WS, flatten all WS (WS 1 P1..Pk -> WS N P1..Pk); for FAI 50-pt, interpolate 15-pt ref across 50 positions
       let refSeries = [];
-      if (isWeightAllWs) {
-        refSeries = flattenWeightAllWs(ctxData.refMatrix);
+      if (isMultiWsExpanded) {
+        refSeries = flattenAllWsMatrix(ctxData.refMatrix);
       } else if (ctxData.isFai50) {
         const ref15 = getSeriesForWsSelection(ctxData.refMatrix, compareSelectedWs, 15);
         for (let k = 0; k < 50; k++) {
@@ -6970,7 +8429,6 @@
       const activeSeriesList = [];
       if (ctxData.isFai50) {
         if (compareSelectedWs === -1) {
-          // Plot each WS 50-point curve
           for (let w = 0; w < ctxData.wsCount; w++) {
             activeSeriesList.push({
               label: `WS ${w + 1} (50-Pt FAI)`,
@@ -6991,8 +8449,8 @@
           activeSeriesList.push({
             label: `#${bIdx + 1} ${ctxData.barcodes[bIdx] || ''}`,
             color: BARCODE_PALETTE[bIdx % BARCODE_PALETTE.length],
-            values: isWeightAllWs
-              ? flattenWeightAllWs(mat)
+            values: isMultiWsExpanded
+              ? flattenAllWsMatrix(mat)
               : getSeriesForWsSelection(mat, compareSelectedWs, ptCount)
           });
         });
@@ -7009,18 +8467,18 @@
 
       let minY = Math.min(...allVals);
       let maxY = Math.max(...allVals);
-      const span = Math.max(ctxData.isWeight ? 0.002 : 0.08, maxY - minY);
+      const span = Math.max(ctxData.isWeight ? 0.002 : (ctxData.isAir ? 1.5 : 0.08), maxY - minY);
       minY -= span * 0.14;
       maxY += span * 0.14;
 
       const xAt = (i) => padL + (ptCount <= 1 ? plotW / 2 : (i / (ptCount - 1)) * plotW);
       const yAt = (v) => padT + plotH - ((v - minY) / (maxY - minY)) * plotH;
 
-      // Subtle alternating WS background bands & vertical dividers when plotting all Weight workstations
-      if (isWeightAllWs) {
+      // Subtle alternating WS background bands & vertical dividers when plotting all Weight or Air workstations
+      if (isMultiWsExpanded) {
         for (let w = 0; w < ctxData.wsCount; w++) {
-          const leftEdge = w === 0 ? padL : (xAt(w * 3 - 1) + xAt(w * 3)) / 2;
-          const rightEdge = w === ctxData.wsCount - 1 ? padL + plotW : (xAt(w * 3 + 2) + xAt(w * 3 + 3)) / 2;
+          const leftEdge = w === 0 ? padL : (xAt(w * perWsPts - 1) + xAt(w * perWsPts)) / 2;
+          const rightEdge = w === ctxData.wsCount - 1 ? padL + plotW : (xAt(w * perWsPts + perWsPts - 1) + xAt(w * perWsPts + perWsPts)) / 2;
           if (w % 2 === 1) {
             ctx.fillStyle = 'rgba(30, 41, 59, 0.32)';
             ctx.fillRect(leftEdge, padT, rightEdge - leftEdge, plotH);
@@ -7057,24 +8515,26 @@
 
       // X-axis labels
       ctx.textAlign = 'center';
-      if (isWeightAllWs) {
+      if (isMultiWsExpanded) {
+        const showEveryPt = ptCount <= 28;
         for (let w = 0; w < ctxData.wsCount; w++) {
-          for (let p = 0; p < 3; p++) {
-            const idx = w * 3 + p;
+          for (let p = 0; p < perWsPts; p++) {
+            if (!showEveryPt && p % 2 !== 0 && p !== perWsPts - 1) continue;
+            const idx = w * perWsPts + p;
             ctx.font = '10px ui-monospace, monospace';
             ctx.fillStyle = '#94a3b8';
-            ctx.fillText(`P${p + 1}`, xAt(idx), padT + plotH + 16);
+            ctx.fillText(`${ctxData.isAir ? 'A' : 'P'}${p + 1}`, xAt(idx), padT + plotH + 16);
           }
-          const centerX = xAt(w * 3 + 1);
+          const centerX = (xAt(w * perWsPts) + xAt(w * perWsPts + perWsPts - 1)) / 2;
           ctx.font = 'bold 11px ui-monospace, monospace';
           ctx.fillStyle = '#67e8f9';
           ctx.fillText(`WS ${w + 1}`, centerX, padT + plotH + 35);
         }
-      } else if (ctxData.isWeight) {
+      } else if (ctxData.isWeight || ctxData.isAir) {
         for (let i = 0; i < ptCount; i++) {
           ctx.font = '11px ui-monospace, monospace';
           ctx.fillStyle = '#67e8f9';
-          ctx.fillText(`WS ${compareSelectedWs + 1} - P${i + 1}`, xAt(i), padT + plotH + 20);
+          ctx.fillText(`WS ${compareSelectedWs + 1} - ${ctxData.isAir ? 'A' : 'P'}${i + 1}`, xAt(i), padT + plotH + 20);
         }
       } else {
         for (let i = 0; i < ptCount; i++) {
@@ -7158,7 +8618,7 @@
         });
       });
 
-      comparePlotMeta = { padL, padR, padT, padB, plotW, plotH, ptCount, decFmt, refSeries, activeSeriesList, ctxData, xPointTitles, isWeightAllWs };
+      comparePlotMeta = { padL, padR, padT, padB, plotW, plotH, ptCount, decFmt, refSeries, activeSeriesList, ctxData, xPointTitles, isMultiWsExpanded };
 
       // Summary stats cards
       const flatGen = [];
@@ -7167,7 +8627,7 @@
       const genMean = flatGen.length > 0 ? flatGen.reduce((a, b) => a + b, 0) / flatGen.length : 0;
       const genMin = flatGen.length > 0 ? Math.min(...flatGen) : 0;
       const genMax = flatGen.length > 0 ? Math.max(...flatGen) : 0;
-      const scopeLabel = isWeightAllWs
+      const scopeLabel = isMultiWsExpanded
         ? `All ${ctxData.wsCount} WS (WS1–WS${ctxData.wsCount} • ${ptCount} Pts)`
         : `${compareSelectedWs === -1 ? `All ${ctxData.wsCount} WS Avg` : `WS ${compareSelectedWs + 1}`} (${ptCount} Pts)`;
 
@@ -7195,7 +8655,7 @@
       if (!comparePlotMeta) return;
       const rect = canvasGraphCompare.getBoundingClientRect();
       const mx = e.clientX - rect.left;
-      const { padL, plotW, ptCount, decFmt, refSeries, activeSeriesList, ctxData, xPointTitles, isWeightAllWs } = comparePlotMeta;
+      const { padL, plotW, ptCount, decFmt, refSeries, activeSeriesList, ctxData, xPointTitles, isMultiWsExpanded } = comparePlotMeta;
       if (mx < padL - 10 || mx > padL + plotW + 10) {
         tooltipCompare.classList.add('hidden');
         return;
@@ -7205,7 +8665,7 @@
       const ptHeading = xPointTitles && xPointTitles[idx]
         ? xPointTitles[idx]
         : `Point ${idx + 1}`;
-      const subScope = isWeightAllWs || ctxData.isWeight
+      const subScope = isMultiWsExpanded || ctxData.isWeight || ctxData.isAir
         ? ''
         : ` (${compareSelectedWs === -1 ? `All ${ctxData.wsCount} WS Avg` : `WS ${compareSelectedWs + 1}`})`;
 
@@ -7341,7 +8801,7 @@
 
       const lineStr = spcMetaLine.value.trim() || `${detectedLinePrefix}|102`;
       const modelStr = spcMetaModel.value.trim() || 'SW509J';
-      const itemStr = spcMetaItem.value.trim() || (ctxData.isWeight ? 'SF003|Weight' : 'SF002|Thickness');
+      const itemStr = spcMetaItem.value.trim() || (ctxData.isWeight ? 'SF003|Weight' : (ctxData.isAir ? 'SF005|Air Permeability' : 'SF002|Thickness'));
       spcChartHeaderTitle.textContent = `Production Line : ${lineStr} | Model : ${modelStr} | Inspection Item : ${itemStr}`;
 
       const vals = pts.map((p) => p.val);
@@ -7398,7 +8858,7 @@
       ctx.lineTo(padL + plotW, padT + plotH);
       ctx.stroke();
 
-      const axisDec = ctxData.isWeight ? 4 : 2;
+      const axisDec = ctxData.isWeight ? 4 : (ctxData.isAir ? 1 : 2);
       ctx.fillStyle = '#334155';
       ctx.font = '11px ui-monospace, monospace';
       ctx.textAlign = 'right';
@@ -7525,11 +8985,11 @@
 
       tooltipSpc.innerHTML = `
         <div>Model: <strong>${modelStr}</strong></div>
-        <div>Mother Barcode: <strong>${pt.motherBc}</strong></div>
-        <div>WS Barcode: ${pt.wsBc}</div>
+        <div>Main Barcode: <strong>${pt.motherBc}</strong></div>
+        <div>Inspection Label (WS): ${pt.wsBc}</div>
         <div>Slot / Scope: ${pt.scope}</div>
-        <div>Range: ${pt.min.toFixed(ctxData.isWeight ? 4 : 2)} ~ ${pt.max.toFixed(ctxData.isWeight ? 4 : 2)}</div>
-        <div>Value: <strong style="color:#2563eb;">${pt.val.toFixed(4)}</strong></div>
+        <div>Range: ${pt.min.toFixed(ctxData.isWeight ? 4 : (ctxData.isAir ? 1 : 2))} ~ ${pt.max.toFixed(ctxData.isWeight ? 4 : (ctxData.isAir ? 1 : 2))}</div>
+        <div>Value: <strong style="color:#2563eb;">${pt.val.toFixed(ctxData.isAir ? 2 : 4)}</strong></div>
       `;
       tooltipSpc.classList.remove('hidden');
       const leftPos = Math.min(rect.width - 235, Math.max(12, mx + 14));
@@ -7550,6 +9010,7 @@
       else openGraphModal('rpm_tab1');
     });
     btnWeightOpenGraph.addEventListener('click', () => openGraphModal('weight10'));
+    btnAirOpenGraph.addEventListener('click', () => openGraphModal('air10'));
 
     btnCloseGraph.addEventListener('click', closeGraphModal);
     graphModal.addEventListener('click', (e) => {
@@ -7612,6 +9073,10 @@
         generateAll10WeightDatasets();
         updateWeightPythonCode();
         showToast('Re-randomized all 10 Weight barcodes!', 'success');
+      } else if (stream === 'air10') {
+        generateAll10AirDatasets();
+        updateAirPythonCode();
+        showToast('Re-randomized all 10 Air Permeability barcodes!', 'success');
       } else {
         processAllTabsData(true);
         updateThicknessPythonCode();
@@ -7633,13 +9098,17 @@
     checkOnlineEnvironment();
     loadSavedModelSpecs();
     regenerateNextBarcodes(false);
-    // Preload sample 6-WS Weight rows into Tab 4 so Function 1 & Function 2 are ready immediately (or replace via Tab 4 OCR)
+    // Preload sample 6-WS Weight rows into Tab 4 & sample 5-WS Air rows into Tab 5 (or replace anytime via dedicated Tab 4 / Tab 5 OCR)
     weightRowsData = SAMPLE_WEIGHT_6WS.map((r) => r.slice());
     regenerateWeightBarcodes(false);
+    airRowsData = SAMPLE_AIR_5WS.map((r) => r.slice());
+    airRowBarcodes = SAMPLE_AIR_BARCODES.slice();
+    regenerateAirBarcodes(false);
     renderTable();
     renderWeightTable();
+    renderAirTable();
     switchTab('tab1');
   </script>
 </body>
 </html>
-<!-- End Thickness MES V28 -->
+<!-- End Thickness MES V30 -->

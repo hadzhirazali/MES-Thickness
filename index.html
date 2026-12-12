@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- Thickness MES V27 -->
-<!-- Added Tab 4 Vertical Single-Column Actual Weight ("Slitting labels | gram weight", 3 rows/WS) + Camera Photo Local Adaptive Contrast + Spaced Barcode Grouping -->
+<!-- Thickness MES V28 -->
+<!-- Universal 4th-Digit-From-Last Barcode WS Detection & Auto-Sort for Shuffled Retest Rows (Tab 1-3 & Tab 4) -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thickness MES V27</title>
+  <title>Thickness MES V28</title>
   <!-- Tesseract.js v5 loaded directly from jsDelivr CDN (works via file://) -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -1814,8 +1814,8 @@
             </svg>
           </div>
           <div>
-            <h1>Thickness MES <span class="version-tag">V27</span></h1>
-            <p>Tab 1–3: Shared Thickness OCR &bull; Tab 4: Dedicated Weight OCR (3-Col &amp; Vertical Actual Weight + 10-BC Graph)</p>
+            <h1>Thickness MES <span class="version-tag">V28</span></h1>
+            <p>Tab 1–3: Shared Thickness OCR (Auto WS Sort) &bull; Tab 4: Dedicated Weight OCR (3-Col &amp; Vertical Actual Weight + 10-BC Graph)</p>
           </div>
         </div>
         <div id="header-badge" class="badge-pill">
@@ -2880,7 +2880,7 @@
   </div>
 
   <footer>
-    Thickness MES V27 &bull; Tab 1: RPM &bull; Tab 2: Thickness &bull; Tab 3: FAI 50-Pt &bull; Tab 4: Weight (Exact + Random 10 Barcodes &amp; Graph)
+    Thickness MES V28 &bull; Tab 1: RPM &bull; Tab 2: Thickness &bull; Tab 3: FAI 50-Pt &bull; Tab 4: Weight (Auto WS 1..N Sort &amp; 10-Barcode Graph)
   </footer>
 
   <!-- Hidden Offscreen Canvas for Blue-Row Inversion & 4x Upscale -->
@@ -2888,9 +2888,9 @@
 
   <script>
     // =========================================================
-    // STATE & CONFIGURATION (THICKNESS MES V27)
+    // STATE & CONFIGURATION (THICKNESS MES V28)
     // =========================================================
-    const APP_NAME = 'Thickness MES V27';
+    const APP_NAME = 'Thickness MES V28';
     // Permanent Python execution password (change here in HTML if ever needed)
     const PERMANENT_PASSWORD = '112233';
     const MODEL_SPECS_STORAGE_KEY = 'thickness_mes_model_specs_v9';
@@ -2911,6 +2911,7 @@
     let activeTab = 'tab1';
     let tabPauseValues = { tab1: '0.01', tab2: '0.01', tab3: '0.05' };
     let rowsData = [];
+    let rowBarcodes = [];
     let tab1RpmRowsData = [];
     let fai50RowsData = [];
     let randomizedRowsData = [];
@@ -2941,6 +2942,7 @@
     let weightPreprocessedDataUrl = '';
     let isWeightOcrRunning = false;
     let weightRowsData = [];
+    let weightRowBarcodes = [];
     let weightMode = 'exact'; // 'exact' | 'random10'
     let weightBarcodes = [];
     let weightSelectedBcIdx = 0;
@@ -3130,10 +3132,10 @@
       } else {
         envBanner.classList.add('ready');
         headerDot.classList.remove('error');
-        headerBadgeText.textContent = 'Thickness MES V27 Ready';
+        headerBadgeText.textContent = 'Thickness MES V28 Ready';
         envBanner.innerHTML = `
           <div>
-            <strong>Thickness MES V27 Ready:</strong> Supports Horizontal 3-Col &amp; Vertical Actual Weight (<code>Slitting labels | gram weight</code>) + Camera Photo Adaptive OCR in <strong>Tab 4</strong>.
+            <strong>Thickness MES V28 Ready:</strong> Auto-detects WS number from the <strong>4th digit before last</strong> (e.g. <code>..1024</code> &rarr; WS 1, <code>..5024</code> &rarr; WS 5) and sorts shuffled retest rows automatically.
           </div>
         `;
       }
@@ -3830,16 +3832,33 @@
       return preprocessCanvas.toDataURL('image/png');
     }
 
-    // Reconstructs spaced or slash-split MES barcodes (e.g. "WDW326 1030AB 10 16" -> "WDW3261030AB1016") and strips them cleanly from the line
+    // Extracts WS number from the 4th character from the end of any MES barcode (e.g. WDW3261212AB5024 -> '5024' -> WS 5)
+    function extractWsDigitFromBarcode(codeStr) {
+      const clean = String(codeStr || '').trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
+      if (clean.length < 6) return null;
+      const tail4 = clean.slice(-4)
+        .replace(/O/g, '0')
+        .replace(/[I|L]/g, '1')
+        .replace(/S/g, '5')
+        .replace(/B/g, '8');
+      if (/^[1-9]\d{3}$/.test(tail4)) {
+        return parseInt(tail4[0], 10);
+      }
+      return null;
+    }
+
+    // Reconstructs spaced or slash-split MES barcodes (e.g. "WDW326 1030AB 10 16" or "|WDW3261212AB1024") and extracts 4th-from-last WS number
     function extractAndStripBarcodesFromLine(rawLine) {
-      if (!rawLine) return { cleanedLine: '', barcodes: [], wsDigit: null };
+      if (!rawLine) return { cleanedLine: '', barcodes: [], wsDigit: null, primaryBarcode: '' };
       let line = rawLine
+        .replace(/[|\[\](){}]+(?=\s*W[DO0Q][WVU])/gi, ' ')
         .replace(/\bW[DO0Q][WVU][\/\\|](?=\s*\d{6}[A-Z])/gi, 'WDW1')
         .replace(/\bW[DO0Q][WVU][\/\\|]?/gi, 'WDW')
         .replace(/\bDW(?=\d\s*\d{2,6}\s*[A-Z]{2})/gi, 'WDW');
 
       let inferredWsDigit = null;
-      const wsCodeMatch = line.toUpperCase().match(/[0-9]{4,7}\s*[A-Z]{2}\s*([1-9])\s*\d{2,3}\b/);
+      const wsCodeMatch = line.toUpperCase().match(/[A-Z0-9]{2,10}\s*[A-Z]{1,4}\s*([1-9])\s*\d{3}\b/) ||
+                          line.toUpperCase().match(/[0-9]{4,7}\s*[A-Z]{1,3}\s*([1-9])\s*\d{2,3}\b/);
       if (wsCodeMatch) {
         inferredWsDigit = parseInt(wsCodeMatch[1], 10);
       }
@@ -3850,44 +3869,85 @@
 
       let i = 0;
       while (i < tokens.length) {
-        const tok = tokens[i];
-        if (/^WDW/i.test(tok) && !/\d[.,]\d/.test(tok)) {
-          let acc = tok.toUpperCase().replace(/[^0-9A-Z]/g, '');
+        const rawTok = tokens[i];
+        const trimmedTok = rawTok.replace(/^[^0-9A-Za-z.]+|[^0-9A-Za-z.]+$/g, '');
+        const isGenericBarcode = /^[A-Z]{2,6}\d{4,8}[A-Z]{1,4}[0-9O]{4}$/i.test(trimmedTok);
+
+        if ((/^WDW/i.test(trimmedTok) || isGenericBarcode) && !/\d[.,]\d/.test(trimmedTok)) {
+          let acc = trimmedTok.toUpperCase().replace(/[^0-9A-Z]/g, '');
           let j = i + 1;
           while (j < tokens.length && acc.length < 16) {
             const nextTok = tokens[j];
             if (/\d[.,]\d/.test(nextTok) || /^[.,]\d{2,5}$/.test(nextTok)) break;
             const nextClean = nextTok.toUpperCase().replace(/[^0-9A-Z]/g, '');
             if (!nextClean) { j++; continue; }
-            if (acc.length + nextClean.length > 17) break;
-            if (acc.length >= 15 && /^WDW\d\d{6}[A-Z]{1,3}\d{3,4}$/.test(acc)) break;
+            if (acc.length + nextClean.length > 18) break;
+            if (acc.length >= 14 && /[A-Z]{1,4}[1-9]\d{3}$/.test(acc)) break;
             acc += nextClean;
             j++;
-            if (acc.length >= 15 && /^WDW\d\d{6}[A-Z]{1,3}\d{3,4}$/.test(acc)) break;
+            if (acc.length >= 14 && /[A-Z]{1,4}[1-9]\d{3}$/.test(acc)) break;
           }
-          const fixedBc = 'WDW' + acc.slice(3)
+          const prefixLen = /^WDW/i.test(acc) ? 3 : Math.min(3, acc.length);
+          const fixedBc = acc.slice(0, prefixLen) + acc.slice(prefixLen)
             .replace(/O(?=\d)/g, '0')
             .replace(/(?<=\d)O/g, '0');
-          if (fixedBc.length >= 11) {
+          if (fixedBc.length >= 10) {
             barcodes.push(fixedBc);
-            const parts = parseBarcodeParts(fixedBc);
-            if (parts && parts.hasWsDigit) {
-              inferredWsDigit = parseInt(parts.wsDigit, 10);
+            const wsFromTail = extractWsDigitFromBarcode(fixedBc);
+            if (wsFromTail !== null) {
+              inferredWsDigit = wsFromTail;
             }
           }
           i = j;
         } else {
-          keptTokens.push(tok);
+          keptTokens.push(rawTok);
           i++;
         }
       }
 
-      // Also strip any clipped partial barcode code like "326 1030AB 20 16" if WDW was cut off at left photo edge
+      // Strip any clipped partial barcode code like "326 1030AB 20 16" if prefix was cut off at left photo edge
       const cleanedLine = keptTokens
         .join(' ')
         .replace(/\b\d{0,3}\s*\d{4,6}\s*[A-Z]{2}\s*[1-9]?\s*\d{2,3}\b/gi, ' ');
 
-      return { cleanedLine, barcodes, wsDigit: inferredWsDigit };
+      return {
+        cleanedLine,
+        barcodes,
+        wsDigit: inferredWsDigit,
+        primaryBarcode: barcodes.length > 0 ? barcodes[0] : ''
+      };
+    }
+
+    // Sorts extracted workstation row items into WS 1 -> WS N order using the 4th-from-last barcode digit
+    function sortExtractedWsItems(items) {
+      if (!Array.isArray(items) || items.length < 2) return items;
+      const knownDigits = items.filter((it) => it.wsDigit !== null).map((it) => it.wsDigit);
+      const distinctKnown = new Set(knownDigits);
+      if (distinctKnown.size < 2) return items;
+
+      // Fill in missing WS digit if 1 row had a garbled/cropped barcode
+      const total = items.length;
+      const used = new Set(knownDigits);
+      const missingSlots = [];
+      for (let w = 1; w <= total; w++) {
+        if (!used.has(w)) missingSlots.push(w);
+      }
+      let mIdx = 0;
+      const resolved = items.map((it, idx) => {
+        let ws = it.wsDigit;
+        if (ws === null && mIdx < missingSlots.length) {
+          ws = missingSlots[mIdx++];
+        }
+        return { ...it, wsDigit: ws, origIdx: idx };
+      });
+
+      resolved.sort((a, b) => {
+        const wa = a.wsDigit !== null ? a.wsDigit : 999;
+        const wb = b.wsDigit !== null ? b.wsDigit : 999;
+        if (wa !== wb) return wa - wb;
+        return a.origIdx - b.origIdx;
+      });
+      return resolved;
     }
 
     function extractBarcodeFromRawText(rawText) {
@@ -3943,7 +4003,7 @@
       }
       const tableDecPlaces = dec1Hits > 0 && dec1Hits > dec2Hits ? 1 : 2;
 
-      const extractedRows = [];
+      const extractedItems = [];
 
       for (let rawLine of lines) {
         if (!rawLine || !rawLine.trim()) continue;
@@ -3952,8 +4012,9 @@
           if (numCount < 5) continue;
         }
 
-        // Remove WDW barcode token from line so its digits are never parsed as thickness cells
-        let line = rawLine.replace(/WDW[\/\\|]?[0-9A-Za-z]{6,20}/gi, ' ');
+        // Extract barcode + 4th-digit-from-last WS number and strip barcode token cleanly
+        const { cleanedLine, wsDigit, primaryBarcode } = extractAndStripBarcodesFromLine(rawLine);
+        let line = cleanedLine.replace(/WDW[\/\\|]?[0-9A-Za-z]{6,20}/gi, ' ');
         // Re-join split decimals such as "9. 72" -> "9.72" or "9 .72" -> "9.72"
         line = line.replace(/(\d)\s*\.\s*(\d)/g, '$1.$2');
         line = line.replace(/,/g, '.');
@@ -4073,10 +4134,18 @@
         if (rowValues.length >= 6) {
           const capped = rowValues.slice(0, 15);
           while (capped.length < 15) capped.push('');
-          extractedRows.push(capped);
+          extractedItems.push({
+            vals: capped,
+            wsDigit,
+            barcode: primaryBarcode
+          });
         }
       }
 
+      const sortedItems = sortExtractedWsItems(extractedItems);
+      const extractedRows = sortedItems.map((it) => it.vals);
+      extractedRows.barcodes = sortedItems.map((it) => it.barcode || '');
+      extractedRows.wsDigits = sortedItems.map((it) => it.wsDigit);
       return extractedRows;
     }
 
@@ -4155,6 +4224,18 @@
         let rawText = (pass1 && pass1.data && pass1.data.text) ? pass1.data.text : '';
         let parsedRows = parseOcrRowsForThickness(rawText, minVal, maxVal, recoverDec);
 
+        // Use Y-coordinate bounding-box line reconstruction if it aligns barcodes + 15 points better
+        if (pass1 && pass1.data && Array.isArray(pass1.data.words) && pass1.data.words.length > 0) {
+          const bboxText1 = reconstructTextFromWords(pass1.data.words);
+          const bboxRows1 = parseOcrRowsForThickness(bboxText1, minVal, maxVal, recoverDec);
+          const scoreRaw1 = parsedRows.reduce((s, r) => s + countValidCells(r), 0) + (parsedRows.barcodes ? parsedRows.barcodes.filter(Boolean).length * 2 : 0);
+          const scoreBox1 = bboxRows1.reduce((s, r) => s + countValidCells(r), 0) + (bboxRows1.barcodes ? bboxRows1.barcodes.filter(Boolean).length * 2 : 0);
+          if (scoreBox1 > scoreRaw1) {
+            parsedRows = bboxRows1;
+            rawText = bboxText1;
+          }
+        }
+
         // Pass 2 automatic refinement if any row has < 15 cells or statistical outliers
         const needsPass2 = parsedRows.length === 0 ||
           parsedRows.some((r) => countValidCells(r) < 15 || countRowOutliers(r) > 0);
@@ -4167,18 +4248,33 @@
             compressGaps: false
           });
           const pass2 = await worker.recognize(altDataUrl);
-          const rawText2 = (pass2 && pass2.data && pass2.data.text) ? pass2.data.text : '';
-          const parsedRows2 = parseOcrRowsForThickness(rawText2, minVal, maxVal, recoverDec);
+          let rawText2 = (pass2 && pass2.data && pass2.data.text) ? pass2.data.text : '';
+          let parsedRows2 = parseOcrRowsForThickness(rawText2, minVal, maxVal, recoverDec);
+
+          if (pass2 && pass2.data && Array.isArray(pass2.data.words) && pass2.data.words.length > 0) {
+            const bboxText2 = reconstructTextFromWords(pass2.data.words);
+            const bboxRows2 = parseOcrRowsForThickness(bboxText2, minVal, maxVal, recoverDec);
+            const sRaw2 = parsedRows2.reduce((s, r) => s + countValidCells(r), 0) + (parsedRows2.barcodes ? parsedRows2.barcodes.filter(Boolean).length * 2 : 0);
+            const sBox2 = bboxRows2.reduce((s, r) => s + countValidCells(r), 0) + (bboxRows2.barcodes ? bboxRows2.barcodes.filter(Boolean).length * 2 : 0);
+            if (sBox2 > sRaw2) {
+              parsedRows2 = bboxRows2;
+              rawText2 = bboxText2;
+            }
+          }
 
           if (parsedRows2.length > parsedRows.length) {
             parsedRows = parsedRows2;
             rawText = rawText + '\n--- [Pass 2 Refinement] ---\n' + rawText2;
           } else if (parsedRows2.length === parsedRows.length) {
+            if (!parsedRows.barcodes) parsedRows.barcodes = [];
             for (let r = 0; r < parsedRows.length; r++) {
               const score1 = countValidCells(parsedRows[r]) * 10 - countRowOutliers(parsedRows[r]) * 15;
               const score2 = countValidCells(parsedRows2[r]) * 10 - countRowOutliers(parsedRows2[r]) * 15;
               if (score2 > score1) {
                 parsedRows[r] = parsedRows2[r];
+              }
+              if (!parsedRows.barcodes[r] && parsedRows2.barcodes && parsedRows2.barcodes[r]) {
+                parsedRows.barcodes[r] = parsedRows2.barcodes[r];
               }
             }
             rawText = rawText + '\n--- [Pass 2 Merged] ---\n' + rawText2;
@@ -4198,6 +4294,7 @@
 
         if (parsedRows.length > 0) {
           rowsData = parsedRows;
+          rowBarcodes = Array.isArray(parsedRows.barcodes) ? parsedRows.barcodes : [];
           spcSpecsManuallyEdited = false;
           processAllTabsData(true);
           renderTable();
@@ -4251,7 +4348,13 @@
 
         const tdWs = document.createElement('td');
         tdWs.className = 'col-ws';
-        tdWs.textContent = `WS ${rIdx + 1}`;
+        const bcTag = rowBarcodes[rIdx] ? String(rowBarcodes[rIdx]) : '';
+        if (bcTag.length >= 6) {
+          tdWs.innerHTML = `<div>WS ${rIdx + 1}</div><div style="font-size:0.64rem; color:#67e8f9; font-family:var(--font-mono); font-weight:500;">..${bcTag.slice(-6)}</div>`;
+          tdWs.title = `Detected Barcode: ${bcTag}`;
+        } else {
+          tdWs.textContent = `WS ${rIdx + 1}`;
+        }
         tr.appendChild(tdWs);
 
         for (let cIdx = 0; cIdx < 15; cIdx++) {
@@ -4298,6 +4401,7 @@
         `;
         btnDel.addEventListener('click', () => {
           rowsData.splice(rIdx, 1);
+          if (rowBarcodes.length > rIdx) rowBarcodes.splice(rIdx, 1);
           processAllTabsData(true);
           renderTable();
           updateThicknessPythonCode();
@@ -4360,6 +4464,7 @@
 
     btnClearRows.addEventListener('click', () => {
       rowsData = [];
+      rowBarcodes = [];
       tab1RpmRowsData = [];
       fai50RowsData = [];
       randomizedRowsData = [];
@@ -4547,8 +4652,8 @@
     // =========================================================
     function parseBarcodeParts(bc) {
       const clean = String(bc || '').trim().toUpperCase();
-      // Pattern e.g. WDW3261125AB1021 -> prefix=WDW3, date=261125, mid=AB, wsDigit=1, seq=021
-      const mWs = clean.match(/^(WDW\d)(\d{6})([A-Z]{1,3})([1-9])(\d{3})$/);
+      // Universal MES barcode pattern: 4th digit from the end is WS digit ([1-9]) + 3-digit sequence (\d{3})
+      const mWs = clean.match(/^([A-Z]{2,6}\d)(\d{6})([A-Z]{1,4})([1-9])(\d{3})$/);
       if (mWs) {
         return {
           hasWsDigit: true,
@@ -4558,6 +4663,18 @@
           wsDigit: mWs[4],
           seqStr: mWs[5],
           seqNum: parseInt(mWs[5], 10)
+        };
+      }
+      const mTailWs = clean.length >= 10 ? clean.match(/^(.*?)(\d{6})([A-Z]{1,4})([1-9])(\d{3})$/) : null;
+      if (mTailWs) {
+        return {
+          hasWsDigit: true,
+          prefix: mTailWs[1],
+          dateCode: mTailWs[2],
+          midCode: mTailWs[3],
+          wsDigit: mTailWs[4],
+          seqStr: mTailWs[5],
+          seqNum: parseInt(mTailWs[5], 10)
         };
       }
       const mGen = clean.match(/^(.*?)(\d{1,5})$/);
@@ -5501,7 +5618,7 @@
           continue;
         }
 
-        const { cleanedLine, wsDigit } = extractAndStripBarcodesFromLine(rawLine);
+        const { cleanedLine, wsDigit, primaryBarcode } = extractAndStripBarcodesFromLine(rawLine);
         let line = cleanedLine
           .replace(/(\d)\s*\.\s*(\d)/g, '$1.$2')
           .replace(/(\d)\s*,\s*(\d{3,5})/g, '$1.$2');
@@ -5552,7 +5669,7 @@
         }
 
         if (vals.length > 0) {
-          lineEntries.push({ vals, wsDigit });
+          lineEntries.push({ vals, wsDigit, barcode: primaryBarcode });
         }
       }
 
@@ -5563,27 +5680,31 @@
 
       // Layout A: Horizontal 3-Column Table (e.g. Coating film weight W1 | W2 | W3 on each WS row)
       if (multiColCount >= singleColCount && multiColCount > 0) {
-        return lineEntries
+        const horizItems = lineEntries
           .filter((e) => e.vals.length >= 2)
           .map((e) => {
             const row3 = e.vals.slice(0, 3);
             while (row3.length < 3) row3.push('');
-            return row3;
+            return { vals: row3, wsDigit: e.wsDigit, barcode: e.barcode || '' };
           });
+        const sortedHoriz = sortExtractedWsItems(horizItems);
+        const outHoriz = sortedHoriz.map((it) => it.vals);
+        outHoriz.barcodes = sortedHoriz.map((it) => it.barcode || '');
+        return outHoriz;
       }
 
       // Layout B: Vertical Single-Column Actual Weight Table ("Slitting labels | gram weight", 3 vertical rows per WS)
       const singleItems = [];
       for (const entry of lineEntries) {
         for (const v of entry.vals) {
-          singleItems.push({ val: v, wsDigit: entry.wsDigit });
+          singleItems.push({ val: v, wsDigit: entry.wsDigit, barcode: entry.barcode || '' });
         }
       }
 
       const labeledItems = singleItems.filter((it) => it.wsDigit !== null);
       const distinctWs = new Set(labeledItems.map((it) => it.wsDigit));
 
-      // Group by WS barcode digit (AB1xxx -> WS 1, AB2xxx -> WS 2 ... AB6xxx -> WS 6) when WS labels exist
+      // Group by WS barcode digit (4th digit before last -> WS 1..N) and sort WS 1 -> WS N
       if (distinctWs.size >= 2 && labeledItems.length >= Math.floor(singleItems.length * 0.5)) {
         const groups = [];
         for (const item of singleItems) {
@@ -5591,25 +5712,30 @@
           if (item.wsDigit !== null) {
             if (lastGrp && lastGrp.wsDigit === item.wsDigit && lastGrp.vals.length < 3) {
               lastGrp.vals.push(item.val);
+              if (!lastGrp.barcode && item.barcode) lastGrp.barcode = item.barcode;
             } else if (lastGrp && lastGrp.wsDigit === null && lastGrp.vals.length < 3 && !groups.some((g) => g.wsDigit === item.wsDigit)) {
               lastGrp.wsDigit = item.wsDigit;
+              if (item.barcode) lastGrp.barcode = item.barcode;
               lastGrp.vals.push(item.val);
             } else {
-              groups.push({ wsDigit: item.wsDigit, vals: [item.val] });
+              groups.push({ wsDigit: item.wsDigit, barcode: item.barcode || '', vals: [item.val] });
             }
           } else {
             if (lastGrp && lastGrp.vals.length < 3) {
               lastGrp.vals.push(item.val);
             } else {
-              groups.push({ wsDigit: null, vals: [item.val] });
+              groups.push({ wsDigit: null, barcode: '', vals: [item.val] });
             }
           }
         }
-        return groups.map((g) => {
+        const sortedGroups = sortExtractedWsItems(groups);
+        const outVert = sortedGroups.map((g) => {
           const row3 = g.vals.slice(0, 3);
           while (row3.length < 3) row3.push('');
           return row3;
         });
+        outVert.barcodes = sortedGroups.map((g) => g.barcode || '');
+        return outVert;
       }
 
       // Fallback when only the single "gram weight" column is cropped without barcodes: group every 3 rows into 1 WS
@@ -5784,6 +5910,7 @@
 
         if (parsed.length > 0) {
           weightRowsData = parsed;
+          weightRowBarcodes = Array.isArray(parsed.barcodes) ? parsed.barcodes : [];
           generateAll10WeightDatasets();
           renderWeightTable();
           updateWeightPythonCode();
@@ -5946,7 +6073,13 @@
 
         const tdWs = document.createElement('td');
         tdWs.className = 'col-ws';
-        tdWs.textContent = `WS ${rIdx + 1}`;
+        const wBcTag = weightRowBarcodes[rIdx] ? String(weightRowBarcodes[rIdx]) : '';
+        if (wBcTag.length >= 6) {
+          tdWs.innerHTML = `<div>WS ${rIdx + 1}</div><div style="font-size:0.64rem; color:#fcd34d; font-family:var(--font-mono); font-weight:500;">..${wBcTag.slice(-6)}</div>`;
+          tdWs.title = `Detected Barcode: ${wBcTag}`;
+        } else {
+          tdWs.textContent = `WS ${rIdx + 1}`;
+        }
         tr.appendChild(tdWs);
 
         for (let cIdx = 0; cIdx < 3; cIdx++) {
@@ -5997,6 +6130,7 @@
         `;
         btnDel.addEventListener('click', () => {
           weightRowsData.splice(rIdx, 1);
+          if (weightRowBarcodes.length > rIdx) weightRowBarcodes.splice(rIdx, 1);
           generateAll10WeightDatasets();
           renderWeightTable();
           updateWeightPythonCode();
@@ -6158,6 +6292,7 @@
 
     btnWeightLoadSample.addEventListener('click', () => {
       weightRowsData = SAMPLE_WEIGHT_6WS.map((r) => r.slice());
+      weightRowBarcodes = [];
       generateAll10WeightDatasets();
       renderWeightTable();
       updateWeightPythonCode();
@@ -6173,6 +6308,7 @@
 
     btnWeightClearRows.addEventListener('click', () => {
       weightRowsData = [];
+      weightRowBarcodes = [];
       weightAll10Datasets = [];
       renderWeightTable();
       updateWeightPythonCode();
@@ -7506,4 +7642,4 @@
   </script>
 </body>
 </html>
-<!-- End Thickness MES V27 -->
+<!-- End Thickness MES V28 -->

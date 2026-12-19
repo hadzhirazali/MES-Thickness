@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- Thickness MES V39 -->
-<!-- Tab 1: RPM | Tab 2: Thickness (Exact + Paired Tab-1-Method RPM per Barcode) | Tab 3: FAI 50-Pt | Tab 4: Weight | Tab 5: Air (CPK >= 3.0) -->
+<!-- Thickness MES V41 -->
+<!-- Tab 1: RPM | Tab 2: Thickness (Exact + Paired Tab-1-Method RPM per Barcode) | Tab 3: FAI 50-Pt | Tab 4: Weight | Tab 5: Air | Tab 6: Puncture -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thickness MES V39</title>
+  <title>Thickness MES V41</title>
   <!-- Tesseract.js v5 loaded directly from jsDelivr CDN (works via file://) -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -238,6 +238,12 @@
       box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.34), 0 4px 12px rgba(56, 189, 248, 0.16);
     }
 
+    .tab-select-btn.active.tab6-active {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.24), rgba(15, 23, 42, 0.95));
+      border-color: var(--accent-rose);
+      box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.34), 0 4px 12px rgba(244, 63, 94, 0.16);
+    }
+
     .tab-pill-num {
       padding: 1px 7px;
       border-radius: 4px;
@@ -275,6 +281,11 @@
       color: #020617;
     }
 
+    .tab-select-btn.active.tab6-active .tab-pill-num {
+      background: var(--accent-rose);
+      color: #ffffff;
+    }
+
     .mode-badge-sky {
       background: rgba(56, 189, 248, 0.16);
       border-color: rgba(56, 189, 248, 0.48);
@@ -292,90 +303,128 @@
       box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.32);
     }
 
-    .mode-badge-amber {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.48);
-      color: #fde68a;
+    .mode-badge-rose {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.48);
+      color: #fecdd3;
+    }
+
+    .card.card-rose-accent {
+      border-color: rgba(244, 63, 94, 0.38);
+    }
+
+    .fn-mode-btn.rose-active.active {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(15, 23, 42, 0.95));
+      border-color: var(--accent-rose);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.34);
+    }
+
+    .tab-btn-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    /* Main Layout & Cards */
+    main.container {
+      flex: 1;
+      padding-top: 20px;
+      padding-bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    .card.card-emerald-accent {
+      border-color: rgba(16, 185, 129, 0.36);
+    }
+
+    .card.card-indigo-accent {
+      border-color: rgba(129, 140, 248, 0.38);
     }
 
     .card.card-amber-accent {
       border-color: rgba(245, 158, 11, 0.38);
     }
 
-    .fn-mode-switch {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
       margin-bottom: 16px;
     }
 
-    @media (min-width: 720px) {
-      .fn-mode-switch {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .fn-mode-btn {
+    .step-title {
       display: flex;
-      flex-direction: column;
       align-items: flex-start;
-      gap: 3px;
-      padding: 11px 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg-inset);
-      border: 1px solid var(--border-strong);
-      color: var(--text-secondary);
-      cursor: pointer;
-      text-align: left;
-      font-family: var(--font-sans);
-      transition: all 0.15s ease;
+      gap: 12px;
     }
 
-    .fn-mode-btn:hover {
-      border-color: #64748b;
-      color: var(--text-primary);
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--accent-cyan);
+      color: #020617;
+      font-weight: 800;
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
     }
 
-    .fn-mode-btn.active {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.95));
-      border-color: var(--accent-amber);
-      color: #ffffff;
-      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.3);
+    .step-num.amber {
+      background: var(--accent-amber);
+      color: #020617;
     }
 
-    .fn-mode-btn strong {
-      font-size: 0.84rem;
-      color: inherit;
+    .step-num.indigo {
+      background: var(--accent-indigo);
+      color: #020617;
     }
 
-    .fn-mode-btn span {
-      font-size: 0.73rem;
-      color: var(--text-secondary);
-    }
-
-    .tab-btn-title {
-      font-size: 0.8rem;
+    .step-title h2 {
+      margin: 0;
+      font-size: 1.04rem;
       font-weight: 700;
-      display: block;
-      color: inherit;
-      line-height: 1.25;
+      color: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
-    /* Mode Indicator Pill */
+    .step-title p {
+      margin: 3px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
     .ws-count-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 12px;
+      padding: 2px 10px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 700;
       font-family: var(--font-mono);
       background: rgba(6, 182, 212, 0.14);
-      border: 1px solid rgba(6, 182, 212, 0.45);
+      border: 1px solid rgba(6, 182, 212, 0.42);
       color: #67e8f9;
-      margin-left: 6px;
-      vertical-align: middle;
     }
 
     .mode-badge-emerald {
@@ -386,162 +435,53 @@
 
     .mode-badge-violet {
       background: rgba(167, 139, 250, 0.16);
-      border-color: rgba(167, 139, 250, 0.48);
+      border-color: rgba(167, 139, 250, 0.45);
       color: #ddd6fe;
     }
 
-    /* Status Banner */
+    .mode-badge-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    /* Status & Validation Banners */
     .status-banner {
-      margin-top: 18px;
-      padding: 11px 16px;
+      padding: 12px 16px;
       border-radius: var(--radius-md);
       font-size: 0.82rem;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      border: 1px solid transparent;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
     }
     .status-banner.ready {
       background: rgba(16, 185, 129, 0.1);
-      border-color: rgba(16, 185, 129, 0.35);
+      border-color: rgba(16, 185, 129, 0.42);
       color: #a7f3d0;
     }
     .status-banner.error {
       background: rgba(244, 63, 94, 0.12);
-      border-color: rgba(244, 63, 94, 0.4);
+      border-color: rgba(244, 63, 94, 0.45);
       color: #fecdd3;
     }
-    .status-banner strong {
-      color: #ffffff;
-    }
-    .status-banner code {
-      font-family: var(--font-mono);
-      background: rgba(0, 0, 0, 0.35);
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 0.78rem;
-    }
 
-    /* Main Sections */
-    main {
-      flex: 1;
-      padding: 18px 0 36px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      margin-bottom: 22px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-    }
-
-    .card.card-emerald-accent {
-      border-color: rgba(16, 185, 129, 0.35);
-    }
-
-    .card.card-indigo-accent {
-      border-color: rgba(129, 140, 248, 0.35);
-    }
-
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .step-title {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .step-num {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--accent-cyan);
-      color: #020617;
-      font-weight: 800;
-      font-size: 0.85rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .step-num.emerald {
-      background: var(--accent-emerald);
-    }
-
-    .step-num.indigo {
-      background: var(--accent-indigo);
-    }
-
-    .step-num.amber {
-      background: var(--accent-amber);
-    }
-
-    .step-title h2 {
-      margin: 0;
-      font-size: 1.05rem;
+    .validation-banner {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
       font-weight: 600;
-      color: #ffffff;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
     }
-
-    .step-title p {
-      margin: 2px 0 0;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
+    .validation-banner.ok {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
     }
-
-    kbd {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      background: var(--bg-input);
-      border: 1px solid var(--border-strong);
-      border-radius: 4px;
-      padding: 1px 5px;
-      color: var(--text-primary);
-    }
-
-    /* Grids */
-    .grid-12 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-
-    @media (min-width: 940px) {
-      .grid-12 {
-        grid-template-columns: 8fr 4fr;
-      }
-      .grid-12.reverse-ratio {
-        grid-template-columns: 4fr 8fr;
-      }
-      .grid-12.equal-ratio {
-        grid-template-columns: 6fr 6fr;
-      }
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
+    .validation-banner.warn {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: #fde68a;
     }
 
     /* Buttons */
@@ -556,7 +496,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       padding: 8px 14px;
       border-radius: var(--radius-sm);
       font-size: 0.8rem;
@@ -564,21 +504,28 @@
       font-family: var(--font-sans);
       cursor: pointer;
       border: 1px solid transparent;
-      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
-    }
-
-    .btn:active:not(:disabled) {
-      transform: translateY(1px);
+      transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
     .btn:disabled {
-      opacity: 0.45;
+      opacity: 0.48;
       cursor: not-allowed;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-mini {
+      padding: 4px 9px;
+      font-size: 0.72rem;
     }
 
     .btn-primary {
       background: var(--accent-cyan);
       color: #020617;
+      font-weight: 700;
     }
     .btn-primary:hover:not(:disabled) {
       background: var(--accent-cyan-hover);
@@ -587,6 +534,7 @@
     .btn-success {
       background: var(--accent-emerald);
       color: #020617;
+      font-weight: 700;
     }
     .btn-success:hover:not(:disabled) {
       background: var(--accent-emerald-hover);
@@ -595,6 +543,7 @@
     .btn-indigo {
       background: var(--accent-indigo);
       color: #020617;
+      font-weight: 700;
     }
     .btn-indigo:hover:not(:disabled) {
       background: #a5b4fc;
@@ -602,26 +551,27 @@
 
     .btn-secondary {
       background: var(--bg-input);
-      color: var(--text-primary);
       border-color: var(--border-strong);
+      color: var(--text-primary);
     }
     .btn-secondary:hover:not(:disabled) {
-      background: #334155;
+      background: #273549;
+      border-color: #475569;
     }
 
     .btn-outline-cyan {
-      background: rgba(6, 182, 212, 0.12);
-      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.1);
       border-color: rgba(6, 182, 212, 0.45);
+      color: #67e8f9;
     }
     .btn-outline-cyan:hover:not(:disabled) {
-      background: rgba(6, 182, 212, 0.22);
+      background: rgba(6, 182, 212, 0.2);
     }
 
     .btn-outline-amber {
       background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.45);
       color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.35);
     }
     .btn-outline-amber:hover:not(:disabled) {
       background: rgba(245, 158, 11, 0.2);
@@ -629,100 +579,11 @@
 
     .btn-danger {
       background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.45);
       color: #fda4af;
-      border-color: rgba(244, 63, 94, 0.35);
     }
     .btn-danger:hover:not(:disabled) {
-      background: rgba(244, 63, 94, 0.22);
-    }
-
-    .btn-full {
-      width: 100%;
-      padding: 11px 16px;
-      font-size: 0.88rem;
-      border-radius: var(--radius-md);
-    }
-
-    /* Barcode Generator Section (Tab 2) — Single Vertical Column (#1, #2, #3 Downward) */
-    .barcode-list {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 6px;
-    }
-
-    .barcode-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-inset);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 6px 10px;
-      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    /* Drop Zone */
-    .drop-zone {
-      border: 2px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-      background: var(--bg-inset);
-      padding: 24px 18px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-      outline: none;
-    }
-
-    .drop-zone:hover, .drop-zone.drag-over, .drop-zone:focus {
-      border-color: var(--accent-cyan);
-      background: rgba(6, 182, 212, 0.06);
-      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.12);
-    }
-
-    .drop-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: var(--bg-input);
-      color: var(--accent-cyan);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 10px;
-    }
-
-    .preview-box {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .preview-img-wrap {
-      width: 100%;
-      overflow-x: auto;
-      background: #020617;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 8px;
-    }
-
-    .preview-img-wrap img {
-      max-height: 220px;
-      max-width: 100%;
-      display: block;
-      margin: 0 auto;
-      border-radius: 4px;
-    }
-
-    .preview-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.76rem;
-      color: var(--text-secondary);
+      background: rgba(244, 63, 94, 0.24);
     }
 
     .text-link-danger {
@@ -732,60 +593,51 @@
       font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
-      padding: 2px 6px;
+      padding: 2px 4px;
     }
     .text-link-danger:hover {
       text-decoration: underline;
     }
 
-    /* Progress Bar */
-    .progress-box {
-      margin-top: 12px;
-      background: var(--bg-inset);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
+    /* Grids & Inset Panels */
+    .grid-12 {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+      align-items: start;
     }
 
-    .progress-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      margin-bottom: 8px;
+    .grid-12.reverse-ratio {
+      grid-template-columns: 1fr 1.65fr;
     }
 
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: var(--bg-input);
-      border-radius: 999px;
-      overflow: hidden;
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent-cyan);
-      border-radius: 999px;
-      transition: width 0.2s ease;
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
 
-    /* Inset Panel & Form Controls */
     .inset-panel {
       background: var(--bg-inset);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 16px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .panel-label {
       margin: 0 0 10px;
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-size: 0.74rem;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-secondary);
@@ -798,7 +650,7 @@
     .field label {
       display: block;
       font-size: 0.76rem;
-      font-weight: 500;
+      font-weight: 600;
       color: #cbd5e1;
       margin-bottom: 5px;
     }
@@ -807,78 +659,202 @@
     .field input[type="number"],
     .field select {
       width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
       padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
       color: #ffffff;
       font-family: var(--font-mono);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       outline: none;
     }
 
     .field input:focus,
     .field select:focus {
       border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.2);
     }
 
     .helper-text {
-      font-size: 0.72rem;
-      color: var(--text-muted);
       margin: 4px 0 0;
-      line-height: 1.4;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      line-height: 1.45;
     }
 
     .checkbox-row {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      cursor: pointer;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      user-select: none;
+      gap: 9px;
       padding: 8px 10px;
-      background: rgba(30, 41, 59, 0.45);
-      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
+      background: rgba(30, 41, 59, 0.42);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
     }
 
     .checkbox-row input[type="checkbox"] {
       margin-top: 2px;
-      width: 16px;
-      height: 16px;
       accent-color: var(--accent-cyan);
-      cursor: pointer;
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
     }
 
     .checkbox-row strong {
       display: block;
       color: var(--text-primary);
+      font-size: 0.78rem;
       margin-bottom: 2px;
     }
 
-    /* Validation Banner */
-    .validation-banner {
-      margin-bottom: 14px;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.78rem;
-      font-weight: 500;
-      border: 1px solid transparent;
-    }
-    .validation-banner.ok {
-      background: rgba(16, 185, 129, 0.1);
-      border-color: rgba(16, 185, 129, 0.3);
-      color: #6ee7b7;
-    }
-    .validation-banner.warn {
-      background: rgba(245, 158, 11, 0.12);
-      border-color: rgba(245, 158, 11, 0.35);
-      color: #fcd34d;
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #e2e8f0;
     }
 
-    /* Editable Table */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #67e8f9;
+    }
+
+    /* Drop Zone & Preview */
+    .drop-zone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      padding: 28px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      min-height: 195px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.06);
+    }
+
+    .drop-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--accent-cyan);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .preview-box {
+      width: 100%;
+    }
+
+    .preview-img-wrap {
+      max-height: 220px;
+      overflow: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #020617;
+      padding: 6px;
+    }
+
+    .preview-img-wrap img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 4px;
+    }
+
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    /* Progress Bar */
+    .progress-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-cyan);
+      transition: width 0.2s ease;
+    }
+
+    /* Raw OCR Details */
+    .raw-ocr-details {
+      margin-top: 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      overflow: hidden;
+    }
+
+    .raw-ocr-details summary {
+      padding: 9px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      list-style: none;
+    }
+
+    .raw-ocr-details pre {
+      margin: 0;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Tables */
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border-subtle);
@@ -889,35 +865,23 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
     }
 
-    thead tr {
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    th {
-      padding: 10px 6px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-secondary);
+    th, td {
+      padding: 8px 6px;
       text-align: center;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.75);
       white-space: nowrap;
     }
 
-    th.col-ws, td.col-ws {
-      position: sticky;
-      left: 0;
-      background: var(--bg-card);
-      z-index: 5;
-      padding: 8px 12px;
-      text-align: left;
-      border-right: 1px solid var(--border-subtle);
-      min-width: 68px;
-      font-weight: 600;
+    thead th {
+      background: rgba(15, 23, 42, 0.96);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.03em;
     }
 
     th.zone-os { color: #22d3ee; }
@@ -926,41 +890,38 @@
     th.zone-t2t { color: #6ee7b7; }
     th.zone-fai { color: #c4b5fd; }
 
-    tbody tr {
-      border-bottom: 1px solid rgba(30, 41, 59, 0.7);
-    }
-    tbody tr:last-child {
-      border-bottom: none;
-    }
-    tbody tr.row-incomplete {
-      background: rgba(245, 158, 11, 0.1);
+    .col-ws {
+      font-weight: 700;
+      color: #ffffff;
+      text-align: left;
+      padding-left: 12px;
+      min-width: 72px;
     }
 
-    td {
-      padding: 6px 4px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      text-align: center;
+    tr.row-incomplete {
+      background: rgba(245, 158, 11, 0.06);
     }
 
     .cell-input {
       width: 56px;
       padding: 5px 4px;
       text-align: center;
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
       border-radius: 5px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-card);
-      color: var(--text-primary);
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
       outline: none;
     }
+
     .cell-input:focus {
       border-color: var(--accent-cyan);
     }
+
     .cell-input.invalid {
-      background: rgba(120, 53, 15, 0.45);
-      border-color: rgba(245, 158, 11, 0.7);
+      border-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.14);
       color: #fde68a;
     }
 
@@ -969,28 +930,29 @@
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.7rem;
-      font-weight: 600;
-      font-family: var(--font-sans);
-      white-space: nowrap;
+      font-weight: 700;
     }
     .status-pill.ok {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.38);
     }
     .status-pill.warn {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.4);
     }
 
     .btn-icon-del {
-      background: transparent;
+      background: none;
       border: none;
       color: var(--text-muted);
       cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 5px;
+      padding: 4px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn-icon-del:hover {
       color: var(--accent-rose);
@@ -998,89 +960,148 @@
     }
 
     .legend {
-      margin-top: 10px;
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* Function Switcher (Tab 2 / Tab 4 / Tab 5 / Tab 6) */
+    .fn-mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .fn-mode-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.15s ease;
+    }
+
+    .fn-mode-btn:hover {
+      border-color: #475569;
+      color: var(--text-primary);
+    }
+
+    .fn-mode-btn.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.95));
+      border-color: var(--accent-amber);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.3);
+    }
+
+    .fn-mode-btn strong {
+      display: block;
+      font-size: 0.84rem;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+
+    .fn-mode-btn span {
+      display: block;
       font-size: 0.74rem;
       color: var(--text-secondary);
     }
 
-    .barcode-row.rollover-highlight {
-      border-color: rgba(245, 158, 11, 0.65);
-      background: rgba(245, 158, 11, 0.08);
+    /* Barcode List & Streamed Barcode Banner */
+    .barcode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .barcode-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
     }
 
     .barcode-row.active-stream {
       border-color: var(--accent-emerald);
-      background: rgba(16, 185, 129, 0.1);
-      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .barcode-row.rollover-highlight {
+      border-color: rgba(245, 158, 11, 0.6);
     }
 
     .barcode-idx {
-      font-family: var(--font-mono);
-      font-size: 0.73rem;
-      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
       color: #fcd34d;
-      background: rgba(245, 158, 11, 0.15);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 5px;
-      padding: 3px 7px;
-      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
     }
 
     .barcode-input {
       flex: 1;
-      min-width: 135px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
+      min-width: 150px;
+      padding: 6px 10px;
       border-radius: 5px;
-      padding: 6px 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
       color: #ffffff;
       font-family: var(--font-mono);
-      font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
+      font-size: 0.8rem;
+      font-weight: 700;
       outline: none;
     }
 
     .barcode-input:focus {
-      border-color: var(--accent-amber);
+      border-color: var(--accent-cyan);
     }
 
     .btn-stream {
-      background: rgba(16, 185, 129, 0.14);
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
       color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      font-weight: 700;
     }
-    .btn-stream:hover:not(:disabled) {
-      background: rgba(16, 185, 129, 0.26);
-      color: #ffffff;
-    }
+
     .btn-stream.active {
       background: var(--accent-emerald);
       color: #020617;
-      border-color: var(--accent-emerald);
+      font-weight: 700;
     }
 
-    /* Streamed Barcode Banner inside Section 3 & Section R */
     .streamed-barcode-bar {
-      margin-bottom: 14px;
-      padding: 10px 14px;
-      border-radius: var(--radius-md);
-      background: rgba(16, 185, 129, 0.09);
-      border: 1px solid rgba(16, 185, 129, 0.38);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      margin-bottom: 14px;
+      font-size: 0.78rem;
     }
 
     .streamed-barcode-bar.indigo-bar {
-      background: rgba(129, 140, 248, 0.1);
-      border-color: rgba(129, 140, 248, 0.4);
+      background: rgba(129, 140, 248, 0.09);
+      border-color: rgba(129, 140, 248, 0.38);
     }
 
     .streamed-bc-main {
@@ -1088,70 +1109,55 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      font-size: 0.8rem;
     }
 
     .streamed-bc-code {
       font-family: var(--font-mono);
       font-weight: 800;
-      font-size: 0.86rem;
       color: #ffffff;
-      background: rgba(2, 6, 23, 0.7);
-      border: 1px solid rgba(16, 185, 129, 0.5);
-      padding: 3px 10px;
-      border-radius: 6px;
-    }
-
-    .streamed-barcode-bar.indigo-bar .streamed-bc-code {
-      border-color: rgba(129, 140, 248, 0.55);
+      background: var(--bg-inset);
+      padding: 3px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
     }
 
     .ws-bc-chips {
+      width: 100%;
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      width: 100%;
-      margin-top: 4px;
+      gap: 6px;
+      margin-top: 2px;
     }
 
     .ws-bc-chip {
-      font-family: var(--font-mono);
-      font-size: 0.69rem;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: var(--bg-card);
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--bg-inset);
       border: 1px solid var(--border-strong);
       color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
       cursor: pointer;
-      transition: border-color 0.12s ease, color 0.12s ease;
     }
-
     .ws-bc-chip:hover {
       border-color: var(--accent-cyan);
       color: #ffffff;
     }
 
-    .btn-mini {
-      padding: 5px 8px;
-      font-size: 0.7rem;
-      border-radius: 5px;
-      white-space: nowrap;
-    }
-
-    /* Code Preview */
+    /* Code Preview & Quick Copy Cards */
     .code-container {
-      display: flex;
-      flex-direction: column;
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      overflow: hidden;
       background: #020617;
+      overflow: hidden;
     }
 
     .code-topbar {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       padding: 8px 14px;
       background: var(--bg-inset);
       border-bottom: 1px solid var(--border-subtle);
@@ -1164,173 +1170,70 @@
       margin: 0;
       padding: 14px;
       font-family: var(--font-mono);
-      font-size: 0.75rem;
-      line-height: 1.55;
-      color: #e2e8f0;
-      overflow: auto;
-      max-height: 410px;
-      white-space: pre;
-    }
-
-    /* Collapsible Raw OCR Inspector */
-    .raw-ocr-details {
-      margin-top: 14px;
-      background: var(--bg-inset);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-    }
-
-    .raw-ocr-details summary {
-      padding: 10px 14px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-      user-select: none;
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .raw-ocr-details summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .raw-ocr-details summary:hover {
-      color: var(--text-primary);
-      background: rgba(30, 41, 59, 0.45);
-    }
-
-    .raw-ocr-details pre {
-      margin: 0;
-      padding: 12px 14px;
-      border-top: 1px solid var(--border-subtle);
-      background: #020617;
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       line-height: 1.5;
-      color: #cbd5e1;
-      max-height: 220px;
+      color: #e2e8f0;
+      max-height: 360px;
       overflow: auto;
       white-space: pre;
     }
 
-    /* Quick Web Copy Panel */
     .quick-copy-panel {
       margin-top: 16px;
-      padding: 14px 16px;
-      background: var(--bg-inset);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
     }
 
     .quick-copy-header {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .quick-copy-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
     }
 
     .ws-copy-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
+      padding: 10px 12px;
       border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.15s ease;
+    }
+
+    .ws-copy-card:hover {
+      border-color: var(--accent-cyan);
     }
 
     .ws-copy-card-top {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      font-size: 0.76rem;
+      align-items: center;
       font-weight: 700;
-      color: #e2e8f0;
+      font-size: 0.78rem;
+      margin-bottom: 5px;
+      color: #ffffff;
     }
 
     .ws-copy-preview {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.45;
+      word-break: break-word;
     }
 
-    footer {
-      border-top: 1px solid var(--border-subtle);
-      padding: 14px 20px;
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    #toast-container {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-      max-width: 390px;
-    }
-
-    .toast {
-      pointer-events: auto;
-      padding: 10px 16px;
-      border-radius: var(--radius-md);
-      font-size: 0.8rem;
-      font-weight: 500;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .toast.success {
-      background: #064e3b;
-      border-color: #10b981;
-      color: #d1fae5;
-    }
-    .toast.error {
-      background: #4c0519;
-      border-color: #f43f5e;
-      color: #ffe4e6;
-    }
-    .toast.warning {
-      background: #451a03;
-      border-color: #f59e0b;
-      color: #fef3c7;
-    }
-
-    /* =========================================================
-       GRAPH ANALYTICS MODAL (15-PT COMPARE + MES SPC CHART)
-       ========================================================= */
+    /* Graph Modal & SPC Chart */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 80;
+      z-index: 60;
       background: rgba(2, 6, 23, 0.84);
       backdrop-filter: blur(6px);
       display: flex;
@@ -1342,64 +1245,54 @@
 
     .modal-shell {
       width: 100%;
-      max-width: 1360px;
+      max-width: 1260px;
       max-height: 94vh;
+      overflow-y: auto;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      padding: 18px 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
 
     .modal-topbar {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: flex-start;
       gap: 12px;
-      padding: 14px 18px;
-      background: var(--bg-inset);
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border-subtle);
     }
 
     .modal-tabs-bar {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 18px;
-      background: rgba(15, 23, 42, 0.85);
-      border-bottom: 1px solid var(--border-subtle);
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0;
     }
 
     .graph-mode-tabs {
       display: inline-flex;
       flex-wrap: wrap;
       gap: 6px;
-      background: var(--bg-inset);
       padding: 4px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
     }
 
     .graph-tab-btn {
       padding: 7px 14px;
-      border-radius: var(--radius-sm);
+      border-radius: 5px;
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .graph-tab-btn:hover {
-      color: var(--text-primary);
     }
 
     .graph-tab-btn.active {
@@ -1407,48 +1300,35 @@
       color: #020617;
     }
 
-    .modal-body {
-      padding: 16px 18px 20px;
-      overflow-y: auto;
-      flex: 1;
-    }
-
     .graph-toolbar {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 10px;
-      padding: 10px 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
       background: var(--bg-inset);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .pill-group {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
     .ws-filter-btn {
       padding: 4px 10px;
-      border-radius: 6px;
+      border-radius: 5px;
       border: 1px solid var(--border-strong);
-      background: var(--bg-card);
+      background: var(--bg-input);
       color: var(--text-secondary);
-      font-size: 0.74rem;
-      font-weight: 700;
       font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.12s ease;
-    }
-
-    .ws-filter-btn:hover {
-      border-color: var(--accent-cyan);
-      color: #ffffff;
     }
 
     .ws-filter-btn.active {
@@ -1461,135 +1341,97 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 9px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.72rem;
-      font-family: var(--font-mono);
       background: var(--bg-inset);
       border: 1px solid var(--border-strong);
-      color: var(--text-primary);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
       cursor: pointer;
-      transition: opacity 0.15s ease, border-color 0.15s ease;
-    }
-
-    .bc-toggle-chip:hover {
-      border-color: var(--accent-cyan);
     }
 
     .bc-toggle-chip.muted {
-      opacity: 0.38;
+      opacity: 0.35;
     }
 
     .bc-swatch {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      flex-shrink: 0;
     }
 
     .compare-canvas-wrap {
       position: relative;
-      width: 100%;
-      height: 420px;
-      min-height: 420px;
-      max-height: 420px;
-      min-width: 0;
-      overflow: hidden;
-      background: #020617;
+      background: var(--bg-inset);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 12px;
-    }
-
-    .compare-canvas-wrap canvas {
-      display: block;
+      padding: 8px;
     }
 
     .graph-stats-bar {
-      margin-top: 10px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 8px;
+      gap: 10px;
+      margin-top: 12px;
     }
 
     .stat-mini-card {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
       background: var(--bg-inset);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
     }
 
     .stat-mini-card span {
-      font-size: 0.69rem;
-      color: var(--text-secondary);
+      display: block;
+      font-size: 0.68rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
     }
 
     .stat-mini-card strong {
-      font-size: 0.84rem;
       font-family: var(--font-mono);
+      font-size: 0.84rem;
       color: #ffffff;
     }
 
-    /* Model Specs Table Drawer (Matches MES Model Specs View) */
-    .model-specs-drawer {
-      background: var(--bg-inset);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .model-specs-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 12px;
-      font-size: 0.78rem;
-    }
-
-    .model-specs-table th {
-      background: var(--bg-card);
-      color: var(--text-secondary);
+    .floating-chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 15;
       padding: 8px 10px;
-      border: 1px solid var(--border-strong);
-      text-align: center;
-    }
-
-    .model-specs-table td {
-      padding: 7px 10px;
-      border: 1px solid var(--border-subtle);
-      text-align: center;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
       font-family: var(--font-mono);
+      font-size: 0.72rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      min-width: 195px;
     }
 
-    .model-specs-add-box {
-      background: rgba(245, 158, 11, 0.07);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: var(--radius-sm);
-      padding: 12px;
+    .floating-chart-tooltip.dark-tip {
+      background: rgba(15, 23, 42, 0.96);
+      border-color: var(--border-strong);
+      color: #f1f5f9;
     }
 
-    /* MES White SPC Card & Saved Model Specs Bar */
+    /* Saved Model Specs Bar & Drawer */
     .spc-model-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 12px 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
       background: var(--bg-inset);
-      border: 1px solid rgba(6, 182, 212, 0.35);
-      border-radius: var(--radius-md);
-      margin-bottom: 12px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
     }
 
     .spc-model-row {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-end;
       justify-content: space-between;
+      align-items: flex-end;
       gap: 10px;
     }
 
@@ -1600,35 +1442,22 @@
       gap: 8px;
     }
 
-    .spc-mini-field {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
     .spc-mini-field label {
-      font-size: 0.69rem;
-      font-weight: 700;
+      display: block;
+      font-size: 0.68rem;
       color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      margin-bottom: 3px;
     }
 
     .spc-mini-field input,
     .spc-mini-field select {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
+      padding: 5px 8px;
       border-radius: 5px;
-      padding: 6px 9px;
-      font-size: 0.78rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
       color: #ffffff;
       font-family: var(--font-mono);
-      outline: none;
-    }
-
-    .spc-mini-field input:focus,
-    .spc-mini-field select:focus {
-      border-color: var(--accent-cyan);
+      font-size: 0.76rem;
     }
 
     .saved-model-chips {
@@ -1636,120 +1465,102 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-subtle);
+      margin-top: 8px;
     }
 
     .model-spec-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.72rem;
-      font-family: var(--font-mono);
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
-      color: #cbd5e1;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
       cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .model-spec-chip:hover {
-      border-color: var(--accent-cyan);
-      color: #ffffff;
     }
 
     .model-spec-chip.active {
       background: rgba(16, 185, 129, 0.16);
       border-color: var(--accent-emerald);
       color: #6ee7b7;
-      font-weight: 700;
     }
 
+    .model-specs-drawer {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      margin-bottom: 12px;
+    }
+
+    .model-specs-table {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .model-specs-add-box {
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* White MES SPC Card */
     .spc-white-card {
       background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
       color: #0f172a;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-      overflow: hidden;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 1px solid #cbd5e1;
     }
 
     .spc-card-title {
-      padding: 10px 16px;
       text-align: center;
-      font-size: 0.95rem;
       font-weight: 800;
+      font-size: 0.9rem;
       color: #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
       border-bottom: 1px solid #e2e8f0;
-      background: #f8fafc;
     }
 
     .spc-body-grid {
       display: grid;
-      grid-template-columns: 1fr;
-      min-width: 0;
-    }
-
-    @media (min-width: 980px) {
-      .spc-body-grid {
-        grid-template-columns: minmax(0, 1fr) 215px;
-      }
+      grid-template-columns: minmax(0, 1fr) 215px;
+      gap: 12px;
+      align-items: start;
     }
 
     .spc-canvas-holder {
       position: relative;
-      width: 100%;
-      height: 450px;
-      min-height: 450px;
-      max-height: 450px;
       min-width: 0;
-      overflow: hidden;
-      padding: 8px 6px 8px 8px;
-      background: #ffffff;
-    }
-
-    .spc-canvas-holder canvas {
-      display: block;
     }
 
     .spc-side-panel {
-      border-top: 1px solid #e2e8f0;
-      padding: 12px 12px 14px;
-      background: #ffffff;
+      border-left: 1px solid #e2e8f0;
+      padding-left: 12px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    @media (min-width: 980px) {
-      .spc-side-panel {
-        border-top: none;
-        border-left: 1px solid #e2e8f0;
-      }
+      gap: 10px;
     }
 
     .spc-legend-list {
       display: flex;
       flex-direction: column;
       gap: 4px;
+      font-family: var(--font-mono);
       font-size: 0.72rem;
-      font-family: var(--font-sans);
-      color: #1e293b;
+      color: #334155;
     }
 
     .spc-legend-item {
       display: flex;
       align-items: center;
       gap: 7px;
-      white-space: nowrap;
     }
 
     .spc-line-swatch {
       width: 14px;
-      height: 2px;
+      height: 2.5px;
+      display: inline-block;
       flex-shrink: 0;
     }
 
@@ -1757,93 +1568,133 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      border-top: 1px solid #e2e8f0;
-      padding-top: 8px;
+      font-size: 0.72rem;
+      color: #334155;
     }
 
     .spc-spec-inputs label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #334155;
       display: block;
+      font-weight: 700;
       margin-bottom: 2px;
     }
 
     .spc-spec-inputs input {
       width: 100%;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
       padding: 4px 7px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
       font-family: var(--font-mono);
       font-size: 0.76rem;
       color: #0f172a;
     }
 
     .spc-cpk-box {
-      border: 1.8px solid #ef4444;
+      border: 1.5px solid #ef4444;
       border-radius: 6px;
-      padding: 8px 10px;
+      padding: 8px;
       text-align: center;
-      background: #ffffff;
+      background: #fff5f5;
     }
 
     .spc-cpk-box .cpk-label {
-      font-size: 0.74rem;
+      font-size: 0.7rem;
       font-weight: 800;
-      color: #ef4444;
-      letter-spacing: 0.04em;
+      color: #b91c1c;
     }
 
     .spc-cpk-box .cpk-val {
-      font-size: 1.05rem;
-      font-weight: 800;
       font-family: var(--font-mono);
-      color: #ef4444;
-      margin-top: 1px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #dc2626;
     }
 
-    .floating-chart-tooltip {
-      position: absolute;
-      pointer-events: none;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.97);
-      color: #1e293b;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 9px 12px;
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 380px;
+    }
+
+    .toast {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: #1e293b;
+      border: 1px solid var(--border-strong);
+      color: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.success {
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #a7f3d0;
+    }
+
+    .toast.warning {
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
+
+    .toast.error {
+      border-color: rgba(244, 63, 94, 0.6);
+      color: #fecdd3;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px 18px 24px;
       font-size: 0.75rem;
-      line-height: 1.48;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
-      min-width: 215px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-subtle);
     }
 
-    .floating-chart-tooltip.dark-tip {
-      background: rgba(15, 23, 42, 0.96);
-      color: #f1f5f9;
-      border-color: #475569;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    @media (max-width: 960px) {
+      .grid-12,
+      .grid-12.reverse-ratio,
+      .fn-mode-switch,
+      .spc-body-grid {
+        grid-template-columns: 1fr;
+      }
+      .spc-side-panel {
+        border-left: none;
+        border-top: 1px solid #e2e8f0;
+        padding-left: 0;
+        padding-top: 10px;
+      }
     }
   </style>
 </head>
 <body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <!-- Toast Container -->
-  <div id="toast-container"></div>
-
-  <!-- Header + Compact Top Tab Select Buttons -->
   <header class="app-header">
     <div class="container">
       <div class="header-inner">
         <div class="brand">
-          <div class="brand-icon" aria-hidden="true">
+          <div class="brand-icon">
             <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+              <rect x="6" y="6" width="12" height="12" rx="2" />
+              <path stroke-linecap="round" d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
             </svg>
           </div>
           <div>
-            <h1>Thickness MES <span class="version-tag">V39</span></h1>
-            <p>Tab 1: RPM &bull; Tab 2: Exact &amp; 10-Barcode Thickness + Paired Tab-1 RPM Python &bull; Tab 3: FAI 50-Pt &bull; Tab 4: Weight &bull; Tab 5: Air</p>
+            <h1>Thickness MES <span class="version-tag">V41</span></h1>
+            <p>Tab 1: RPM &bull; Tab 2: Exact &amp; 10-Barcode Thickness + Paired Tab-1 RPM &bull; Tab 3: FAI 50-Pt &bull; Tab 4: Weight &bull; Tab 5: Air &bull; Tab 6: Puncture</p>
           </div>
         </div>
         <div id="header-badge" class="badge-pill">
@@ -1877,6 +1728,11 @@
         <button id="btn-tab-5" type="button" class="tab-select-btn" role="tab" aria-selected="false" title="Tab 5: Air Permeability (Dedicated Image OCR • 7 Data/WS • Exact or Random 10 Barcodes + Graph)">
           <span class="tab-pill-num">Tab 5</span>
           <span class="tab-btn-title">Air</span>
+        </button>
+
+        <button id="btn-tab-6" type="button" class="tab-select-btn" role="tab" aria-selected="false" title="Tab 6: Puncture Strength (Dedicated Image OCR • 3 Data/WS + Barcode Auto Key-In • Exact or Random 10 Barcodes + Graph)">
+          <span class="tab-pill-num">Tab 6</span>
+          <span class="tab-btn-title">Puncture</span>
         </button>
       </div>
     </div>
@@ -2908,7 +2764,7 @@
                   </div>
                   <div class="field">
                     <label for="cfg-air-tol">Air Wave Variation (&plusmn;)</label>
-                    <input id="cfg-air-tol" type="number" step="0.1" min="0" value="2.0" />
+                    <input id="cfg-air-tol" type="number" step="0.1" min="0" value="1.1" />
                   </div>
                 </div>
                 <p class="helper-text" style="margin-bottom: 10px;">
@@ -2993,6 +2849,316 @@
 
     </div>
 
+    <!-- =========================================================
+         TAB 6 DEDICATED WORKSPACE: PUNCTURE STRENGTH (SEPARATE IMAGE & DATA — NOT SHARED WITH TAB 1–5)
+         ========================================================= -->
+    <div id="tab6-puncture-workspace" class="hidden">
+
+      <!-- P1: SEPARATE PUNCTURE IMAGE UPLOAD / CTRL+V PASTE -->
+      <section class="card card-rose-accent">
+        <div class="card-header">
+          <div class="step-title">
+            <span class="step-num" style="background:var(--accent-rose); color:#fff;">1</span>
+            <div>
+              <h2>
+                Paste or Upload Puncture Strength Screenshot
+                <span class="ws-count-badge mode-badge-rose">Tab 6 Only (Separate Image)</span>
+              </h2>
+              <p>Dedicated image OCR for <strong>Tab 6 (Puncture)</strong> — extracts 3 Puncture points per WS (2 decimals, e.g. <code>369.00</code>) and auto-sorts WS 1..N from barcode.</p>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button id="btn-puncture-paste" type="button" class="btn btn-danger">
+              Paste Puncture Screenshot (Ctrl+V)
+            </button>
+            <button id="btn-puncture-browse" type="button" class="btn btn-secondary">Browse Puncture Image</button>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <div>
+            <input id="puncture-file-input" type="file" accept="image/png, image/jpeg, image/webp, image/bmp" class="hidden" />
+            <div id="puncture-drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Paste or upload Tab 6 Puncture Strength screenshot">
+              <div id="puncture-drop-empty">
+                <div class="drop-icon" style="color: var(--accent-rose);">
+                  <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <div style="font-size: 0.9rem; font-weight: 600; color: #e2e8f0;">
+                  Press <kbd>Ctrl+V</kbd> while on Tab 6 to paste Puncture screenshot/photo, drag &amp; drop, or click to browse
+                </div>
+                <div style="font-size: 0.75rem; color: #64748b; margin-top: 5px;">
+                  Supports both 3-Column &amp; Vertical 3-Rows/WS Puncture tables • Preserves 2-decimal trailing zeros (<code>369.00</code>, <code>409.80</code>)
+                </div>
+              </div>
+
+              <div id="puncture-preview-wrapper" class="preview-box hidden">
+                <div class="preview-img-wrap">
+                  <img id="puncture-image-preview" src="" alt="Uploaded Puncture Strength Screenshot Preview" />
+                </div>
+                <div class="preview-meta">
+                  <span id="puncture-image-meta">—</span>
+                  <button id="btn-puncture-clear-image" type="button" class="text-link-danger">Remove Puncture Image</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="puncture-ocr-progress-box" class="progress-box hidden">
+              <div class="progress-header">
+                <span id="puncture-ocr-status-text" style="color: #fb7185; font-weight: 600;">Running Puncture OCR...</span>
+                <span id="puncture-ocr-percent-text" style="font-family: var(--font-mono); color: #cbd5e1;">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="puncture-ocr-progress-bar" class="progress-fill" style="background: var(--accent-rose);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inset-panel">
+            <div>
+              <h3 class="panel-label">Puncture Strength OCR Filters</h3>
+
+              <label class="checkbox-row" style="margin-bottom: 8px;">
+                <input id="cfg-puncture-fix-blue" type="checkbox" checked />
+                <span>
+                  <strong>Fix Blue-Highlighted Row (Row 1)</strong>
+                  Inverts white-on-blue selection bar to crisp black-on-white.
+                </span>
+              </label>
+
+              <label class="checkbox-row" style="margin-bottom: 8px;">
+                <input id="cfg-puncture-show-preprocessed" type="checkbox" />
+                <span>
+                  <strong>Show Preprocessed Puncture OCR Image</strong>
+                  Preview the cleaned black-on-white OCR image.
+                </span>
+              </label>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="puncture-filter-min">Min Puncture</label>
+                  <input id="puncture-filter-min" type="number" step="10" value="100" />
+                </div>
+                <div class="field">
+                  <label for="puncture-filter-max">Max Puncture</label>
+                  <input id="puncture-filter-max" type="number" step="10" value="900" />
+                </div>
+              </div>
+
+              <p class="helper-text">
+                Captures 3 Puncture points (P1, P2, P3) per workstation row, preserves 2-decimal strings, and auto-sorts WS 1..N.
+              </p>
+            </div>
+
+            <button id="btn-puncture-run-ocr" type="button" class="btn btn-danger btn-full" disabled>
+              Run / Re-Run Puncture OCR
+            </button>
+          </div>
+        </div>
+
+        <details class="raw-ocr-details">
+          <summary>
+            <span>View Raw Puncture OCR Output</span>
+            <span style="font-size: 0.72rem; color: var(--text-muted);">Click to expand / inspect</span>
+          </summary>
+          <pre id="puncture-raw-ocr-output">No Puncture OCR output yet. Paste or upload a Puncture screenshot on Tab 6.</pre>
+        </details>
+      </section>
+
+      <!-- P2: VERIFY & EDIT 3-POINT PUNCTURE TABLE PER WS -->
+      <section class="card card-rose-accent">
+        <div class="card-header">
+          <div class="step-title">
+            <span class="step-num" style="background:var(--accent-rose); color:#fff;">2</span>
+            <div>
+              <h2>
+                Verify &amp; Edit 3-Point Puncture Strength Table
+                <span id="puncture-ws-badge" class="ws-count-badge mode-badge-rose">0 WS</span>
+              </h2>
+              <p>3 Puncture data points per workstation (P1, P2, P3). Edit any cell directly or paste a new Puncture screenshot above.</p>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button id="btn-puncture-load-sample" type="button" class="btn btn-danger">Load Sample 5-WS Puncture</button>
+            <button id="btn-puncture-add-row" type="button" class="btn btn-secondary">+ Add WS Row</button>
+            <button id="btn-puncture-clear-rows" type="button" class="btn btn-danger">Clear All</button>
+          </div>
+        </div>
+
+        <div id="puncture-validation-banner" class="validation-banner hidden"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-ws">WS</th>
+                <th style="color:#fda4af;">Puncture 1 (P1)</th>
+                <th style="color:#fda4af;">Puncture 2 (P2)</th>
+                <th style="color:#fda4af;">Puncture 3 (P3)</th>
+                <th>WS AVG</th>
+                <th>STATUS</th>
+                <th>DELETE</th>
+              </tr>
+            </thead>
+            <tbody id="puncture-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- P3: TAB 6 PUNCTURE PYTHON OUTPUT (FUNCTION 1: EXACT | FUNCTION 2: RANDOM NEXT 10 BARCODES + GRAPH) -->
+      <section class="card card-rose-accent">
+        <div class="card-header">
+          <div class="step-title">
+            <span class="step-num" style="background:var(--accent-rose); color:#fff;">3</span>
+            <div>
+              <h2 id="puncture-output-title">Puncture Auto Key-In Output (Function 1: Exact Image Data)</h2>
+              <p id="puncture-output-desc">Keys all Puncture values downward, arrows up to row 1, moves left to Barcode column, and types each WS barcode 3 times.</p>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button id="btn-puncture-open-graph" type="button" class="btn btn-primary">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 3 3 5-6" />
+              </svg>
+              Graph (10 Barcodes)
+            </button>
+            <button id="btn-puncture-rerandomize" type="button" class="btn btn-danger hidden">
+              Re-Randomize 10 Barcodes
+            </button>
+            <button id="btn-puncture-copy-code" type="button" class="btn btn-secondary">
+              Copy Puncture Python
+            </button>
+            <button id="btn-puncture-download-py" type="button" class="btn btn-success">
+              <span id="btn-puncture-download-label">Download mes_puncture_exact.py</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2-Function Switcher -->
+        <div class="fn-mode-switch">
+          <button id="btn-puncture-fn-exact" type="button" class="fn-mode-btn rose-active active">
+            <strong>Function 1: Exact Same Data as Image Provided</strong>
+            <span>Keys the exact 3 Puncture points per WS + WS Inspection Barcodes (3x each) directly into MES.</span>
+          </button>
+          <button id="btn-puncture-fn-random10" type="button" class="fn-mode-btn rose-active">
+            <strong>Function 2: Random Data for Next 10 Barcodes + Graph</strong>
+            <span>Generates organic randomized Puncture data across Next 10 Main Barcodes (#1–#10) &amp; compares all 10 in Graph.</span>
+          </button>
+        </div>
+
+        <!-- Function 1 Exact Barcode Bar -->
+        <div id="puncture-exact-bc-bar" class="inset-panel" style="margin-bottom: 16px; padding: 12px 14px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px;">
+            <div class="field" style="margin:0; flex:1; min-width:240px;">
+              <label for="cfg-puncture-exact-bc" style="color:#fda4af; font-weight:700;">Main Barcode for Exact Key-In (Auto-Derives WS 1..N Inspection Barcodes)</label>
+              <input id="cfg-puncture-exact-bc" type="text" value="" placeholder="e.g. WDW1261216AB013 (auto-filled by OCR or type here)" />
+            </div>
+            <div style="font-size:0.74rem; color:var(--text-secondary);">
+              Automatically generates <code>WS 1..N</code> barcodes (e.g. <code>..AB1013</code> &rarr; <code>..AB5013</code>) and keys each 3 times in the Barcode column.
+            </div>
+          </div>
+          <div id="puncture-exact-ws-chips" class="ws-bc-chips" style="margin-top: 6px;"></div>
+        </div>
+
+        <!-- Function 2 Panel: Next 10 Puncture Main Barcodes -->
+        <div id="puncture-random10-panel" class="hidden" style="margin-bottom: 16px;">
+          <div class="grid-12 reverse-ratio">
+            <div class="inset-panel">
+              <div>
+                <h3 class="panel-label">Next 10 Main Barcodes &amp; Puncture Random Variation</h3>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="cfg-puncture-base-bc">Current / Last Main Barcode</label>
+                    <input id="cfg-puncture-base-bc" type="text" value="" placeholder="Upload image or enter barcode..." />
+                  </div>
+                  <div class="field">
+                    <label for="cfg-puncture-tol">Puncture Wave Variation (&plusmn;)</label>
+                    <input id="cfg-puncture-tol" type="number" step="0.5" min="0" value="6.0" />
+                  </div>
+                </div>
+                <p class="helper-text" style="margin-bottom: 10px;">
+                  Generates <strong>Main Barcodes</strong> with natural roll-to-roll wave variation (varied peak heights &amp; valleys like Air) and auto-updates <code>barcodes = [...]</code> per WS.
+                </p>
+
+                <div id="puncture-ws-inspection-chips" class="ws-bc-chips" style="margin-bottom: 10px;"></div>
+
+                <h3 class="panel-label" style="color:#fda4af; margin-top: 10px;">12:00 AM Midnight New Date &amp; Reset to 001</h3>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="cfg-puncture-new-date">New Date (YYMMDD)</label>
+                    <input id="cfg-puncture-new-date" type="text" placeholder="261217" />
+                  </div>
+                  <div class="field">
+                    <label for="cfg-puncture-reset-slot">Reset Starting At</label>
+                    <select id="cfg-puncture-reset-slot"></select>
+                  </div>
+                </div>
+                <div class="btn-group">
+                  <button id="btn-puncture-midnight-reset" type="button" class="btn btn-outline-amber">Apply 12:00 AM Reset to 001</button>
+                  <button id="btn-puncture-copy-barcodes" type="button" class="btn btn-secondary">Copy All 10 Barcodes</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div id="puncture-barcode-list" class="barcode-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Python Settings + Live Python Preview -->
+        <div class="grid-12 reverse-ratio">
+          <div class="inset-panel">
+            <div>
+              <h3 class="panel-label">Puncture Python Key-In Settings</h3>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="cfg-puncture-pause">PyAutoGUI PAUSE (s)</label>
+                  <input id="cfg-puncture-pause" type="number" step="0.01" min="0" value="0.01" />
+                </div>
+                <div class="field">
+                  <label for="cfg-puncture-step-delay">Row Delay (s)</label>
+                  <input id="cfg-puncture-step-delay" type="number" step="0.01" min="0" value="0.10" />
+                </div>
+              </div>
+              <p class="helper-text" style="margin-bottom: 10px;">
+                Sequence: Type all <code>N×3</code> Puncture values &darr; &rarr; Press <code>up</code> <code>N×3</code> times &rarr; Press <code>left</code> &rarr; Type each WS Inspection Barcode 3 times &darr;.
+              </p>
+
+              <label class="checkbox-row" style="margin-top: 8px;">
+                <input id="cfg-puncture-auto-admin" type="checkbox" checked />
+                <span>
+                  <strong>Include Auto-Administrator Elevation (ctypes)</strong>
+                  Elevates script privileges for MES windows &amp; uses permanent password <code>112233</code>.
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="code-container">
+            <div class="code-topbar">
+              <span id="puncture-filename-label">mes_puncture_exact.py</span>
+              <span id="puncture-code-stats">0 WS</span>
+            </div>
+            <pre id="puncture-python-preview" class="code-pre"></pre>
+          </div>
+        </div>
+
+        <!-- Quick Copy Cards per WS -->
+        <div class="quick-copy-panel">
+          <div class="quick-copy-header">
+            <div>
+              <h3 class="panel-label" style="margin: 0;">Active Puncture Strength Values (3 Points per WS Embedded in Python Above)</h3>
+              <p class="helper-text" style="margin-top: 3px;">Click any WS card to copy its 3 Puncture values directly to clipboard.</p>
+            </div>
+          </div>
+          <div id="puncture-quick-copy-grid" class="quick-copy-grid hidden"></div>
+        </div>
+      </section>
+
+    </div>
+
   </main>
 
   <!-- GRAPH MODAL: 1) ALL 15 DATA COMPARISON ACROSS BARCODES, 2) CONTINUOUS SPC CHART (#1 -> LAST) -->
@@ -3040,6 +3206,7 @@
             <option value="fai50">Tab 3: FAI 50-Point Linear vs 15-Pt Reference</option>
             <option value="weight10">Tab 4: Weight Random Next 10 Barcodes (3 Pts/WS)</option>
             <option value="air10">Tab 5: Air Permeability Random Next 10 Barcodes (7 Pts/WS)</option>
+            <option value="puncture10">Tab 6: Puncture Strength Random Next 10 Barcodes (3 Pts/WS)</option>
           </select>
         </div>
       </div>
@@ -3250,7 +3417,7 @@
   </div>
 
   <footer>
-    Thickness MES V39 &bull; Main Barcode + Inspection Label by WS &bull; Tab 1: RPM &bull; Tab 2: Thickness + Paired RPM &bull; Tab 3: FAI 50-Pt &bull; Tab 4: Weight &bull; Tab 5: Air
+    Thickness MES V41 &bull; Main Barcode + Inspection Label by WS &bull; Tab 1: RPM &bull; Tab 2: Thickness + Paired RPM &bull; Tab 3: FAI 50-Pt &bull; Tab 4: Weight &bull; Tab 5: Air &bull; Tab 6: Puncture
   </footer>
 
   <!-- Hidden Offscreen Canvas for Blue-Row Inversion & 4x Upscale -->
@@ -3258,9 +3425,9 @@
 
   <script>
     // =========================================================
-    // STATE & CONFIGURATION (THICKNESS MES V39)
+    // STATE & CONFIGURATION (THICKNESS MES V41)
     // =========================================================
-    const APP_NAME = 'Thickness MES V39';
+    const APP_NAME = 'Thickness MES V41';
     // Permanent Python execution password (change here in HTML if ever needed)
     const PERMANENT_PASSWORD = '112233';
     const MODEL_SPECS_STORAGE_KEY = 'thickness_mes_model_specs_v9';
@@ -3346,6 +3513,25 @@
     let airSelectedBcIdx = 0;
     let airAll10Datasets = [];
 
+    // Tab 6 (Puncture Strength) Independent State — Separate Image & 3-Point/WS Data + Barcode Key-In
+    const SAMPLE_PUNCTURE_5WS = [
+      ['369.00', '405.29', '409.80'],
+      ['411.24', '413.83', '420.64'],
+      ['411.02', '409.65', '403.52'],
+      ['399.91', '397.44', '404.03'],
+      ['391.46', '386.70', '371.38']
+    ];
+    let punctureUploadedImg = null;
+    let punctureOriginalDataUrl = '';
+    let puncturePreprocessedDataUrl = '';
+    let isPunctureOcrRunning = false;
+    let punctureRowsData = [];
+    let punctureRowBarcodes = [];
+    let punctureMode = 'exact'; // 'exact' | 'random10'
+    let punctureBarcodes = [];
+    let punctureSelectedBcIdx = 0;
+    let punctureAll10Datasets = [];
+
     // Graph modal state
     let activeGraphMode = 'compare';
     let compareSelectedWs = -1;
@@ -3362,13 +3548,13 @@
     const btnTab3 = document.getElementById('btn-tab-3');
     const btnTab4 = document.getElementById('btn-tab-4');
     const btnTab5 = document.getElementById('btn-tab-5');
+    const btnTab6 = document.getElementById('btn-tab-6');
     const sectionStep1Thick = document.getElementById('section-step1-thick');
     const sectionStep2Thick = document.getElementById('section-step2-thick');
     const sectionStep3Thick = document.getElementById('section-step3-thick');
     const tab4WeightWorkspace = document.getElementById('tab4-weight-workspace');
     const tab5AirWorkspace = document.getElementById('tab5-air-workspace');
-    const step1ModePill = document.getElementById('step1-mode-pill');
-    const step2Subtitle = document.getElementById('step2-subtitle');
+    const tab6PunctureWorkspace = document.getElementById('tab6-puncture-workspace');
     const legendTab1 = document.getElementById('legend-tab1');
     const legendTab2 = document.getElementById('legend-tab2');
     const legendTab3 = document.getElementById('legend-tab3');
@@ -3390,6 +3576,8 @@
     const envBanner = document.getElementById('env-banner');
     const headerDot = document.getElementById('header-dot');
     const headerBadgeText = document.getElementById('header-badge-text');
+    const step1ModePill = document.getElementById('step1-mode-pill');
+    const step2Subtitle = document.getElementById('step2-subtitle');
 
     const fileInput = document.getElementById('file-input');
     const btnBrowseFile = document.getElementById('btn-browse-file');
@@ -3540,7 +3728,7 @@
         `;
       } else {
         headerDot.classList.remove('error');
-        headerBadgeText.textContent = 'Thickness MES V39 Ready';
+        headerBadgeText.textContent = 'Thickness MES V41 Ready';
         envBanner.classList.add('hidden');
         envBanner.innerHTML = '';
       }
@@ -3633,7 +3821,8 @@
       const isTab3 = tabName === 'tab3';
       const isTab4 = tabName === 'tab4';
       const isTab5 = tabName === 'tab5';
-      const isDedicatedTab = isTab4 || isTab5;
+      const isTab6 = tabName === 'tab6';
+      const isDedicatedTab = isTab4 || isTab5 || isTab6;
 
       btnTab1.classList.toggle('active', isTab1);
       btnTab1.setAttribute('aria-selected', String(isTab1));
@@ -3654,12 +3843,17 @@
       btnTab5.classList.toggle('tab5-active', isTab5);
       btnTab5.setAttribute('aria-selected', String(isTab5));
 
-      // Tab 4 (Weight) & Tab 5 (Air) each have their OWN separate image uploader & workspace
+      btnTab6.classList.toggle('active', isTab6);
+      btnTab6.classList.toggle('tab6-active', isTab6);
+      btnTab6.setAttribute('aria-selected', String(isTab6));
+
+      // Tab 4 (Weight), Tab 5 (Air) & Tab 6 (Puncture) each have their OWN separate image uploader & workspace
       sectionStep1Thick.classList.toggle('hidden', isDedicatedTab);
       sectionStep2Thick.classList.toggle('hidden', isDedicatedTab);
       sectionStep3Thick.classList.toggle('hidden', isDedicatedTab);
       tab4WeightWorkspace.classList.toggle('hidden', !isTab4);
       tab5AirWorkspace.classList.toggle('hidden', !isTab5);
+      tab6PunctureWorkspace.classList.toggle('hidden', !isTab6);
 
       if (isTab4) {
         sectionBarcodeTab2.classList.add('hidden');
@@ -3672,6 +3866,13 @@
         sectionBarcodeTab2.classList.add('hidden');
         sectionRpmTab2.classList.add('hidden');
         updateAirPythonCode();
+        return;
+      }
+
+      if (isTab6) {
+        sectionBarcodeTab2.classList.add('hidden');
+        sectionRpmTab2.classList.add('hidden');
+        updatePuncturePythonCode();
         return;
       }
 
@@ -3738,7 +3939,7 @@
     btnTab3.addEventListener('click', () => switchTab('tab3'));
     btnTab4.addEventListener('click', () => switchTab('tab4'));
     btnTab5.addEventListener('click', () => switchTab('tab5'));
-
+    btnTab6.addEventListener('click', () => switchTab('tab6'));
     // =========================================================
     // 3. IMAGE UPLOAD, DRAG-AND-DROP & CTRL+V CLIPBOARD PASTE
     // =========================================================
@@ -3851,7 +4052,7 @@
         : originalDataUrl;
     });
 
-    // Global Ctrl+V Paste Handler — Routes Tab 4 & Tab 5 separately from Tab 1–3
+    // Global Ctrl+V Paste Handler — Routes Tab 4, Tab 5 & Tab 6 separately from Tab 1–3
     window.addEventListener('paste', (e) => {
       const tag = document.activeElement ? document.activeElement.tagName : '';
       const clipFile = extractClipboardImageFile(e.clipboardData);
@@ -3866,6 +4067,8 @@
         handleWeightImageFile(clipFile);
       } else if (activeTab === 'tab5') {
         handleAirImageFile(clipFile);
+      } else if (activeTab === 'tab6') {
+        handlePunctureImageFile(clipFile);
       } else {
         handleImageFile(clipFile);
       }
@@ -7486,7 +7689,7 @@
     // Builds 10 distinct, organic Air Permeability barcode matrices so continuous WS1..WSN SPC waves
     // flow naturally across rolls while keeping CPK >= 3.05 against the active Model's Air LSL/USL
     function generateAll10AirDatasets() {
-      const tol = Math.max(0.1, parseFloat(cfgAirTol.value) || 2.0);
+      const tol = Math.max(0.1, parseFloat(cfgAirTol.value) || 1.1);
       airAll10Datasets = [];
       if (airRowsData.length === 0) return;
 
@@ -8021,7 +8224,7 @@
       const wsCount = activeMatrix.length;
       const ptCols = wsCount > 0 ? activeMatrix[0].length : (airPointsPerWs || 7);
       const dec = getAirDecimalPlaces();
-      const tol = parseFloat(tolEl ? tolEl.value : '2.0') || 2.0;
+      const tol = parseFloat(tolEl ? tolEl.value : '1.1') || 1.1;
       const activeBc = airBarcodes[airSelectedBcIdx] ? airBarcodes[airSelectedBcIdx].code : '';
       const orderTag = isP7First ? `A${ptCols} → A1` : `A1 → A${ptCols}`;
       const orderTagAscii = isP7First ? `A${ptCols} -> A1` : `A1 -> A${ptCols}`;
@@ -8251,20 +8454,1039 @@
     });
 
     // =========================================================
-    // 10. SAVED MODEL SPECIFICATIONS MANAGER (PERSISTENT USL/LSL)
+    // 9C. TAB 6 DEDICATED MODULE: PUNCTURE STRENGTH (SEPARATE IMAGE & 3-PT/WS + BARCODE KEY-IN)
+    //     - Extracts 3 Puncture points/WS (2 decimals, e.g. 369.00) & auto-sorts WS 1..N
+    //     - Function 1: Exact Same Data as Image Provided + WS Barcodes
+    //     - Function 2: Random Data for Next 10 Main Barcodes + Multi-WS & SPC Graph
     // =========================================================
+    const btnPuncturePaste = document.getElementById('btn-puncture-paste');
+    const btnPunctureBrowse = document.getElementById('btn-puncture-browse');
+    const punctureFileInput = document.getElementById('puncture-file-input');
+    const punctureDropZone = document.getElementById('puncture-drop-zone');
+    const punctureDropEmpty = document.getElementById('puncture-drop-empty');
+    const puncturePreviewWrapper = document.getElementById('puncture-preview-wrapper');
+    const punctureImagePreview = document.getElementById('puncture-image-preview');
+    const punctureImageMeta = document.getElementById('puncture-image-meta');
+    const btnPunctureClearImage = document.getElementById('btn-puncture-clear-image');
+    const punctureOcrProgressBox = document.getElementById('puncture-ocr-progress-box');
+    const punctureOcrStatusText = document.getElementById('puncture-ocr-status-text');
+    const punctureOcrPercentText = document.getElementById('puncture-ocr-percent-text');
+    const punctureOcrProgressBar = document.getElementById('puncture-ocr-progress-bar');
+    const cfgPunctureFixBlue = document.getElementById('cfg-puncture-fix-blue');
+    const cfgPunctureShowPreprocessed = document.getElementById('cfg-puncture-show-preprocessed');
+    const punctureFilterMin = document.getElementById('puncture-filter-min');
+    const punctureFilterMax = document.getElementById('puncture-filter-max');
+    const btnPunctureRunOcr = document.getElementById('btn-puncture-run-ocr');
+    const punctureRawOcrOutput = document.getElementById('puncture-raw-ocr-output');
+
+    const punctureWsBadge = document.getElementById('puncture-ws-badge');
+    const btnPunctureLoadSample = document.getElementById('btn-puncture-load-sample');
+    const btnPunctureAddRow = document.getElementById('btn-puncture-add-row');
+    const btnPunctureClearRows = document.getElementById('btn-puncture-clear-rows');
+    const punctureValidationBanner = document.getElementById('puncture-validation-banner');
+    const punctureTableBody = document.getElementById('puncture-table-body');
+
+    const punctureOutputTitle = document.getElementById('puncture-output-title');
+    const punctureOutputDesc = document.getElementById('puncture-output-desc');
+    const btnPunctureOpenGraph = document.getElementById('btn-puncture-open-graph');
+    const btnPunctureRerandomize = document.getElementById('btn-puncture-rerandomize');
+    const btnPunctureCopyCode = document.getElementById('btn-puncture-copy-code');
+    const btnPunctureDownloadPy = document.getElementById('btn-puncture-download-py');
+    const btnPunctureDownloadLabel = document.getElementById('btn-puncture-download-label');
+
+    const btnPunctureFnExact = document.getElementById('btn-puncture-fn-exact');
+    const btnPunctureFnRandom10 = document.getElementById('btn-puncture-fn-random10');
+    const punctureExactBcBar = document.getElementById('puncture-exact-bc-bar');
+    const cfgPunctureExactBc = document.getElementById('cfg-puncture-exact-bc');
+    const punctureExactWsChips = document.getElementById('puncture-exact-ws-chips');
+    const punctureRandom10Panel = document.getElementById('puncture-random10-panel');
+    const cfgPunctureBaseBc = document.getElementById('cfg-puncture-base-bc');
+    const cfgPunctureTol = document.getElementById('cfg-puncture-tol');
+    const cfgPunctureNewDate = document.getElementById('cfg-puncture-new-date');
+    const cfgPunctureResetSlot = document.getElementById('cfg-puncture-reset-slot');
+    const btnPunctureMidnightReset = document.getElementById('btn-puncture-midnight-reset');
+    const btnPunctureCopyBarcodes = document.getElementById('btn-puncture-copy-barcodes');
+    const punctureBarcodeList = document.getElementById('puncture-barcode-list');
+    const punctureWsInspectionChips = document.getElementById('puncture-ws-inspection-chips');
+    const cfgPuncturePause = document.getElementById('cfg-puncture-pause');
+    const cfgPunctureStepDelay = document.getElementById('cfg-puncture-step-delay');
+    const cfgPunctureAutoAdmin = document.getElementById('cfg-puncture-auto-admin');
+    const punctureFilenameLabel = document.getElementById('puncture-filename-label');
+    const punctureCodeStats = document.getElementById('puncture-code-stats');
+    const puncturePythonPreview = document.getElementById('puncture-python-preview');
+    const punctureQuickCopyGrid = document.getElementById('puncture-quick-copy-grid');
+
+    function handlePunctureImageFile(file) {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        showToast('Please paste or select a valid Puncture Strength screenshot image.', 'warning');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        const img = new Image();
+        img.onload = () => {
+          punctureUploadedImg = img;
+          punctureOriginalDataUrl = dataUrl;
+          puncturePreprocessedDataUrl = '';
+          punctureImagePreview.src = dataUrl;
+          punctureImageMeta.textContent = `${file.name || 'puncture-screenshot.png'} (${img.naturalWidth} × ${img.naturalHeight} px)`;
+          punctureDropEmpty.classList.add('hidden');
+          puncturePreviewWrapper.classList.remove('hidden');
+          btnPunctureRunOcr.disabled = false;
+          runPunctureOCR();
+        };
+        img.onerror = () => showToast('Could not load Puncture Strength image.', 'error');
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    btnPunctureBrowse.addEventListener('click', () => {
+      punctureFileInput.value = '';
+      punctureFileInput.click();
+    });
+
+    punctureFileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handlePunctureImageFile(e.target.files[0]);
+      }
+    });
+
+    punctureDropZone.addEventListener('click', (e) => {
+      if (e.target === btnPunctureClearImage || btnPunctureClearImage.contains(e.target)) return;
+      punctureFileInput.value = '';
+      punctureFileInput.click();
+    });
+
+    punctureDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      punctureDropZone.classList.add('drag-over');
+    });
+
+    punctureDropZone.addEventListener('dragleave', () => {
+      punctureDropZone.classList.remove('drag-over');
+    });
+
+    punctureDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      punctureDropZone.classList.remove('drag-over');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handlePunctureImageFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    btnPunctureClearImage.addEventListener('click', (e) => {
+      e.stopPropagation();
+      punctureUploadedImg = null;
+      punctureOriginalDataUrl = '';
+      puncturePreprocessedDataUrl = '';
+      punctureImagePreview.src = '';
+      puncturePreviewWrapper.classList.add('hidden');
+      punctureDropEmpty.classList.remove('hidden');
+      punctureOcrProgressBox.classList.add('hidden');
+      btnPunctureRunOcr.disabled = true;
+      cfgPunctureExactBc.value = '';
+      cfgPunctureBaseBc.value = '';
+      regeneratePunctureBarcodes(false);
+    });
+
+    cfgPunctureShowPreprocessed.addEventListener('change', () => {
+      if (!punctureOriginalDataUrl) return;
+      punctureImagePreview.src = (cfgPunctureShowPreprocessed.checked && puncturePreprocessedDataUrl)
+        ? puncturePreprocessedDataUrl
+        : punctureOriginalDataUrl;
+    });
+
+    btnPuncturePaste.addEventListener('click', async () => {
+      if (navigator.clipboard && typeof navigator.clipboard.read === 'function') {
+        try {
+          const items = await navigator.clipboard.read();
+          for (const item of items) {
+            const imgType = item.types.find((t) => t.startsWith('image/'));
+            if (imgType) {
+              const blob = await item.getType(imgType);
+              handlePunctureImageFile(new File([blob], 'puncture-paste.png', { type: imgType }));
+              return;
+            }
+          }
+          showToast('No image found in clipboard. Copy a Puncture screenshot first, then press Ctrl+V.', 'warning');
+          return;
+        } catch (err) {
+          punctureDropZone.focus();
+          showToast('Press Ctrl+V on your keyboard while on Tab 6 to paste your Puncture screenshot.', 'info');
+          return;
+        }
+      }
+      punctureDropZone.focus();
+      showToast('Press Ctrl+V on your keyboard while on Tab 6 to paste your Puncture screenshot.', 'info');
+    });
+
+    function parseOcrRowsForPuncture(rawText, minP, maxP) {
+      if (!rawText) return [];
+      const lines = rawText.split(/\r?\n/);
+      const horizItems = [];
+      const singleEntries = [];
+
+      for (const rawLine of lines) {
+        if (!rawLine || !rawLine.trim()) continue;
+        if (/puncture|strength|slitting|large\s*cut|labels|inspection/i.test(rawLine) && !/WDW/i.test(rawLine)) {
+          const numCnt = (rawLine.match(/\d{3}\.\d{1,2}/g) || []).length;
+          if (numCnt === 0) continue;
+        }
+
+        const { cleanedLine, wsDigit, primaryBarcode } = extractAndStripBarcodesFromLine(rawLine);
+        const line = cleanedLine
+          .replace(/WDW[\/\\|]?[0-9A-Za-z]{6,20}/gi, ' ')
+          .replace(/(\d)\s*[.,]\s*(\d{1,2})\b/g, '$1.$2');
+
+        const tokens = line.trim().split(/\s+/);
+        const rowVals = [];
+
+        for (const tok of tokens) {
+          if (!tok || /:/.test(tok) || /[A-Za-z]{2,}/.test(tok)) continue;
+          const cleaned = tok
+            .replace(/[OoQD]/g, '0')
+            .replace(/[|\\/lI]/g, '1')
+            .replace(/[Ss]/g, '5')
+            .replace(/[Bb]/g, '8')
+            .replace(/[gq]/g, '9')
+            .replace(/[^0-9.]/g, '');
+
+          if (!cleaned || cleaned === '.') continue;
+
+          let resolved = null;
+          if (/^\d{2,4}\.\d{1,2}$/.test(cleaned)) {
+            const v = parseFloat(cleaned);
+            if (v >= minP && v <= maxP) resolved = v;
+          } else if (/^\d{3}$/.test(cleaned)) {
+            const v = parseFloat(cleaned);
+            if (v >= minP && v <= maxP) resolved = v;
+          } else if (/^\d{5}$/.test(cleaned)) {
+            const v = parseFloat(`${cleaned.slice(0, 3)}.${cleaned.slice(3)}`);
+            if (v >= minP && v <= maxP) resolved = v;
+          }
+
+          if (resolved !== null && !isNaN(resolved)) {
+            rowVals.push(resolved.toFixed(2));
+          }
+        }
+
+        if (rowVals.length >= 2) {
+          const capped = rowVals.slice(0, 3);
+          while (capped.length < 3) capped.push('');
+          horizItems.push({ vals: capped, wsDigit, barcode: primaryBarcode });
+        } else if (rowVals.length === 1) {
+          singleEntries.push({ val: rowVals[0], wsDigit, barcode: primaryBarcode });
+        }
+      }
+
+      if (horizItems.length >= 2 && horizItems.length >= Math.floor(singleEntries.length / 2)) {
+        const sortedH = sortExtractedWsItems(horizItems);
+        const out = sortedH.map((it) => it.vals);
+        out.barcodes = sortedH.map((it) => it.barcode || '');
+        return out;
+      }
+
+      if (singleEntries.length >= 3) {
+        const knownCount = singleEntries.filter((e) => e.wsDigit !== null).length;
+        if (knownCount >= 3) {
+          const byWs = new Map();
+          for (const e of singleEntries) {
+            const key = e.wsDigit !== null ? e.wsDigit : 99;
+            if (!byWs.has(key)) byWs.set(key, { vals: [], barcode: e.barcode || '', wsDigit: e.wsDigit });
+            const bucket = byWs.get(key);
+            if (bucket.vals.length < 3) bucket.vals.push(e.val);
+            if (!bucket.barcode && e.barcode) bucket.barcode = e.barcode;
+          }
+          const grouped = Array.from(byWs.values()).sort((a, b) => (a.wsDigit || 99) - (b.wsDigit || 99));
+          const out = grouped.map((g) => {
+            const arr = g.vals.slice(0, 3);
+            while (arr.length < 3) arr.push('');
+            return arr;
+          });
+          out.barcodes = grouped.map((g) => g.barcode || '');
+          return out;
+        }
+
+        const chunked = [];
+        const chunkBcs = [];
+        for (let i = 0; i < singleEntries.length; i += 3) {
+          const slice = singleEntries.slice(i, i + 3);
+          const vals = slice.map((x) => x.val);
+          while (vals.length < 3) vals.push('');
+          chunked.push(vals);
+          chunkBcs.push((slice.find((x) => x.barcode) || {}).barcode || '');
+        }
+        chunked.barcodes = chunkBcs;
+        return chunked;
+      }
+
+      if (horizItems.length > 0) {
+        const sortedH = sortExtractedWsItems(horizItems);
+        const out = sortedH.map((it) => it.vals);
+        out.barcodes = sortedH.map((it) => it.barcode || '');
+        return out;
+      }
+      return [];
+    }
+
+    function countValidPunctureCells(matrix) {
+      if (!Array.isArray(matrix)) return 0;
+      let cnt = 0;
+      for (const r of matrix) {
+        if (!Array.isArray(r)) continue;
+        for (let i = 0; i < 3; i++) {
+          if (r[i] !== '' && !isNaN(parseFloat(r[i]))) cnt++;
+        }
+      }
+      return cnt;
+    }
+
+    async function runPunctureOCR() {
+      if (!punctureUploadedImg || isPunctureOcrRunning) return;
+      if (typeof window.Tesseract === 'undefined') {
+        showToast('Tesseract.js CDN unavailable.', 'error');
+        return;
+      }
+
+      isPunctureOcrRunning = true;
+      btnPunctureRunOcr.disabled = true;
+      punctureOcrProgressBox.classList.remove('hidden');
+      punctureOcrStatusText.textContent = 'Preprocessing Puncture screenshot...';
+      punctureOcrPercentText.textContent = '8%';
+      punctureOcrProgressBar.style.width = '8%';
+
+      try {
+        const minP = parseFloat(punctureFilterMin.value) || 100;
+        const maxP = parseFloat(punctureFilterMax.value) || 900;
+        const fixBlue = cfgPunctureFixBlue.checked;
+
+        const prepUrl = preprocessImageForOCR(punctureUploadedImg, {
+          fixBlue,
+          sharpenAmount: 0.48,
+          compressGaps: true
+        });
+        puncturePreprocessedDataUrl = prepUrl;
+        punctureImagePreview.src = cfgPunctureShowPreprocessed.checked ? puncturePreprocessedDataUrl : punctureOriginalDataUrl;
+
+        const worker = await Tesseract.createWorker('eng', 1, {
+          logger: (m) => {
+            if (m && typeof m.progress === 'number') {
+              const pct = Math.max(10, Math.min(98, Math.round(m.progress * 100)));
+              punctureOcrStatusText.textContent = m.status ? `Puncture OCR: ${m.status}...` : 'Reading Puncture cells...';
+              punctureOcrPercentText.textContent = `${pct}%`;
+              punctureOcrProgressBar.style.width = `${pct}%`;
+            }
+          }
+        });
+
+        await worker.setParameters({
+          tessedit_pageseg_mode: '6',
+          preserve_interword_spaces: '1'
+        });
+
+        const res1 = await worker.recognize(prepUrl);
+        let rawText = (res1 && res1.data && res1.data.text) ? res1.data.text : '';
+        let parsed = parseOcrRowsForPuncture(rawText, minP, maxP);
+
+        if (res1 && res1.data && Array.isArray(res1.data.words) && res1.data.words.length > 0) {
+          const bboxText1 = reconstructTextFromWords(res1.data.words);
+          const bboxParsed1 = parseOcrRowsForPuncture(bboxText1, minP, maxP);
+          if (countValidPunctureCells(bboxParsed1) > countValidPunctureCells(parsed)) {
+            parsed = bboxParsed1;
+            rawText = bboxText1;
+          }
+        }
+
+        if (parsed.length === 0 || parsed.some((r) => r.filter(Boolean).length < 3)) {
+          punctureOcrStatusText.textContent = 'Running Pass 2 Puncture refinement...';
+          const altUrl = preprocessImageForOCR(punctureUploadedImg, {
+            fixBlue,
+            sharpenAmount: 0.25,
+            compressGaps: false
+          });
+          const res2 = await worker.recognize(altUrl);
+          let raw2 = (res2 && res2.data && res2.data.text) ? res2.data.text : '';
+          let parsed2 = parseOcrRowsForPuncture(raw2, minP, maxP);
+
+          if (res2 && res2.data && Array.isArray(res2.data.words) && res2.data.words.length > 0) {
+            const bboxText2 = reconstructTextFromWords(res2.data.words);
+            const bboxParsed2 = parseOcrRowsForPuncture(bboxText2, minP, maxP);
+            if (countValidPunctureCells(bboxParsed2) > countValidPunctureCells(parsed2)) {
+              parsed2 = bboxParsed2;
+              raw2 = bboxText2;
+            }
+          }
+
+          if (countValidPunctureCells(parsed2) > countValidPunctureCells(parsed)) {
+            parsed = parsed2;
+            rawText += '\n--- [Pass 2] ---\n' + raw2;
+          }
+        }
+
+        await worker.terminate();
+
+        punctureRawOcrOutput.textContent = rawText || '(Empty Puncture OCR output)';
+
+        const bc = extractBarcodeFromRawText(rawText);
+        if (bc) {
+          cfgPunctureExactBc.value = bc;
+          cfgPunctureBaseBc.value = bc;
+          regeneratePunctureBarcodes(false);
+        }
+
+        if (parsed.length > 0) {
+          punctureRowsData = parsed;
+          punctureRowBarcodes = Array.isArray(parsed.barcodes) ? parsed.barcodes : [];
+          generateAll10PunctureDatasets();
+          renderPunctureTable();
+          updatePuncturePythonCode();
+          const fullCnt = punctureRowsData.filter((r) => r.filter(Boolean).length === 3).length;
+          showToast(
+            `Puncture OCR Complete: ${punctureRowsData.length} WS × 3 Pts (${fullCnt}/${punctureRowsData.length} complete)!`,
+            fullCnt === punctureRowsData.length ? 'success' : 'warning'
+          );
+        } else {
+          showToast('No valid Puncture rows detected. Check Min/Max Puncture filters or Raw OCR Output.', 'warning');
+        }
+
+        punctureOcrStatusText.textContent = 'Puncture OCR Complete!';
+        punctureOcrPercentText.textContent = '100%';
+        punctureOcrProgressBar.style.width = '100%';
+      } catch (err) {
+        console.error('Puncture OCR error:', err);
+        showToast(`Puncture OCR failed: ${err && err.message ? err.message : 'Error'}`, 'error');
+      } finally {
+        isPunctureOcrRunning = false;
+        btnPunctureRunOcr.disabled = !punctureUploadedImg;
+      }
+    }
+
+    btnPunctureRunOcr.addEventListener('click', () => runPunctureOCR());
+
+    // Organic roll-to-roll wave generator for Tab 6 Puncture (like Tab 5 Air) across Next 10 Main Barcodes
+    function generateAll10PunctureDatasets() {
+      const tol = Math.max(0.5, parseFloat(cfgPunctureTol.value) || 6.0);
+      punctureAll10Datasets = [];
+      if (punctureRowsData.length === 0) return;
+
+      const wsCount = punctureRowsData.length;
+      const parsedRef = punctureRowsData.map((row) => {
+        const validNums = row.map((v) => parseFloat(v)).filter((n) => !isNaN(n));
+        const fb = validNums.length > 0 ? medianOfNumbers(validNums) : 400.0;
+        const pts = [0, 1, 2].map((i) => (!isNaN(parseFloat(row[i])) ? parseFloat(row[i]) : fb));
+        const mean = pts.reduce((a, b) => a + b, 0) / 3;
+        return { pts, mean, offsets: pts.map((v) => v - mean) };
+      });
+
+      const grandMean = parsedRef.reduce((acc, r) => acc + r.mean, 0) / wsCount;
+      const wsDevs = parsedRef.map((r) => r.mean - grandMean);
+      const rawVar = wsCount > 1
+        ? wsDevs.reduce((acc, d) => acc + d * d, 0) / (wsCount - 1)
+        : 0;
+      const baseSigma = Math.max(2.0, Math.sqrt(rawVar));
+
+      const totalBarcodes = 10;
+      const shuffleArr = (arr) => {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const amps = shuffleArr([0.74, 0.80, 0.86, 0.92, 0.97, 1.03, 1.08, 1.13, 1.18, 1.24]);
+      const shifts = shuffleArr([-0.55, -0.40, -0.26, -0.14, -0.04, 0.06, 0.18, 0.30, 0.44, 0.56]).map(
+        (s) => s * Math.min(baseSigma * 0.45, tol * 0.65)
+      );
+
+      for (let b = 0; b < totalBarcodes; b++) {
+        const amp = amps[b];
+        const rollShift = shifts[b];
+        const tilt = (Math.random() - 0.5) * 0.4 * tol;
+        const bcMatrix = [];
+
+        for (let w = 0; w < wsCount; w++) {
+          const normPos = wsCount > 1 ? (w / (wsCount - 1)) * 2 - 1 : 0;
+          const wsNoise = (Math.random() - 0.5) * 0.5 * tol;
+          const targetMean = Math.max(50, grandMean + wsDevs[w] * amp + rollShift + normPos * tilt + wsNoise);
+
+          const rawPts = [0, 1, 2].map((p) => {
+            const intraJitter = (Math.random() - 0.5) * tol;
+            return Math.max(50, targetMean + parsedRef[w].offsets[p] * (0.82 + Math.random() * 0.32) + intraJitter);
+          });
+
+          const rowMean = (rawPts[0] + rawPts[1] + rawPts[2]) / 3;
+          const outRow = [];
+          for (let p = 0; p < 3; p++) {
+            let val = Math.max(50, rawPts[p] - rowMean + targetMean);
+            let strVal = val.toFixed(2);
+            if (p > 0 && strVal === outRow[p - 1]) {
+              strVal = (val + 0.03).toFixed(2);
+            }
+            outRow.push(strVal);
+          }
+          bcMatrix.push(outRow);
+        }
+        punctureAll10Datasets.push(bcMatrix);
+      }
+    }
+
+    function regeneratePunctureBarcodes(showMsg = false) {
+      const rawBase = cfgPunctureBaseBc.value.trim();
+      populateResetSlotDropdown(cfgPunctureResetSlot, 10);
+
+      if (!rawBase) {
+        cfgPunctureBaseBc.value = '';
+        punctureBarcodes = [];
+        punctureSelectedBcIdx = 0;
+        generateAll10PunctureDatasets();
+        renderPunctureBarcodeList();
+        updatePuncturePythonCode();
+        if (showMsg) showToast('Upload a Puncture screenshot or enter a Main Barcode first.', 'warning');
+        return;
+      }
+
+      const base = toMainBarcode(rawBase);
+      cfgPunctureBaseBc.value = base;
+      if (!cfgPunctureExactBc.value.trim()) {
+        cfgPunctureExactBc.value = base;
+      }
+      punctureBarcodes = [];
+      for (let i = 0; i < 10; i++) {
+        punctureBarcodes.push({
+          code: incrementBarcode(base, i + 1),
+          rollover: false
+        });
+      }
+      if (punctureSelectedBcIdx >= 10) punctureSelectedBcIdx = 0;
+      generateAll10PunctureDatasets();
+      renderPunctureBarcodeList();
+      updatePuncturePythonCode();
+      if (showMsg) showToast('Generated Next 10 Puncture Main Barcodes & randomized 10 datasets!', 'success');
+    }
+
+    function renderPunctureBarcodeList() {
+      if (!punctureBarcodeList) return;
+      punctureBarcodeList.innerHTML = '';
+      if (punctureBarcodes.length === 0) {
+        punctureBarcodeList.innerHTML = `
+          <div style="padding: 18px; text-align: center; color: var(--text-muted); font-size: 0.8rem; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-inset);">
+            No Puncture barcode uploaded yet. Paste/upload a Puncture screenshot or enter a Main Barcode on the left.
+          </div>
+        `;
+        return;
+      }
+      punctureBarcodes.forEach((item, idx) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'barcode-row';
+        if (item.rollover) rowDiv.classList.add('rollover-highlight');
+        if (idx === punctureSelectedBcIdx) rowDiv.classList.add('active-stream');
+
+        const badge = document.createElement('span');
+        badge.className = 'barcode-idx';
+        badge.textContent = `#${idx + 1}`;
+        rowDiv.appendChild(badge);
+
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'barcode-input';
+        inp.value = item.code;
+        inp.addEventListener('input', (ev) => {
+          punctureBarcodes[idx].code = ev.target.value.trim();
+          updatePuncturePythonCode();
+        });
+        rowDiv.appendChild(inp);
+
+        const btnSelect = document.createElement('button');
+        btnSelect.type = 'button';
+        btnSelect.className = `btn btn-mini btn-stream ${idx === punctureSelectedBcIdx ? 'active' : ''}`;
+        btnSelect.textContent = idx === punctureSelectedBcIdx ? 'Selected ✓' : '→ Key-In';
+        btnSelect.addEventListener('click', () => {
+          punctureSelectedBcIdx = idx;
+          renderPunctureBarcodeList();
+          updatePuncturePythonCode();
+          showToast(`Selected Puncture Barcode #${idx + 1}: ${punctureBarcodes[idx].code}`, 'success');
+        });
+        rowDiv.appendChild(btnSelect);
+
+        const btnCascade = document.createElement('button');
+        btnCascade.type = 'button';
+        btnCascade.className = 'btn btn-secondary btn-mini';
+        btnCascade.textContent = 'Cascade ↓';
+        btnCascade.disabled = idx === punctureBarcodes.length - 1;
+        btnCascade.addEventListener('click', () => {
+          const anchor = punctureBarcodes[idx].code;
+          for (let j = idx + 1; j < punctureBarcodes.length; j++) {
+            punctureBarcodes[j].code = incrementBarcode(anchor, j - idx);
+          }
+          renderPunctureBarcodeList();
+          updatePuncturePythonCode();
+          showToast(`Cascaded Puncture barcodes from #${idx + 1}.`, 'info');
+        });
+        rowDiv.appendChild(btnCascade);
+
+        const btnCopy = document.createElement('button');
+        btnCopy.type = 'button';
+        btnCopy.className = 'btn btn-outline-cyan btn-mini';
+        btnCopy.textContent = 'Copy';
+        btnCopy.addEventListener('click', () => {
+          copyTextFallback(punctureBarcodes[idx].code);
+          showToast(`Copied #${idx + 1}: ${punctureBarcodes[idx].code}`, 'success');
+        });
+        rowDiv.appendChild(btnCopy);
+
+        punctureBarcodeList.appendChild(rowDiv);
+      });
+    }
+
+    function renderPunctureInspectionChips() {
+      const wsCount = punctureRowsData.length || 5;
+      const buildChipsInto = (container, mainBc) => {
+        if (!container) return;
+        const cleanMain = mainBc ? toMainBarcode(mainBc) : '';
+        if (!cleanMain) {
+          container.innerHTML = '';
+          return;
+        }
+        const wsLabels = deriveWsBarcodes(cleanMain, wsCount);
+        container.innerHTML = '<span style="font-size:0.69rem; color:#fecdd3; font-weight:700; align-self:center; margin-right:4px;">Inspection Label by WS:</span>';
+        wsLabels.forEach((lbl, idx) => {
+          const chip = document.createElement('span');
+          chip.className = 'ws-bc-chip';
+          chip.textContent = `WS${idx + 1}: ${lbl}`;
+          chip.title = 'Click to copy WS Inspection Label';
+          chip.addEventListener('click', () => {
+            copyTextFallback(lbl);
+            showToast(`Copied WS ${idx + 1} Inspection Label: ${lbl}`, 'success');
+          });
+          container.appendChild(chip);
+        });
+      };
+
+      buildChipsInto(punctureExactWsChips, cfgPunctureExactBc.value.trim());
+      const activeRandBc = punctureBarcodes[punctureSelectedBcIdx] ? punctureBarcodes[punctureSelectedBcIdx].code : '';
+      buildChipsInto(punctureWsInspectionChips, activeRandBc);
+    }
+
+    function renderPunctureTable() {
+      punctureTableBody.innerHTML = '';
+      const totalWs = punctureRowsData.length;
+      punctureWsBadge.textContent = totalWs > 0 ? `${totalWs} WS × 3 Pts` : '0 WS';
+
+      if (totalWs === 0) {
+        punctureValidationBanner.classList.add('hidden');
+        const emptyTr = document.createElement('tr');
+        emptyTr.innerHTML = '<td colspan="7" style="padding: 20px; text-align: center; color: var(--text-muted); font-family: var(--font-sans);">No Puncture Strength data uploaded yet. Paste (<kbd>Ctrl+V</kbd>) or upload a Puncture screenshot above.</td>';
+        punctureTableBody.appendChild(emptyTr);
+        return;
+      }
+
+      const minP = parseFloat(punctureFilterMin.value) || 50;
+      const maxP = parseFloat(punctureFilterMax.value) || 1200;
+      const incomplete = [];
+
+      punctureRowsData.forEach((row, rIdx) => {
+        let validCnt = 0;
+        let sum = 0;
+        for (let c = 0; c < 3; c++) {
+          const v = parseFloat(row[c]);
+          if (!isNaN(v) && v >= minP && v <= maxP) {
+            validCnt++;
+            sum += v;
+          }
+        }
+        if (validCnt < 3) incomplete.push(`WS ${rIdx + 1} (${validCnt}/3)`);
+
+        const tr = document.createElement('tr');
+        if (validCnt < 3) tr.classList.add('row-incomplete');
+
+        const tdWs = document.createElement('td');
+        tdWs.className = 'col-ws';
+        const pBcTag = punctureRowBarcodes[rIdx] ? String(punctureRowBarcodes[rIdx]) : '';
+        if (pBcTag.length >= 6) {
+          tdWs.innerHTML = `<div>WS ${rIdx + 1}</div><div style="font-size:0.64rem; color:#fda4af; font-family:var(--font-mono); font-weight:500;">..${pBcTag.slice(-6)}</div>`;
+          tdWs.title = `Inspection Label: ${pBcTag}`;
+        } else {
+          tdWs.textContent = `WS ${rIdx + 1}`;
+        }
+        tr.appendChild(tdWs);
+
+        for (let cIdx = 0; cIdx < 3; cIdx++) {
+          const td = document.createElement('td');
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'cell-input';
+          inp.style.width = '82px';
+          inp.value = row[cIdx] !== undefined ? row[cIdx] : '';
+          inp.placeholder = '—';
+
+          const v = parseFloat(inp.value);
+          if (!inp.value.trim() || isNaN(v) || v < minP || v > maxP) {
+            inp.classList.add('invalid');
+          }
+
+          inp.addEventListener('change', (ev) => {
+            punctureRowsData[rIdx][cIdx] = ev.target.value.trim();
+            generateAll10PunctureDatasets();
+            renderPunctureTable();
+            updatePuncturePythonCode();
+          });
+
+          td.appendChild(inp);
+          tr.appendChild(td);
+        }
+
+        const tdAvg = document.createElement('td');
+        tdAvg.style.color = '#fecdd3';
+        tdAvg.textContent = validCnt > 0 ? (sum / validCnt).toFixed(2) : '—';
+        tr.appendChild(tdAvg);
+
+        const tdStat = document.createElement('td');
+        const pill = document.createElement('span');
+        pill.className = `status-pill ${validCnt === 3 ? 'ok' : 'warn'}`;
+        pill.textContent = `${validCnt} / 3`;
+        tdStat.appendChild(pill);
+        tr.appendChild(tdStat);
+
+        const tdDel = document.createElement('td');
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'btn-icon-del';
+        btnDel.innerHTML = `
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        `;
+        btnDel.addEventListener('click', () => {
+          punctureRowsData.splice(rIdx, 1);
+          if (punctureRowBarcodes.length > rIdx) punctureRowBarcodes.splice(rIdx, 1);
+          generateAll10PunctureDatasets();
+          renderPunctureTable();
+          updatePuncturePythonCode();
+        });
+        tdDel.appendChild(btnDel);
+        tr.appendChild(tdDel);
+
+        punctureTableBody.appendChild(tr);
+      });
+
+      punctureValidationBanner.classList.remove('hidden', 'ok', 'warn');
+      if (incomplete.length === 0) {
+        punctureValidationBanner.classList.add('ok');
+        punctureValidationBanner.textContent = `All ${totalWs} workstation row(s) valid (3/3 Puncture points per WS • 2-Decimal trailing zeros preserved).`;
+      } else {
+        punctureValidationBanner.classList.add('warn');
+        punctureValidationBanner.textContent = `Incomplete Puncture row(s): ${incomplete.join(', ')}. Please fill all 3 Puncture cells per WS.`;
+      }
+    }
+
+    function getActivePunctureMatrixForPython() {
+      if (punctureRowsData.length === 0) return [];
+      if (punctureMode === 'exact') {
+        return punctureRowsData.map((row) => {
+          const valid = row.map((v) => parseFloat(v)).filter((n) => !isNaN(n));
+          const fb = valid.length > 0 ? medianOfNumbers(valid) : 400.0;
+          return [0, 1, 2].map((i) => {
+            const raw = String(row[i] !== undefined ? row[i] : '').trim();
+            return (raw && !isNaN(parseFloat(raw))) ? parseFloat(raw).toFixed(2) : fb.toFixed(2);
+          });
+        });
+      }
+      if (punctureAll10Datasets.length !== 10 || (punctureAll10Datasets[0] && punctureAll10Datasets[0].length !== punctureRowsData.length)) {
+        generateAll10PunctureDatasets();
+      }
+      return punctureAll10Datasets[punctureSelectedBcIdx] || [];
+    }
+
+    function getActivePunctureMainBarcode() {
+      if (punctureMode === 'exact') {
+        const raw = cfgPunctureExactBc ? cfgPunctureExactBc.value.trim() : '';
+        return raw ? toMainBarcode(raw) : '';
+      }
+      return punctureBarcodes[punctureSelectedBcIdx] ? toMainBarcode(punctureBarcodes[punctureSelectedBcIdx].code) : '';
+    }
+
+    function getPuncturePythonFilename() {
+      const bc = getActivePunctureMainBarcode();
+      if (punctureMode === 'exact') {
+        return bc ? `mes_puncture_${bc}_exact.py` : 'mes_puncture_exact.py';
+      }
+      return bc ? `mes_puncture_${bc}.py` : 'mes_puncture_random.py';
+    }
+
+    function updatePuncturePythonCode() {
+      const activeMatrix = getActivePunctureMatrixForPython();
+      const pauseEl = document.getElementById('cfg-puncture-pause');
+      const delayEl = document.getElementById('cfg-puncture-step-delay');
+      const adminEl = document.getElementById('cfg-puncture-auto-admin');
+      const tolEl = document.getElementById('cfg-puncture-tol');
+      const pauseVal = Math.max(0, parseFloat(pauseEl ? pauseEl.value : '0.01') || 0.01);
+      const stepDelay = Math.max(0, parseFloat(delayEl ? delayEl.value : '0.10') || 0.10);
+      const includeAdmin = adminEl ? adminEl.checked : true;
+      const tol = parseFloat(tolEl ? tolEl.value : '6.0') || 6.0;
+      const wsCount = activeMatrix.length;
+      const totalPts = wsCount * 3;
+      const activeMainBc = getActivePunctureMainBarcode();
+      const wsBarcodes = activeMainBc
+        ? deriveWsBarcodes(activeMainBc, wsCount || 5)
+        : Array.from({ length: wsCount }, (_, i) => punctureRowBarcodes[i] || `WS_${i + 1}`);
+      const fname = getPuncturePythonFilename();
+
+      punctureFilenameLabel.textContent = fname;
+      btnPunctureDownloadLabel.textContent = `Download ${fname}`;
+      punctureCodeStats.textContent = punctureMode === 'exact'
+        ? `${wsCount} WS • ${totalPts} Pts (2 Dec) • Exact + Barcodes${activeMainBc ? ' • ' + activeMainBc : ''}`
+        : `${wsCount} WS • ${totalPts} Pts (2 Dec) • Random ±${tol.toFixed(1)} • #${punctureSelectedBcIdx + 1} ${activeMainBc}`;
+
+      const modeHeader = punctureMode === 'exact'
+        ? `${APP_NAME} — Tab 6 Puncture Strength (Function 1: Exact Data + WS Barcodes${activeMainBc ? ' | ' + activeMainBc : ''})`
+        : `${APP_NAME} — Tab 6 Puncture Strength (Function 2: Random ±${tol.toFixed(1)} | Main Barcode #${punctureSelectedBcIdx + 1}: ${activeMainBc})`;
+
+      const dataLines = ['data_values = ['];
+      activeMatrix.forEach((row, idx) => {
+        const quoted = row.map((v) => `"${String(v)}"`).join(', ');
+        const comma = idx < activeMatrix.length - 1 ? ',' : '';
+        dataLines.push(`    # Workstation ${idx + 1}`);
+        dataLines.push(`    ${quoted}${comma}`);
+      });
+      dataLines.push(']');
+
+      const bcLines = ['barcodes = ['];
+      wsBarcodes.forEach((bc, idx) => {
+        const comma = idx < wsBarcodes.length - 1 ? ',' : '';
+        bcLines.push(`    "${bc}"${comma}  # WS ${idx + 1}`);
+      });
+      bcLines.push(']');
+
+      const lines = [
+        ...buildPythonHeaderAndAdmin(pauseVal, includeAdmin, modeHeader),
+        `# --- 1. PUNCTURE STRENGTH DATA (${wsCount} WS × 3 POINTS = ${totalPts} VALUES) ---`,
+        ...dataLines,
+        '',
+        `# --- 2. INSPECTION LABELS BY WS (${activeMainBc ? 'Based on ' + activeMainBc : 'Enter Main Barcode above'}) ---`,
+        ...bcLines,
+        '',
+        '# --- 3. PUNCTURE + BARCODE AUTO KEY-IN ROUTINE ---',
+        'def run_automation():',
+        '    print("--- Data to be entered ---")',
+        '    for i in range(len(barcodes)):',
+        '        print(f"WS {i+1} ({barcodes[i]}): {data_values[i*3]}, {data_values[i*3+1]}, {data_values[i*3+2]}")',
+        '    print("--------------------------")',
+        '',
+        '    print("\\nStarting in 5 seconds. Please click on the first data cell...")',
+        '    for i in range(5, 0, -1):',
+        '        print(f"{i}...")',
+        '        time.sleep(1)',
+        '',
+        '    # Step 1: Type all Puncture data values downward',
+        '    for value in data_values:',
+        '        pyautogui.write(str(value), interval=0)',
+        '        pyautogui.press("down")',
+        `        time.sleep(${stepDelay})`,
+        '',
+        '    # Step 2: Arrow up back to the first data row',
+        '    for _ in range(len(data_values)):',
+        '        pyautogui.press("up")',
+        '        time.sleep(0.05)',
+        '',
+        '    # Step 3: Arrow left to the barcode column',
+        '    pyautogui.press("left")',
+        '    time.sleep(0.2)',
+        '',
+        '    # Step 4: Type barcodes (3 times per workstation)',
+        '    for barcode in barcodes:',
+        '        for _ in range(3):',
+        '            pyautogui.write(str(barcode), interval=0)',
+        '            pyautogui.press("down")',
+        `            time.sleep(${stepDelay})`,
+        '',
+        '    print("\\nPuncture automation complete!")',
+        '',
+        '# --- AUTO-CLOSE CMD WINDOW ON COMPLETION ---',
+        'def close_cmd_window():',
+        '    try:',
+        '        hwnd = ctypes.windll.kernel32.GetConsoleWindow()',
+        '        if hwnd:',
+        '            ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)',
+        '    except Exception:',
+        '        pass',
+        '    os._exit(0)',
+        '',
+        'if __name__ == "__main__":',
+        '    try:',
+        '        if not data_values:',
+        '            print("No Puncture workstation data configured.")',
+        '            input("Press Enter to exit...")',
+        '            sys.exit(0)',
+        '',
+        '        password_attempt = input("Enter password to run Puncture key-in: ")',
+        `        if password_attempt == "${PERMANENT_PASSWORD}":`,
+        '            print("Access granted.")',
+        '            run_automation()',
+        '            time.sleep(0.2)',
+        '            close_cmd_window()',
+        '        else:',
+        '            print("Access denied.")',
+        '            time.sleep(0.8)',
+        '            close_cmd_window()',
+        '    except Exception as exc:',
+        '        print(f"Error: {exc}")',
+        '        input("\\nPress Enter to close...")'
+      ];
+
+      puncturePythonPreview.textContent = lines.join('\n');
+      renderQuickCardsForMatrix(punctureQuickCopyGrid, activeMatrix, 'Pts');
+      renderPunctureInspectionChips();
+    }
+
+    function setPunctureFunctionMode(mode) {
+      punctureMode = mode === 'random10' ? 'random10' : 'exact';
+      const isRand = punctureMode === 'random10';
+
+      btnPunctureFnExact.classList.toggle('active', !isRand);
+      btnPunctureFnRandom10.classList.toggle('active', isRand);
+      punctureExactBcBar.classList.toggle('hidden', isRand);
+      punctureRandom10Panel.classList.toggle('hidden', !isRand);
+      btnPunctureRerandomize.classList.toggle('hidden', !isRand);
+
+      punctureOutputTitle.textContent = isRand
+        ? 'Puncture Auto Key-In Output (Function 2: Random Next 10 Barcodes + Graph)'
+        : 'Puncture Auto Key-In Output (Function 1: Exact Image Data)';
+      punctureOutputDesc.textContent = isRand
+        ? 'Pre-randomized 3-point/WS Puncture values + WS Barcodes for Next 10 Main Barcodes (#1–#10). Click Graph (10 Barcodes) to inspect.'
+        : 'Keys all exact Puncture values downward, arrows up to row 1, moves left to Barcode column, and types each WS barcode 3 times.';
+
+      if (isRand && punctureAll10Datasets.length !== 10) {
+        generateAll10PunctureDatasets();
+      }
+      updatePuncturePythonCode();
+    }
+
+    btnPunctureFnExact.addEventListener('click', () => setPunctureFunctionMode('exact'));
+    btnPunctureFnRandom10.addEventListener('click', () => setPunctureFunctionMode('random10'));
+
+    btnPunctureLoadSample.addEventListener('click', () => {
+      punctureRowsData = SAMPLE_PUNCTURE_5WS.map((r) => r.slice());
+      punctureRowBarcodes = [];
+      if (!cfgPunctureExactBc.value.trim()) {
+        cfgPunctureExactBc.value = 'WDW1261216AB013';
+      }
+      if (!cfgPunctureBaseBc.value.trim()) {
+        cfgPunctureBaseBc.value = 'WDW1261216AB013';
+        regeneratePunctureBarcodes(false);
+      } else {
+        generateAll10PunctureDatasets();
+      }
+      renderPunctureTable();
+      updatePuncturePythonCode();
+      showToast('Loaded sample 5-WS Puncture Strength dataset (3 points per WS).', 'success');
+    });
+
+    btnPunctureAddRow.addEventListener('click', () => {
+      punctureRowsData.push(['400.00', '400.00', '400.00']);
+      punctureRowBarcodes.push('');
+      generateAll10PunctureDatasets();
+      renderPunctureTable();
+      updatePuncturePythonCode();
+    });
+
+    btnPunctureClearRows.addEventListener('click', () => {
+      punctureRowsData = [];
+      punctureRowBarcodes = [];
+      punctureAll10Datasets = [];
+      cfgPunctureExactBc.value = '';
+      cfgPunctureBaseBc.value = '';
+      regeneratePunctureBarcodes(false);
+      renderPunctureTable();
+      updatePuncturePythonCode();
+    });
+
+    cfgPunctureExactBc.addEventListener('input', () => {
+      updatePuncturePythonCode();
+    });
+
+    cfgPunctureBaseBc.addEventListener('change', () => regeneratePunctureBarcodes(true));
+    cfgPunctureTol.addEventListener('change', () => {
+      generateAll10PunctureDatasets();
+      updatePuncturePythonCode();
+    });
+
+    btnPunctureRerandomize.addEventListener('click', () => {
+      if (punctureRowsData.length === 0) {
+        showToast('Load or OCR Puncture data first.', 'warning');
+        return;
+      }
+      generateAll10PunctureDatasets();
+      updatePuncturePythonCode();
+      showToast('Re-randomized all 10 Puncture barcodes!', 'success');
+    });
+
+    btnPunctureMidnightReset.addEventListener('click', () => {
+      if (punctureBarcodes.length === 0 && !cfgPunctureBaseBc.value.trim()) {
+        showToast('Upload a Puncture screenshot or enter a Main Barcode first.', 'warning');
+        return;
+      }
+      const newDate = cfgPunctureNewDate.value.trim();
+      if (newDate && !/^\d{6}$/.test(newDate)) {
+        showToast('Enter a valid 6-digit YYMMDD date (e.g. 261217).', 'warning');
+        return;
+      }
+      const startSlot = parseInt(cfgPunctureResetSlot.value, 10) || 0;
+      const baseRef = startSlot > 0 && punctureBarcodes[startSlot - 1]
+        ? punctureBarcodes[startSlot - 1].code
+        : cfgPunctureBaseBc.value.trim();
+
+      for (let i = startSlot; i < punctureBarcodes.length; i++) {
+        punctureBarcodes[i].code = applyDateAndResetBarcode(baseRef, newDate, i - startSlot + 1);
+        punctureBarcodes[i].rollover = true;
+      }
+      renderPunctureBarcodeList();
+      updatePuncturePythonCode();
+      showToast(`Applied 12:00 AM reset on Puncture Barcodes starting at #${startSlot + 1}.`, 'success');
+    });
+
+    btnPunctureCopyBarcodes.addEventListener('click', () => {
+      if (punctureBarcodes.length === 0) {
+        showToast('No Puncture barcodes generated yet. Upload a screenshot or enter a Main Barcode first.', 'warning');
+        return;
+      }
+      copyTextFallback(punctureBarcodes.map((b) => b.code).join('\n'));
+      showToast('Copied all 10 Puncture Main Barcodes!', 'success');
+    });
+
+    [cfgPuncturePause, cfgPunctureStepDelay, cfgPunctureAutoAdmin].forEach((el) => {
+      if (el) el.addEventListener('change', updatePuncturePythonCode);
+    });
+
+    btnPunctureCopyCode.addEventListener('click', () => {
+      copyTextFallback(puncturePythonPreview.textContent);
+      showToast(`Copied ${getPuncturePythonFilename()} to clipboard!`, 'success');
+    });
+
+    btnPunctureDownloadPy.addEventListener('click', () => {
+      const fn = getPuncturePythonFilename();
+      downloadPythonText(fn, puncturePythonPreview.textContent);
+      showToast(`Downloaded ${fn}`, 'success');
+    });
+
+    // =========================================================
+    // 10. GRAPH MODAL DOM REFS & SAVED MODEL SPECS MANAGER
+    // =========================================================
+    const btnOpenGraph = document.getElementById('btn-open-graph');
     const graphModal = document.getElementById('graph-modal');
     const graphModalHeadingText = document.getElementById('graph-modal-heading-text');
-    const graphDatasetBadge = document.getElementById('graph-dataset-badge');
     const graphModalSubtext = document.getElementById('graph-modal-subtext');
-    const btnOpenGraph = document.getElementById('btn-open-graph');
+    const graphDatasetBadge = document.getElementById('graph-dataset-badge');
     const btnRerandomizeAll8 = document.getElementById('btn-rerandomize-all8');
     const btnCloseGraph = document.getElementById('btn-close-graph');
     const btnGraphModeCompare = document.getElementById('btn-graph-mode-compare');
     const btnGraphModeSpc = document.getElementById('btn-graph-mode-spc');
     const graphSourceSelect = document.getElementById('graph-source-select');
-
     const graphPanelCompare = document.getElementById('graph-panel-compare');
+    const graphPanelSpc = document.getElementById('graph-panel-spc');
     const compareWsPills = document.getElementById('compare-ws-pills');
     const chkCompareRef = document.getElementById('chk-compare-ref');
     const chkCompareBand = document.getElementById('chk-compare-band');
@@ -8273,7 +9495,6 @@
     const tooltipCompare = document.getElementById('tooltip-compare');
     const compareStatsBar = document.getElementById('compare-stats-bar');
 
-    const graphPanelSpc = document.getElementById('graph-panel-spc');
     const spcWsPills = document.getElementById('spc-ws-pills');
     const spcGranularity = document.getElementById('spc-granularity');
     const chkSpcPrependRef = document.getElementById('chk-spc-prepend-ref');
@@ -8287,7 +9508,6 @@
     const spcMetaLine = document.getElementById('spc-meta-line');
     const spcMetaItem = document.getElementById('spc-meta-item');
     const spcSavedModelChips = document.getElementById('spc-saved-model-chips');
-
     const modelSpecsDrawer = document.getElementById('model-specs-drawer');
     const btnResetDefaultModels = document.getElementById('btn-reset-default-models');
     const modelSpecsTbody = document.getElementById('model-specs-tbody');
@@ -8308,71 +9528,21 @@
     const btnSpcAutospec = document.getElementById('btn-spc-autospec');
     const spcCpkValue = document.getElementById('spc-cpk-value');
 
-    function loadSavedModelSpecs() {
-      try {
-        const raw = localStorage.getItem(MODEL_SPECS_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            savedModelSpecs = parsed;
-          }
-        }
-      } catch (e) {
-        savedModelSpecs = [];
-      }
-      if (!savedModelSpecs || savedModelSpecs.length === 0) {
-        savedModelSpecs = DEFAULT_MODEL_SPECS.map((m) => ({ ...m }));
-        persistSavedModelSpecs();
-      }
-      const activeName = localStorage.getItem(ACTIVE_MODEL_STORAGE_KEY) || savedModelSpecs[0].model;
-      const match = savedModelSpecs.find((m) => m.model.toUpperCase() === activeName.toUpperCase()) || savedModelSpecs[0];
-      if (match) {
-        applySavedModelSpec(match.model, false);
-      }
-      renderSavedModelsUI();
-    }
-
-    function persistSavedModelSpecs() {
-      try {
-        localStorage.setItem(MODEL_SPECS_STORAGE_KEY, JSON.stringify(savedModelSpecs));
-      } catch (e) {
-        // ignore storage quota errors
-      }
-    }
-
-    function syncUslLslInputs(uslVal, lslVal) {
-      const stream = graphSourceSelect.value;
-      const dec = stream === 'weight10' ? 4 : (stream === 'air10' ? 1 : 2);
-      const uStr = Number(uslVal).toFixed(dec);
-      const lStr = Number(lslVal).toFixed(dec);
+    function syncUslLslInputs(usl, lsl) {
+      const dec = graphSourceSelect && graphSourceSelect.value === 'weight10' ? 4 : (graphSourceSelect && graphSourceSelect.value === 'air10' ? 1 : 2);
+      const uStr = Number(usl).toFixed(dec);
+      const lStr = Number(lsl).toFixed(dec);
       spcBarUsl.value = uStr;
       spcBarLsl.value = lStr;
       spcInputUsl.value = uStr;
       spcInputLsl.value = lStr;
     }
 
-    function applySavedModelSpec(modelName, redraw = true) {
-      const found = savedModelSpecs.find((m) => m.model.toUpperCase() === String(modelName || '').toUpperCase());
-      if (!found) return;
-      spcMetaModel.value = found.model;
-      if (graphSourceSelect.value === 'air10') {
-        if (found.airUsl > found.airLsl) {
-          syncUslLslInputs(found.airUsl, found.airLsl);
-          if (airRowsData.length > 0) {
-            generateAll10AirDatasets();
-            updateAirPythonCode();
-          }
-        }
-      } else if (graphSourceSelect.value !== 'weight10') {
-        syncUslLslInputs(found.usl, found.lsl);
-      }
-      spcSpecsManuallyEdited = true;
+    function persistSavedModelSpecs() {
       try {
-        localStorage.setItem(ACTIVE_MODEL_STORAGE_KEY, found.model);
-      } catch (e) {}
-      renderSavedModelsUI();
-      if (redraw && !graphModal.classList.contains('hidden')) {
-        drawActiveGraph();
+        localStorage.setItem(MODEL_SPECS_STORAGE_KEY, JSON.stringify(savedModelSpecs));
+      } catch (e) {
+        // Ignore storage quota / privacy mode errors
       }
     }
 
@@ -8387,22 +9557,82 @@
       renderSavedModelsUI();
     }
 
+    function applySavedModelSpec(modelName, redraw = true) {
+      const found = savedModelSpecs.find((m) => m.model.toUpperCase() === String(modelName || '').toUpperCase());
+      if (!found) return;
+      spcMetaModel.value = found.model;
+      try {
+        localStorage.setItem(ACTIVE_MODEL_STORAGE_KEY, found.model);
+      } catch (e) {
+        // Ignore
+      }
+      if (graphSourceSelect && graphSourceSelect.value === 'air10' && found.airUsl > found.airLsl) {
+        syncUslLslInputs(found.airUsl, found.airLsl);
+        if (airRowsData.length > 0) {
+          generateAll10AirDatasets();
+          updateAirPythonCode();
+        }
+      } else {
+        syncUslLslInputs(found.usl, found.lsl);
+      }
+      spcSpecsManuallyEdited = false;
+      renderSavedModelsUI();
+      if (redraw) drawActiveGraph();
+    }
+
+    function loadSavedModelSpecs() {
+      try {
+        const raw = localStorage.getItem(MODEL_SPECS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            savedModelSpecs = parsed;
+          }
+        }
+      } catch (e) {
+        savedModelSpecs = [];
+      }
+      if (!savedModelSpecs || savedModelSpecs.length === 0) {
+        savedModelSpecs = DEFAULT_MODEL_SPECS.map((m) => ({ ...m }));
+      }
+      let activeModel = savedModelSpecs[0].model;
+      try {
+        const storedActive = localStorage.getItem(ACTIVE_MODEL_STORAGE_KEY);
+        if (storedActive && savedModelSpecs.some((m) => m.model.toUpperCase() === storedActive.toUpperCase())) {
+          activeModel = storedActive;
+        }
+      } catch (e) {
+        // Ignore
+      }
+      applySavedModelSpec(activeModel, false);
+    }
+
     function saveCurrentModelSpec() {
       const name = spcMetaModel.value.trim();
       const usl = parseFloat(spcBarUsl.value);
       const lsl = parseFloat(spcBarLsl.value);
-      if (!name || isNaN(usl) || isNaN(lsl) || usl <= lsl) {
-        showToast('Enter a valid Model Name and ensure USL > LSL.', 'warning');
+      if (!name || isNaN(lsl) || isNaN(usl) || usl <= lsl) {
+        showToast('Enter a valid Model Name and LSL < USL.', 'warning');
         return;
       }
       const existing = savedModelSpecs.find((m) => m.model.toUpperCase() === name.toUpperCase());
-      upsertModelSpecRecord({
-        model: name,
-        lsl,
-        usl,
-        airLsl: existing ? existing.airLsl : 30,
-        airUsl: existing ? existing.airUsl : 80
-      });
+      if (graphSourceSelect && graphSourceSelect.value === 'air10') {
+        upsertModelSpecRecord({
+          model: name,
+          lsl: existing ? existing.lsl : 7.3,
+          usl: existing ? existing.usl : 9.3,
+          airLsl: lsl,
+          airUsl: usl
+        });
+      } else {
+        upsertModelSpecRecord({
+          model: name,
+          lsl,
+          usl,
+          airLsl: existing ? existing.airLsl : 30,
+          airUsl: existing ? existing.airUsl : 80
+        });
+      }
       syncUslLslInputs(usl, lsl);
       showToast(`Saved Model Spec: ${name} (${lsl} ~ ${usl})`, 'success');
       drawActiveGraph();
@@ -8576,12 +9806,13 @@
         const datasets = airAll10Datasets.map((mat) =>
           mat.map((r) => r.map((v) => parseFloat(v) || 58.0))
         );
-        const airTol = parseFloat(cfgAirTol.value) || 2.0;
+        const airTol = parseFloat(cfgAirTol.value) || 1.1;
         const bcLabels = datasets.map((_, idx) => (airBarcodes[idx] && airBarcodes[idx].code) ? airBarcodes[idx].code : `Slot-${idx + 1}`);
         return {
           stream,
           isWeight: false,
           isAir: true,
+          isPuncture: false,
           isFai50: false,
           pointCount: ptCols,
           decPlaces: getAirDecimalPlaces(),
@@ -8592,6 +9823,34 @@
           barcodes: bcLabels,
           baseBarcode: cfgAirBaseBc.value.trim() || 'REF',
           badgeText: `Tab 5: Air 10 BC (±${airTol.toFixed(1)})`
+        };
+      }
+
+      if (stream === 'puncture10') {
+        if (punctureAll10Datasets.length !== 10 && punctureRowsData.length > 0) {
+          generateAll10PunctureDatasets();
+        }
+        const refMat = punctureRowsData.map((r) => [0, 1, 2].map((i) => parseFloat(r[i]) || 400.0));
+        const datasets = punctureAll10Datasets.map((mat) =>
+          mat.map((r) => r.map((v) => parseFloat(v) || 400.0))
+        );
+        const pTol = parseFloat(cfgPunctureTol.value) || 6.0;
+        const bcLabels = datasets.map((_, idx) => (punctureBarcodes[idx] && punctureBarcodes[idx].code) ? punctureBarcodes[idx].code : `Slot-${idx + 1}`);
+        return {
+          stream,
+          isWeight: false,
+          isAir: false,
+          isPuncture: true,
+          isFai50: false,
+          pointCount: 3,
+          decPlaces: 2,
+          tol: pTol,
+          wsCount: refMat.length,
+          refMatrix: refMat,
+          datasets,
+          barcodes: bcLabels,
+          baseBarcode: cfgPunctureBaseBc.value.trim() || cfgPunctureExactBc.value.trim() || 'REF',
+          badgeText: `Tab 6: Puncture 10 BC (±${pTol.toFixed(1)})`
         };
       }
 
@@ -8686,8 +9945,14 @@
         } else if (force || isNaN(curU) || curU < 15.0) {
           syncUslLslInputs(mean + 25.0, Math.max(5.0, mean - 25.0));
         }
+      } else if (ctxData.isPuncture) {
+        spcMetaItem.value = 'SF006|Puncture Strength';
+        const curU = parseFloat(spcInputUsl.value);
+        if (force || isNaN(curU) || curU < 100.0) {
+          syncUslLslInputs(mean + 80.0, Math.max(100.0, mean - 80.0));
+        }
       } else {
-        if (spcMetaItem.value === 'SF003|Weight' || spcMetaItem.value === 'SF005|Air Permeability') {
+        if (spcMetaItem.value === 'SF003|Weight' || spcMetaItem.value === 'SF005|Air Permeability' || spcMetaItem.value === 'SF006|Puncture Strength') {
           spcMetaItem.value = 'SF002|Thickness';
         }
         const curU = parseFloat(spcInputUsl.value);
@@ -8717,6 +9982,12 @@
         btnGraphModeCompare.textContent = `1. All ${wsCount} WS Air Comparison (#1–#10)`;
         btnGraphModeSpc.textContent = '2. Continuous Air SPC Control Chart (#1 → #10)';
         btnRerandomizeAll8.textContent = 'Re-Randomize All 10 Air Barcodes';
+      } else if (ctxData.isPuncture) {
+        graphModalHeadingText.textContent = `10-Barcode Random Puncture Strength Comparison & Continuous SPC (${wsCount} WS)`;
+        graphModalSubtext.textContent = `Compare all ${wsCount} Workstations (WS 1–WS ${wsCount} × 3 Pts = ${wsCount * 3} Pts) across Next 10 Barcodes (#1–#10) or inspect SF006 Puncture SPC & CPK.`;
+        btnGraphModeCompare.textContent = `1. All ${wsCount} WS Puncture Comparison (#1–#10)`;
+        btnGraphModeSpc.textContent = '2. Continuous Puncture SPC Control Chart (#1 → #10)';
+        btnRerandomizeAll8.textContent = 'Re-Randomize All 10 Puncture Barcodes';
       } else if (ctxData.isFai50) {
         graphModalHeadingText.textContent = 'Tab 3 FAI: 50-Point Linear Curve vs 15-Point Reference Analytics';
         graphModalSubtext.textContent = 'Overlays generated 50-point anti-repeat FAI profile (P1–P50) directly against your 15-point Reference curve (T1–T15).';
@@ -8852,7 +10123,7 @@
       const ctxData = getGraphContextData();
       if (ctxData.wsCount === 0) return;
 
-      const isMultiWsExpanded = (ctxData.isWeight || ctxData.isAir) && compareSelectedWs === -1;
+      const isMultiWsExpanded = (ctxData.isWeight || ctxData.isAir || ctxData.isPuncture) && compareSelectedWs === -1;
       const perWsPts = ctxData.pointCount;
 
       const padL = 58;
@@ -8883,7 +10154,7 @@
             xPointTitles.push(`WS ${w + 1} • Point ${p + 1}`);
           }
         }
-      } else if (ctxData.isWeight || ctxData.isAir) {
+      } else if (ctxData.isWeight || ctxData.isAir || ctxData.isPuncture) {
         for (let p = 0; p < perWsPts; p++) {
           xPointTitles.push(`WS ${compareSelectedWs + 1} • Point ${p + 1}`);
         }
@@ -8951,7 +10222,7 @@
 
       let minY = Math.min(...allVals);
       let maxY = Math.max(...allVals);
-      const span = Math.max(ctxData.isWeight ? 0.002 : (ctxData.isAir ? 1.5 : 0.08), maxY - minY);
+      const span = Math.max(ctxData.isWeight ? 0.002 : (ctxData.isPuncture ? 5.0 : (ctxData.isAir ? 1.5 : 0.08)), maxY - minY);
       minY -= span * 0.14;
       maxY += span * 0.14;
 
@@ -9014,7 +10285,7 @@
           ctx.fillStyle = '#67e8f9';
           ctx.fillText(`WS ${w + 1}`, centerX, padT + plotH + 35);
         }
-      } else if (ctxData.isWeight || ctxData.isAir) {
+      } else if (ctxData.isWeight || ctxData.isAir || ctxData.isPuncture) {
         for (let i = 0; i < ptCount; i++) {
           ctx.font = '11px ui-monospace, monospace';
           ctx.fillStyle = '#67e8f9';
@@ -9149,7 +10420,7 @@
       const ptHeading = xPointTitles && xPointTitles[idx]
         ? xPointTitles[idx]
         : `Point ${idx + 1}`;
-      const subScope = isMultiWsExpanded || ctxData.isWeight || ctxData.isAir
+      const subScope = isMultiWsExpanded || ctxData.isWeight || ctxData.isAir || ctxData.isPuncture
         ? ''
         : ` (${compareSelectedWs === -1 ? `All ${ctxData.wsCount} WS Avg` : `WS ${compareSelectedWs + 1}`})`;
 
@@ -9285,7 +10556,7 @@
 
       const lineStr = spcMetaLine.value.trim() || `${detectedLinePrefix}|102`;
       const modelStr = spcMetaModel.value.trim() || 'SW509J';
-      const itemStr = spcMetaItem.value.trim() || (ctxData.isWeight ? 'SF003|Weight' : (ctxData.isAir ? 'SF005|Air Permeability' : 'SF002|Thickness'));
+      const itemStr = spcMetaItem.value.trim() || (ctxData.isWeight ? 'SF003|Weight' : (ctxData.isAir ? 'SF005|Air Permeability' : (ctxData.isPuncture ? 'SF006|Puncture Strength' : 'SF002|Thickness')));
       spcChartHeaderTitle.textContent = `Production Line : ${lineStr} | Model : ${modelStr} | Inspection Item : ${itemStr}`;
 
       const vals = pts.map((p) => p.val);
@@ -9542,6 +10813,7 @@
     });
     btnWeightOpenGraph.addEventListener('click', () => openGraphModal('weight10'));
     btnAirOpenGraph.addEventListener('click', () => openGraphModal('air10'));
+    btnPunctureOpenGraph.addEventListener('click', () => openGraphModal('puncture10'));
 
     btnRerandomizeAll8.addEventListener('click', () => {
       const stream = graphSourceSelect.value;
@@ -9551,6 +10823,9 @@
       } else if (stream === 'air10') {
         generateAll10AirDatasets();
         updateAirPythonCode();
+      } else if (stream === 'puncture10') {
+        generateAll10PunctureDatasets();
+        updatePuncturePythonCode();
       } else {
         processAllTabsData(true);
         updateThicknessPythonCode();
@@ -9652,11 +10927,13 @@
     regenerateNextBarcodes(false);
     regenerateWeightBarcodes(false);
     regenerateAirBarcodes(false);
+    regeneratePunctureBarcodes(false);
     renderTable();
     renderWeightTable();
     renderAirTable();
+    renderPunctureTable();
     switchTab('tab1');
   </script>
 </body>
 </html>
-<!-- End Thickness MES V39 -->
+<!-- End Thickness MES V41 -->
